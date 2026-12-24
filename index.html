@@ -1125,16 +1125,16 @@ body{
 
   /* ---------- 대중교통 예매·호출 앱 바로 열기 (패키지 확인 완료) ---------- */
   var TRANSIT_APPS = {
-    express: { pkg: 'com.kscc.scxb.mbl' },     // 고속버스 티머니
-    intercity: { pkg: 'kr.co.tmoney.tia' },     // 티머니GO (시외버스)
-    korail: { pkg: 'com.korail.talk' },         // 코레일+ (KTX)
-    srt: { pkg: 'kr.co.srail.newapp' },         // SRT - 수서고속철도
-    kakaotaxi: { pkg: 'com.kakao.taxi' },       // 카카오 T 택시
-    uber: { pkg: 'com.ubercab' }                // Uber
+    express: { pkg: 'com.kscc.scxb.mbl', scheme: '' },            // 고속버스 티머니
+    intercity: { pkg: 'kr.co.tmoney.tia', scheme: 'tmoneytia' }, // 티머니GO (시외버스)
+    korail: { pkg: 'com.korail.talk', scheme: 'korailtalk' },    // 코레일+ (KTX)
+    srt: { pkg: 'kr.co.srail.newapp', scheme: 'SRApp' },         // SRT - 수서고속철도
+    kakaotaxi: { pkg: 'com.kakao.taxi', scheme: 'kakaot' },      // 카카오 T 택시
+    uber: { pkg: 'com.ubercab', scheme: 'uber' }                 // Uber
   };
   Object.keys(transitAppEls).forEach(function(k){
     var info = TRANSIT_APPS[k];
-    if (info) transitAppEls[k].href = appIntent(info.pkg, '');
+    if (info) transitAppEls[k].href = appIntent(info.pkg, info.scheme);
   });
 
   /* ---------- init ---------- */
