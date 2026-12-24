@@ -12,20 +12,20 @@
 - `대중교통` 탭
   - `대중교통 길찾기`: 네이버지도 `nmap://route/public?…`, 카카오맵 `kakaomap://route?ep=…&by=publictransit`, 구글맵 `…&travelmode=transit`
   - `정류장 찾기`: 동네·역 이름 검색 또는 `📍 내 주변 정류장`
-  - `바로 예매 · 호출` (5개, 6열 그리드 1행 2열·2행 3열 대칭): 카카오 T(`com.kakao.taxi`), Uber(`com.ubercab`), 고속·시외 티머니GO(`kr.co.tmoney.tia`), 코레일+(`com.korail.talk`), SRT(`kr.co.srail.newapp`). 목적지 검색어가 입력돼 있으면 누를 때 검색어를 클립보드로 자동 복사(`navigator.clipboard.writeText`, 폴백 `execCommand('copy')`)하고 `‘{q}’ 복사됨 — 앱에 붙여넣기 하세요` 토스트를 2.5초 띄운 뒤 앱을 엽니다(앵커 기본 동작을 막지 않아 안드로이드 크롬의 `intent://` 이동이 차단되지 않음).
+  - `바로 예매 · 호출` (6개, 3×2 그리드 — 1행 택시·호출 3종, 2행 버스·기차 3종): 택시 카카오 T(`com.kakao.taxi`), 우버 택시 Uber(`com.ubercab`), 티맵 택시 TMAP(`com.skt.tmap.ku` — `intent://#Intent;scheme=tmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.skt.tmap.ku;S.browser_fallback_url=…;end`), 고속·시외 티머니GO(`kr.co.tmoney.tia`), KTX 코레일+(`com.korail.talk`), SRT 수서고속철도(`kr.co.srail.newapp`). 목적지 검색어가 입력돼 있으면 누를 때 검색어를 클립보드로 자동 복사(`navigator.clipboard.writeText`, 폴백 `execCommand('copy')`)하고 `‘{q}’ 복사됨 — 앱에 붙여넣기 하세요` 토스트를 2.5초 띄운 뒤 앱을 엽니다(앵커 기본 동작을 막지 않아 안드로이드 크롬의 `intent://` 이동이 차단되지 않음).
 - `도보` 탭: **네이버지도 · 카카오맵 · 구글맵** 도보 길찾기
   - 네이버지도 `nmap://route/walk?…`, 카카오맵 `kakaomap://route?ep=…&by=foot`, 구글맵 `…&travelmode=walking`
 - `공유이동수단` 탭
   - 앱 바로 열기(3열 그리드): 카카오 T(`com.kakao.taxi`), 따릉이(`com.dki.spb_android`), 지쿠(`io.gbike.gcooter`), 빔(`com.escooterapp`), 스윙(`com.co.swing`), 쏘카일레클(`org.nine2one.elecle`)
   - 자전거 길찾기(3열 그리드): 네이버지도 `nmap://route/bicycle?…`, 카카오맵 `kakaomap://route?ep=…&by=bicycle`, 구글맵 `…&travelmode=bicycling`
 
-모바일에서는 헤더·탭·검색창(44px)·칩·지도 앱 버튼을 슬림하게 줄여, 390×844 화면에서도 자동차 탭의 지도 앱 4개와 대중교통 탭의 길찾기 3개·예매/호출 5개, 공유이동수단 탭의 6개 업체·자전거 길찾기가 스크롤 없이 한 화면에 들어옵니다.
+모바일에서는 헤더·탭·검색창(44px)·칩·지도 앱 버튼을 슬림하게 줄여, 390×844 화면에서도 자동차 탭의 지도 앱 4개와 대중교통 탭의 길찾기 3개·예매/호출 6개, 공유이동수단 탭의 6개 업체·자전거 길찾기가 스크롤 없이 한 화면에 들어옵니다.
 
 ## 좌표가 필요한 앱
 
 네이버지도 길찾기(`nmap://navigation`·`nmap://route/*`)는 공식 문서상 도착지 좌표(`dlat`, `dlng`)가 필수이고, 카카오맵 `kakaomap://route` 는 도착지 좌표(`ep`)가 필수입니다(이름 파라미터 없음). 그래서 목적지를 검색하면 이름을 좌표로 바꿔 각 앱 길찾기 링크에 넣습니다.
 
-- **1차 검색(카카오)**: `https://dapi.kakao.com/v2/maps/sdk.js?appkey=…&libraries=services&autoload=false` (JavaScript 키 — 도메인 제한 `https://hiddenniro.github.io` 전용 공개 클라이언트 키, REST/Admin 키는 넣지 않음)의 `kakao.maps.services.Places().keywordSearch` — 장소명 + 도로명·지번 주소를 **최대 5개 후보**로 보여 주고, 후보를 탭하면 좌표와 지도 앱 링크가 즉시 바뀝니다(`디케이병원`, `스타벅스 수원역`, `강남역` 등).
+- **1차 검색(카카오)**: `https://dapi.kakao.com/v2/maps/sdk.js?appkey=…&libraries=services&autoload=false` (JavaScript 키 — 도메인 제한 `https://hiddenniro.github.io` 전용 공개 클라이언트 키, REST/Admin 키는 넣지 않음)의 `kakao.maps.services.Places().keywordSearch` — 장소명 + 도로명·지번 주소를 **최대 5개 후보**로 보여 주고, 후보를 탭하면 좌표와 지도 앱 링크가 즉시 바뀝니다(`디케이병원`, `스타벅스 수원역`, `강남역` 등). **내 위치(`내 위치 확인`·`내 주변 정류장`)를 잡아 둔 상태**면 `location`과 `SortBy.DISTANCE`를 넘겨 **가까운 순**으로 정렬하고, 카카오가 준 `distance`(미터 문자열)를 `350m`·`1.2km`로 바꿔 후보 이름 오른쪽에 파란 작은 글씨로 표시합니다. 위치가 아직 없으면 기존처럼 정확도순으로 검색하고 거리는 표시하지 않습니다. 검색 캐시는 `qn_place_v5`로 올리고 키에 위치 구분(좌표 2자리 반경 / 위치 없음)을 붙여, 위치 유무나 동네가 다른 캐시가 섞이지 않게 했습니다.
 - **2차 검색(카카오)**: 장소 검색이 0건이면 `kakao.maps.services.Geocoder().addressSearch`로 순수 도로명·지번 주소를 검색합니다.
 - **폴백**: 카카오 SDK 로드 실패·호출 오류·0건이면 기존 OpenStreetMap Nominatim `countrycodes=kr&accept-language=ko&addressdetails=1&namedetails=1` — 한국 한정·한국어 결과만 사용하고, `name` + `시/군/구·읍/면/동/리` 로 깔끔하게 조합해 보여 줍니다. 영문으로만 된 결과는 숨기고, 결과가 여러 곳이면(예: 같은 이름의 다른 동네) 최대 4개 한국어 후보 중에서 고를 수 있습니다.
 - **2차 폴백**: Nominatim 결과가 0건일 때만 Photon(`bbox=124,33,132,39`)을 쓰며, Photon의 영문 이름은 노출하지 않고 사용자가 입력한 한국어 검색어 그대로 표시합니다. 검색어와 관련 있는 한국어 결과만 통과시킵니다.

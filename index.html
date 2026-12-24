@@ -207,7 +207,9 @@ body{
   color:var(--text); font-family:inherit; cursor:pointer;
 }
 .cand.is-on{ border-color:var(--blue); background:var(--blue-soft); }
-.cand-name{ font-size:14px; font-weight:800; letter-spacing:-.02em; line-height:1.3; }
+.cand-top{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; width:100%; }
+.cand-name{ font-size:14px; font-weight:800; letter-spacing:-.02em; line-height:1.3; flex:1 1 auto; min-width:0; }
+.cand-dist{ flex:none; font-size:12px; font-weight:800; color:var(--accent-text); letter-spacing:-.01em; line-height:1.3; white-space:nowrap; }
 .cand-sub{ font-size:12px; color:var(--muted); font-weight:600; line-height:1.3; word-break:keep-all; }
 .cand.is-on .cand-sub{ color:var(--accent-text); }
 
@@ -226,9 +228,6 @@ body{
 .app-grid.cols3{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
 .app-grid.cols3 .app{ min-height:52px; padding:6px 4px; border-radius:14px; font-size:16px; }
 .app-grid.cols3 .app .app-sub{ font-size:10.5px; line-height:1.2; word-break:keep-all; }
-.app-grid.cols3.cols6{ grid-template-columns:repeat(6, minmax(0, 1fr)); }
-.app-grid.cols6 > .app{ grid-column:span 2; }
-.app-grid.cols6 > .app:nth-child(-n+2){ grid-column:span 3; }
 .route-grid{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
 .route-grid .app{ min-height:52px; padding:6px 4px; border-radius:14px; font-size:16px; }
 .route-grid .app .app-sub{ font-size:11px; line-height:1.2; word-break:keep-all; }
@@ -417,9 +416,10 @@ body{
 
     <p class="sec-label">🎫 바로 예매 · 호출</p>
     <p class="note">📋 원하는 이동수단을 누르면 검색어가 복사됩니다 — 앱에서 붙여넣기 하세요.</p>
-    <div class="app-grid cols3 cols6">
+    <div class="app-grid cols3">
       <a class="app kakao" data-transit-app="kakaotaxi" href="#"><span class="app-name">택시</span><span class="app-sub">카카오 T</span></a>
       <a class="app uber" data-transit-app="uber" href="#"><span class="app-name">우버 택시</span><span class="app-sub">Uber</span></a>
+      <a class="app tmap" data-transit-app="tmapTaxi" href="#"><span class="app-name">티맵 택시</span><span class="app-sub">TMAP</span></a>
       <a class="app tmoneygo" data-transit-app="intercity" href="#"><span class="app-name">고속·시외</span><span class="app-sub">티머니GO</span></a>
       <a class="app korail" data-transit-app="korail" href="#"><span class="app-name">KTX</span><span class="app-sub">코레일+</span></a>
       <a class="app srail" data-transit-app="srt" href="#"><span class="app-name">SRT</span><span class="app-sub">수서고속철도</span></a>
@@ -470,7 +470,7 @@ body{
   var WEB_URL = 'https://hiddenniro.github.io/quick-navi/';
   var APPNAME = enc(WEB_URL); // 네이버 공식 모바일 웹 규칙: appname = 웹 페이지 URL(인코딩)
   var FAV_KEY = 'qn_favs_v1';
-  var PLACE_KEY = 'qn_place_v4';
+  var PLACE_KEY = 'qn_place_v5';
   var KAKAO_APPKEY = '2ad0f5b96c503cb422762e5865b6a09e';
   var DEFAULT_FAVS = ['수원역', '강남역', '서울역'];
   var MAX_FAVS = 20;
@@ -627,6 +627,23 @@ body{
       lat: c.latitude, lng: c.longitude,
       accuracy: (typeof c.accuracy === 'number' && isFinite(c.accuracy)) ? c.accuracy : null
     };
+  }
+  /* 검색 결과를 내 위치 기준 가까운 순으로: geo(내 위치 확인·내 주변 정류장으로 받은 좌표)가 있을 때만 */
+  function searchLoc(){
+    if (!geo || typeof geo.lat !== 'number' || typeof geo.lng !== 'number' || !isFinite(geo.lat) || !isFinite(geo.lng)) return null;
+    return { lat: geo.lat, lng: geo.lng };
+  }
+  function locTagOf(loc){
+    return loc ? (loc.lat.toFixed(2) + ',' + loc.lng.toFixed(2)) : 'noloc';
+  }
+  function geoTag(){ return locTagOf(searchLoc()); }
+  /* 카카오 distance(미터 문자열) → 350m / 1.2km */
+  function fmtDist(m){
+    if (m === null || m === undefined || m === '') return '';
+    m = Number(m);
+    if (!isFinite(m) || m < 0) return '';
+    if (Math.round(m) < 1000) return Math.round(m) + 'm';
+    return (m / 1000).toFixed(1) + 'km';
   }
   function getGeo(force){
     return new Promise(function(resolve, reject){
@@ -785,9 +802,12 @@ body{
     if (rs) subParts.push((area ? area + ' ' : '') + rs);
     else if (area) subParts.push(area);
     if (js && js !== rs) subParts.push(js);
+    /* distance는 내 위치(location)를 넘겼을 때만 미터 문자열로 옵니다 */
+    var dist = (d && d.distance !== undefined && d.distance !== null && d.distance !== '') ? Number(d.distance) : null;
+    if (dist !== null && !isFinite(dist)) dist = null;
     return {
       name: name, matchName: name, area: area, label: makeLabel(name, area),
-      sub: subParts.join(' · '), lat: lat, lng: lng,
+      sub: subParts.join(' · '), lat: lat, lng: lng, dist: dist,
       cat: String(d.category_name || ''), type: '', alias: false, importance: 0, source: 'kakao'
     };
   }
@@ -812,11 +832,18 @@ body{
       cat: '주소', type: 'address', alias: false, importance: 0, source: 'kakao-address'
     };
   }
-  function kakaoKeywordSearch(q){
+  function kakaoKeywordSearch(q, loc){
     return new Promise(function(resolve, reject){
       var done = false;
       var timer = setTimeout(function(){ if (!done){ done = true; reject(new Error('kakao timeout')); } }, 6000);
       try {
+        var opts = { size: 5 };
+        /* 내 위치가 있으면 가까운 순 정렬 + distance 수신, 없으면 기존처럼 기본 정확도순 */
+        if (loc && isFinite(loc.lat) && isFinite(loc.lng)){
+          var svc = window.kakao.maps.services;
+          opts.location = new window.kakao.maps.LatLng(loc.lat, loc.lng);
+          if (svc && svc.SortBy && svc.SortBy.DISTANCE) opts.sort = svc.SortBy.DISTANCE;
+        }
         new window.kakao.maps.services.Places().keywordSearch(q, function(data, status){
           if (done) return; done = true; clearTimeout(timer);
           var S = kakaoStatus();
@@ -824,7 +851,7 @@ body{
             resolve((data || []).map(kakaoPlaceCand).filter(Boolean).slice(0, 5));
           } else if (status === S.ZERO_RESULT){ resolve([]); }
           else { reject(new Error('kakao ' + status)); }
-        }, { size: 5 });
+        }, opts);
       } catch(e){ if (!done){ done = true; clearTimeout(timer); reject(e); } }
     });
   }
@@ -1182,13 +1209,15 @@ body{
       return photonSearch(q);
     });
   }
-  function lookupPlace(q){
-    if (pendingLookups[q]) return pendingLookups[q];
+  function lookupPlace(q, loc, tag){
+    tag = tag || locTagOf(loc || null);
+    var pkey = q + '|' + tag;
+    if (pendingLookups[pkey]) return pendingLookups[pkey];
     /* 1순위 카카오 장소 검색(keywordSearch, 최대 5개) → 2순위 카카오 주소 검색(addressSearch)
        → SDK 로드 실패·호출 오류·0건이면 기존 Nominatim/Photon 검색으로 폴백 */
     var p = kakaoSdkReady().then(function(ok){
       if (!ok) return null;
-      return kakaoKeywordSearch(q).then(function(list){
+      return kakaoKeywordSearch(q, loc).then(function(list){
         if (list && list.length) return list;
         return kakaoAddressSearch(q);
       }).then(function(list){
@@ -1201,8 +1230,8 @@ body{
       if (!list || !list.length) throw new Error('not found');
       return { q: q, results: list, selected: 0 };
     });
-    pendingLookups[q] = p;
-    p.then(null, function(){}).then(function(){ delete pendingLookups[q]; });
+    pendingLookups[pkey] = p;
+    p.then(null, function(){}).then(function(){ delete pendingLookups[pkey]; });
     return p;
   }
 
@@ -1406,9 +1435,17 @@ body{
         b.type = 'button';
         b.className = 'cand' + (idx === pl.selected ? ' is-on' : '');
         b.setAttribute('aria-pressed', String(idx === pl.selected));
+        var top = document.createElement('span'); top.className = 'cand-top';
         var nm = document.createElement('span'); nm.className = 'cand-name'; nm.textContent = r.name;
+        top.appendChild(nm);
+        var dt = fmtDist(r.dist);
+        if (dt){
+          var ds = document.createElement('span'); ds.className = 'cand-dist'; ds.textContent = dt;
+          ds.setAttribute('aria-label', '거리 ' + dt);
+          top.appendChild(ds);
+        }
         var sb = document.createElement('span'); sb.className = 'cand-sub'; sb.textContent = r.sub || r.area || '';
-        b.appendChild(nm); b.appendChild(sb);
+        b.appendChild(top); b.appendChild(sb);
         b.addEventListener('click', function(){ chooseCandidate(q, idx); });
         box.appendChild(b);
       });
@@ -1453,47 +1490,52 @@ body{
   }
 
   /* ---------- 목적지 위치 찾기 ---------- */
-  function useResults(q, results, selected){
+  /* 캐시 키: 검색어 + 위치 구분(좌표 2자리 반경 / 위치 없음) — 위치 유무·동네가 다르면 다른 캐시로 분리 */
+  function placeKey(q, tag){ return q + '|' + (tag || geoTag()); }
+  function useResults(q, results, selected, tag){
     selected = Math.max(0, Math.min(selected || 0, results.length - 1));
     var r = results[selected];
-    state.place = { q: q, status: 'ok', lat: r.lat, lng: r.lng, label: r.label, results: results, selected: selected };
-    placeCache[q] = { results: results, selected: selected };
+    tag = tag || geoTag();
+    state.place = { q: q, status: 'ok', lat: r.lat, lng: r.lng, label: r.label, results: results, selected: selected, locTag: tag };
+    placeCache[placeKey(q, tag)] = { results: results, selected: selected };
     saveCache();
     return r;
   }
   function chooseCandidate(q, idx){
     var pl = state.place;
     if (!pl || pl.q !== q || pl.status !== 'ok' || !pl.results) return;
-    useResults(q, pl.results, idx);
+    useResults(q, pl.results, idx, pl.locTag);
     refresh();
   }
   function startLookup(q){
     q = (q || '').trim();
     if (!q) return null;
+    var loc = searchLoc();
+    var tag = locTagOf(loc);
     var cur = placeFor(q);
-    if (cur && (cur.status === 'ok' || cur.status === 'pending')) return state.placePromise;
+    if (cur && (cur.status === 'ok' || cur.status === 'pending') && cur.locTag === tag) return state.placePromise;
 
-    var hit = placeCache[q];
+    var hit = placeCache[placeKey(q, tag)];
     if (hit && hit.results && hit.results.length){
-      var picked = useResults(q, hit.results, hit.selected || 0);
+      var picked = useResults(q, hit.results, hit.selected || 0, tag);
       state.placePromise = Promise.resolve(picked);
       refresh();
       return state.placePromise;
     }
 
-    state.place = { q: q, status: 'pending' };
+    state.place = { q: q, status: 'pending', locTag: tag };
     refreshStatuses();
     renderCands();
-    var p = lookupPlace(q).then(function(res){
+    var p = lookupPlace(q, loc, tag).then(function(res){
       var picked = res.results[0];
-      if (state.place && state.place.q === q){
-        picked = useResults(q, res.results, 0);
+      if (state.place && state.place.q === q && state.place.locTag === tag){
+        picked = useResults(q, res.results, 0, tag);
         refresh();
       }
       return picked;
     }, function(){
-      if (state.place && state.place.q === q){
-        state.place = { q: q, status: 'fail' };
+      if (state.place && state.place.q === q && state.place.locTag === tag){
+        state.place = { q: q, status: 'fail', locTag: tag };
         refresh();
       }
       return null;
@@ -1676,6 +1718,12 @@ body{
     getPreciseGeo().then(function(c){
       var coords = c.lat.toFixed(4) + ', ' + c.lng.toFixed(4);
       showMyloc('📍 현재 위치: ' + coords + ' (주소 확인 중…)', false, c, c.accuracy);
+      /* 내 위치를 새로 잡으면 지금 보고 있는 검색 결과도 가까운 순으로 다시 불러옵니다 */
+      if (state.q && state.place && state.place.status === 'ok' && state.place.locTag !== geoTag()){
+        state.place = null;
+        state.placePromise = null;
+        startLookup(state.q);
+      }
       return reverseGeocode(c.lat, c.lng).then(function(name){
         if (name) showMyloc('📍 현재 위치: ' + name, false, c, c.accuracy);
       }, function(){});
@@ -1752,11 +1800,13 @@ body{
     korail: { pkg: 'com.korail.talk', scheme: 'korailtalk' },    // 코레일+ (KTX)
     srt: { pkg: 'kr.co.srail.newapp', scheme: 'SRApp' },         // SRT - 수서고속철도
     kakaotaxi: { pkg: 'com.kakao.taxi', scheme: 'kakaot' },      // 카카오 T 택시
-    uber: { pkg: 'com.ubercab', scheme: 'uber' }                 // Uber
+    uber: { pkg: 'com.ubercab', scheme: 'uber' },                // Uber
+    tmapTaxi: { pkg: 'com.skt.tmap.ku', scheme: 'tmap',
+      intent: 'intent://#Intent;scheme=tmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.skt.tmap.ku;S.browser_fallback_url=' + enc('https://play.google.com/store/apps/details?id=com.skt.tmap.ku') + ';end' } // 티맵 택시
   };
   Object.keys(transitAppEls).forEach(function(k){
     var info = TRANSIT_APPS[k];
-    if (info) transitAppEls[k].href = appIntent(info.pkg, info.scheme);
+    if (info) transitAppEls[k].href = info.intent || appIntent(info.pkg, info.scheme);
   });
 
   /* ---------- 🎫 예매·호출 앱: 누르면 목적지 검색어 자동 복사 + 토스트 ---------- */
