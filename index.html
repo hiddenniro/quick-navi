@@ -198,11 +198,11 @@ body{
 }
 .status.is-empty{ color:var(--muted); font-weight:500; }
 
-/* 검색 결과 후보 (한국어만) */
-.cands{ display:flex; flex-direction:column; gap:5px; }
+/* 검색 결과 후보 (한국어만) — 후보가 많아도 지도 앱 버튼이 밀리지 않게 240px 안에서 스크롤 */
+.cands{ display:flex; flex-direction:column; gap:5px; max-height:240px; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding-right:2px; }
 .cands[hidden]{ display:none !important; }
 .cand{
-  display:flex; flex-direction:column; align-items:flex-start; gap:1px; width:100%; text-align:left;
+  display:flex; flex-direction:column; align-items:flex-start; gap:1px; width:100%; text-align:left; flex:none;
   padding:6px 10px; border-radius:11px; border:1px solid var(--line); background:var(--field);
   color:var(--text); font-family:inherit; cursor:pointer;
 }
@@ -212,6 +212,13 @@ body{
 .cand-dist{ flex:none; font-size:12px; font-weight:800; color:var(--accent-text); letter-spacing:-.01em; line-height:1.3; white-space:nowrap; }
 .cand-sub{ font-size:12px; color:var(--muted); font-weight:600; line-height:1.3; word-break:keep-all; }
 .cand.is-on .cand-sub{ color:var(--accent-text); }
+.cand-more{
+  position:sticky; bottom:0; z-index:1;
+  flex:none; width:100%; padding:8px 10px; border-radius:11px; border:1px dashed var(--line);
+  background:var(--chip); color:var(--accent-text); font-family:inherit; font-size:13px; font-weight:800;
+  letter-spacing:-.01em; cursor:pointer;
+}
+.cand-more:disabled{ opacity:.6; cursor:default; }
 
 .app-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .app{
@@ -806,6 +813,7 @@ body{
     var dist = (d && d.distance !== undefined && d.distance !== null && d.distance !== '') ? Number(d.distance) : null;
     if (dist !== null && !isFinite(dist)) dist = null;
     return {
+      id: String((d && d.id) || ''),
       name: name, matchName: name, area: area, label: makeLabel(name, area),
       sub: subParts.join(' · '), lat: lat, lng: lng, dist: dist,
       cat: String(d.category_name || ''), type: '', alias: false, importance: 0, source: 'kakao'
@@ -832,24 +840,31 @@ body{
       cat: '주소', type: 'address', alias: false, importance: 0, source: 'kakao-address'
     };
   }
-  function kakaoKeywordSearch(q, loc){
+  /* 카카오 장소 검색: 1페이지 15개(최대) · '더 보기'로 최대 3페이지(45개)까지
+     내 위치가 있으면 location+SortBy.DISTANCE(가까운 순)와 distance, 없으면 기본 정확도순 */
+  var KAKAO_PAGE_SIZE = 15;
+  var KAKAO_MAX_PAGES = 3;
+  function kakaoKeywordSearch(q, loc, page){
+    page = page || 1;
     return new Promise(function(resolve, reject){
       var done = false;
       var timer = setTimeout(function(){ if (!done){ done = true; reject(new Error('kakao timeout')); } }, 6000);
       try {
-        var opts = { size: 5 };
+        var opts = { size: KAKAO_PAGE_SIZE, page: page };
         /* 내 위치가 있으면 가까운 순 정렬 + distance 수신, 없으면 기존처럼 기본 정확도순 */
         if (loc && isFinite(loc.lat) && isFinite(loc.lng)){
           var svc = window.kakao.maps.services;
           opts.location = new window.kakao.maps.LatLng(loc.lat, loc.lng);
           if (svc && svc.SortBy && svc.SortBy.DISTANCE) opts.sort = svc.SortBy.DISTANCE;
         }
-        new window.kakao.maps.services.Places().keywordSearch(q, function(data, status){
+        new window.kakao.maps.services.Places().keywordSearch(q, function(data, status, pagination){
           if (done) return; done = true; clearTimeout(timer);
           var S = kakaoStatus();
           if (status === S.OK || (data && data.length && status !== S.ZERO_RESULT)){
-            resolve((data || []).map(kakaoPlaceCand).filter(Boolean).slice(0, 5));
-          } else if (status === S.ZERO_RESULT){ resolve([]); }
+            var list = (data || []).map(kakaoPlaceCand).filter(Boolean);
+            var hasNext = !!(pagination && pagination.hasNextPage) && page < KAKAO_MAX_PAGES;
+            resolve({ list: list, hasNext: hasNext, page: page });
+          } else if (status === S.ZERO_RESULT){ resolve({ list: [], hasNext: false, page: page }); }
           else { reject(new Error('kakao ' + status)); }
         }, opts);
       } catch(e){ if (!done){ done = true; clearTimeout(timer); reject(e); } }
@@ -1213,22 +1228,24 @@ body{
     tag = tag || locTagOf(loc || null);
     var pkey = q + '|' + tag;
     if (pendingLookups[pkey]) return pendingLookups[pkey];
-    /* 1순위 카카오 장소 검색(keywordSearch, 최대 5개) → 2순위 카카오 주소 검색(addressSearch)
+    /* 1순위 카카오 장소 검색(keywordSearch, 1페이지 15개 → '더 보기'로 최대 45개) → 2순위 카카오 주소 검색(addressSearch)
        → SDK 로드 실패·호출 오류·0건이면 기존 Nominatim/Photon 검색으로 폴백 */
     var p = kakaoSdkReady().then(function(ok){
       if (!ok) return null;
-      return kakaoKeywordSearch(q, loc).then(function(list){
-        if (list && list.length) return list;
-        return kakaoAddressSearch(q);
-      }).then(function(list){
-        return (list && list.length) ? list : null;
-      }, function(){ return null; });
-    }).then(function(klist){
-      if (klist && klist.length) return klist;
-      return legacyLookupPlace(q);
-    }).then(function(list){
-      if (!list || !list.length) throw new Error('not found');
-      return { q: q, results: list, selected: 0 };
+      return kakaoKeywordSearch(q, loc, 1).then(function(res){
+        if (res && res.list && res.list.length) return res;
+        return kakaoAddressSearch(q).then(function(list){
+          return (list && list.length) ? { list: list, hasNext: false, page: 1 } : null;
+        });
+      }).then(null, function(){ return null; });
+    }).then(function(kres){
+      if (kres && kres.list && kres.list.length) return kres;
+      return legacyLookupPlace(q).then(function(list){
+        return { list: list, hasNext: false, page: 1 };
+      });
+    }).then(function(res){
+      if (!res || !res.list || !res.list.length) throw new Error('not found');
+      return { q: q, results: res.list, selected: 0, hasNext: !!res.hasNext, page: res.page || 1 };
     });
     pendingLookups[pkey] = p;
     p.then(null, function(){}).then(function(){ delete pendingLookups[pkey]; });
@@ -1421,15 +1438,16 @@ body{
     paintStatus(busStatus, statusInfo('bus'));
   }
 
-  /* ---------- 한국어 후보 목록 (2개 이상일 때만) ---------- */
+  /* ---------- 한국어 후보 목록 (2개 이상이거나 '더 보기'가 있을 때) ---------- */
   function renderCands(){
     var q = state.q;
     var pl = placeFor(q);
-    var has = !!(q && pl && pl.status === 'ok' && pl.results && pl.results.length > 1);
+    var has = !!(q && pl && pl.status === 'ok' && pl.results && (pl.results.length > 1 || pl.hasNext));
     Object.keys(candEls).forEach(function(k){
       var box = candEls[k];
+      var prevTop = (box.dataset.q === q) ? box.scrollTop : 0;
       box.innerHTML = '';
-      if (!has || (k === 'bus' && state.busMode === 'stop')){ box.hidden = true; return; }
+      if (!has || (k === 'bus' && state.busMode === 'stop')){ box.hidden = true; box.dataset.q = ''; return; }
       pl.results.forEach(function(r, idx){
         var b = document.createElement('button');
         b.type = 'button';
@@ -1449,7 +1467,18 @@ body{
         b.addEventListener('click', function(){ chooseCandidate(q, idx); });
         box.appendChild(b);
       });
+      if (pl.hasNext){
+        var more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'cand-more';
+        more.disabled = !!pl.loadingMore;
+        more.textContent = pl.loadingMore ? '불러오는 중…' : '더 보기 (' + KAKAO_PAGE_SIZE + '개 더)';
+        more.addEventListener('click', function(){ loadMoreCands(q); });
+        box.appendChild(more);
+      }
       box.hidden = false;
+      box.dataset.q = q;
+      box.scrollTop = prevTop;
     });
   }
 
@@ -1492,20 +1521,60 @@ body{
   /* ---------- 목적지 위치 찾기 ---------- */
   /* 캐시 키: 검색어 + 위치 구분(좌표 2자리 반경 / 위치 없음) — 위치 유무·동네가 다르면 다른 캐시로 분리 */
   function placeKey(q, tag){ return q + '|' + (tag || geoTag()); }
-  function useResults(q, results, selected, tag){
+  function useResults(q, results, selected, tag, meta){
     selected = Math.max(0, Math.min(selected || 0, results.length - 1));
     var r = results[selected];
     tag = tag || geoTag();
-    state.place = { q: q, status: 'ok', lat: r.lat, lng: r.lng, label: r.label, results: results, selected: selected, locTag: tag };
-    placeCache[placeKey(q, tag)] = { results: results, selected: selected };
+    meta = meta || {};
+    var hasNext = !!meta.hasNext, page = meta.page || 1;
+    state.place = { q: q, status: 'ok', lat: r.lat, lng: r.lng, label: r.label, results: results, selected: selected,
+                    locTag: tag, hasNext: hasNext, page: page, loadingMore: false };
+    placeCache[placeKey(q, tag)] = { results: results, selected: selected, hasNext: hasNext, page: page };
     saveCache();
     return r;
   }
   function chooseCandidate(q, idx){
     var pl = state.place;
     if (!pl || pl.q !== q || pl.status !== 'ok' || !pl.results) return;
-    useResults(q, pl.results, idx, pl.locTag);
+    useResults(q, pl.results, idx, pl.locTag, { hasNext: pl.hasNext, page: pl.page });
     refresh();
+  }
+  function candKey(r){
+    if (!r) return '';
+    if (r.source === 'kakao' && r.id) return 'id:' + r.id;
+    return norm(r.name) + '|' + norm(r.sub || '') + '|' + String(r.lat) + ',' + String(r.lng);
+  }
+  /* '더 보기' — 카카오 장소 검색 다음 페이지를 이어 붙여 최대 3페이지(45개)까지 */
+  function loadMoreCands(q){
+    var pl = state.place;
+    if (!pl || pl.q !== q || pl.status !== 'ok' || !pl.results || !pl.hasNext || pl.loadingMore) return;
+    var nextPage = (pl.page || 1) + 1;
+    if (nextPage > KAKAO_MAX_PAGES){ pl.hasNext = false; renderCands(); return; }
+    pl.loadingMore = true;
+    renderCands();
+    var loc = (pl.locTag === geoTag()) ? searchLoc() : null;
+    kakaoSdkReady().then(function(ok){
+      if (!ok) throw new Error('kakao sdk unavailable');
+      return kakaoKeywordSearch(q, loc, nextPage);
+    }).then(function(res){
+      if (state.place !== pl) return;   // 그새 다른 검색으로 바뀌었으면 버림
+      var have = {};
+      pl.results.forEach(function(r){ have[candKey(r)] = 1; });
+      (res.list || []).forEach(function(r){
+        var key = candKey(r);
+        if (!have[key]){ have[key] = 1; pl.results.push(r); }
+      });
+      pl.page = nextPage;
+      pl.hasNext = !!res.hasNext;
+      useResults(q, pl.results, pl.selected, pl.locTag, { hasNext: pl.hasNext, page: pl.page });
+      refresh();
+    }).catch(function(){
+      if (state.place === pl){
+        pl.loadingMore = false;
+        renderCands();
+        showToast('더 불러오지 못했어요 — 잠시 후 다시 눌러 주세요');
+      }
+    });
   }
   function startLookup(q){
     q = (q || '').trim();
@@ -1516,8 +1585,8 @@ body{
     if (cur && (cur.status === 'ok' || cur.status === 'pending') && cur.locTag === tag) return state.placePromise;
 
     var hit = placeCache[placeKey(q, tag)];
-    if (hit && hit.results && hit.results.length){
-      var picked = useResults(q, hit.results, hit.selected || 0, tag);
+    if (hit && hit.results && hit.results.length && ('hasNext' in hit)){
+      var picked = useResults(q, hit.results, hit.selected || 0, tag, { hasNext: hit.hasNext, page: hit.page });
       state.placePromise = Promise.resolve(picked);
       refresh();
       return state.placePromise;
@@ -1529,7 +1598,7 @@ body{
     var p = lookupPlace(q, loc, tag).then(function(res){
       var picked = res.results[0];
       if (state.place && state.place.q === q && state.place.locTag === tag){
-        picked = useResults(q, res.results, 0, tag);
+        picked = useResults(q, res.results, 0, tag, { hasNext: res.hasNext, page: res.page });
         refresh();
       }
       return picked;
