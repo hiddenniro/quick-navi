@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1E6BFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0f14" media="(prefers-color-scheme: dark)">
 <title>빠른 길찾기</title>
-<meta name="description" content="목적지를 입력하고 티맵·네이버지도·카카오맵·구글맵 버튼 중 하나를 누르면 지도 앱이 바로 열립니다.">
+<meta name="description" content="목적지를 입력하고 자동차·도보·버스 탭에서 지도 앱 버튼을 누르면 지도 앱이 바로 열립니다.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -65,7 +65,7 @@ body{
 .brand{ display:flex; align-items:center; gap:9px; font-size:21px; font-weight:900; letter-spacing:-.02em; }
 .brand svg{ width:26px; height:26px; color:var(--blue); flex:none; }
 .tabs{
-  display:grid; grid-template-columns:1fr 1fr; gap:6px;
+  display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;
   background:var(--chip); padding:6px; border-radius:18px;
 }
 .tab{
@@ -181,6 +181,19 @@ body{
 .nearby:active{ transform:scale(.98); }
 .nearby:disabled{ opacity:.65; cursor:default; }
 
+.seg{
+  display:grid; grid-template-columns:1fr 1fr; gap:6px;
+  background:var(--chip); padding:5px; border-radius:15px;
+}
+.seg-btn{
+  height:48px; border:0; border-radius:11px; background:transparent;
+  color:var(--muted); font-size:16.5px; font-weight:800; font-family:inherit;
+  cursor:pointer; letter-spacing:-.01em;
+}
+.seg-btn.is-on{ background:var(--card); color:var(--text); box-shadow:var(--shadow); }
+@media (prefers-color-scheme: dark){
+  .seg-btn.is-on{ background:#2c3441; color:#ffffff; }
+}
 .note{
   margin:0; padding:12px 14px; border-radius:15px;
   background:var(--chip); color:var(--muted);
@@ -202,13 +215,14 @@ body{
   </header>
 
   <nav class="tabs" role="tablist" aria-label="메뉴">
-    <button id="tab-nav" class="tab is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-nav">길찾기</button>
+    <button id="tab-car" class="tab is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-car">자동차</button>
+    <button id="tab-walk" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-walk">도보</button>
     <button id="tab-bus" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-bus">버스</button>
   </nav>
 
-  <section id="panel-nav" class="panel" role="tabpanel" aria-labelledby="tab-nav">
+  <section id="panel-car" class="panel" role="tabpanel" aria-labelledby="tab-car">
     <form id="nav-form" class="search-form" autocomplete="off" novalidate>
-      <input id="nav-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="목적지 입력 (예: 수원역)" aria-label="목적지">
+      <input id="nav-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="목적지 입력 (예: 수원역)" aria-label="자동차 목적지">
       <button class="go" type="submit">검색</button>
     </form>
 
@@ -222,32 +236,63 @@ body{
     <p id="nav-status" class="status is-empty" aria-live="polite">목적지를 입력하고 지도 앱 버튼을 누르세요.</p>
 
     <div class="app-grid">
-      <a class="app tmap" data-nav="tmap" href="#"><span class="app-name">티맵</span><span class="app-sub">내비 안내</span></a>
-      <a class="app naver" data-nav="naver" href="#"><span class="app-name">네이버지도</span><span class="app-sub">길찾기</span></a>
-      <a class="app kakao" data-nav="kakao" href="#"><span class="app-name">카카오맵</span><span class="app-sub">길찾기 · 내비</span></a>
-      <a class="app google" data-nav="google" href="#"><span class="app-name">구글맵</span><span class="app-sub">길찾기</span></a>
+      <a class="app tmap" data-nav="tmap" href="#"><span class="app-name">티맵</span><span class="app-sub">자동차 내비</span></a>
+      <a class="app naver" data-nav="naver" href="#"><span class="app-name">네이버지도</span><span class="app-sub">자동차 길찾기</span></a>
+      <a class="app kakao" data-nav="kakao" href="#"><span class="app-name">카카오맵</span><span class="app-sub">자동차 길찾기</span></a>
+      <a class="app google" data-nav="google" href="#"><span class="app-name">구글맵</span><span class="app-sub">자동차 길찾기</span></a>
     </div>
 
-    <p class="note">ℹ️ 버튼을 누르면 각 앱이 바로 열려 실시간 도착 시간을 보여줍니다.</p>
-    <p class="foot">출발지는 각 앱이 자동으로 내 위치로 잡습니다 · 자주 가는 곳은 이 기기에만 저장됩니다.</p>
+    <p class="note">ℹ️ 버튼을 누르면 각 앱에서 목적지까지 자동차 길찾기가 바로 열립니다.</p>
+    <p class="foot">출발지는 각 앱이 자동으로 내 위치로 잡습니다 · 목적지 위치는 OpenStreetMap에서 찾습니다 · 자주 가는 곳은 이 기기에만 저장됩니다.</p>
+  </section>
+
+  <section id="panel-walk" class="panel" role="tabpanel" aria-labelledby="tab-walk" hidden>
+    <form id="walk-form" class="search-form" autocomplete="off" novalidate>
+      <input id="walk-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="목적지 입력 (예: 수원역)" aria-label="도보 목적지">
+      <button class="go" type="submit">검색</button>
+    </form>
+
+    <div id="walk-chips" class="chips" aria-label="자주 가는 곳"></div>
+
+    <div class="tools">
+      <button id="walk-save" class="mini" type="button" hidden>☆ 현재 검색어 저장</button>
+      <button id="btn-walk-locate" class="mini" type="button">📍 내 위치</button>
+    </div>
+
+    <p id="walk-status" class="status is-empty" aria-live="polite">목적지를 입력하고 도보 지도 앱 버튼을 누르세요.</p>
+
+    <div class="bus-list">
+      <a class="app wide naver" data-walk="naver" href="#"><span class="app-name">네이버지도</span><span class="app-sub">도보 길찾기</span></a>
+      <a class="app wide kakao" data-walk="kakao" href="#"><span class="app-name">카카오맵</span><span class="app-sub">도보 길찾기</span></a>
+      <a class="app wide google" data-walk="google" href="#"><span class="app-name">구글맵</span><span class="app-sub">도보 길찾기</span></a>
+    </div>
+
+    <p class="note">ℹ️ 버튼을 누르면 각 앱에서 목적지까지 도보 길찾기가 바로 열립니다.</p>
+    <p class="foot">출발지는 각 앱이 자동으로 내 위치로 잡습니다 · 목적지 위치는 OpenStreetMap에서 찾습니다 · 자주 가는 곳은 이 기기에만 저장됩니다.</p>
   </section>
 
   <section id="panel-bus" class="panel" role="tabpanel" aria-labelledby="tab-bus" hidden>
     <form id="bus-form" class="search-form" autocomplete="off" novalidate>
-      <input id="bus-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="동네·역 이름 (예: 수원역)" aria-label="동네 또는 역 이름">
+      <input id="bus-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="목적지·역 이름 (예: 수원역)" aria-label="버스 목적지 또는 역 이름">
       <button class="go" type="submit">검색</button>
     </form>
 
-    <button id="btn-nearby" class="nearby" type="button">📍 내 주변 버스정류장</button>
-    <p id="bus-status" class="status is-empty" aria-live="polite">동네·역 이름을 입력하거나 ‘내 주변 버스정류장’을 누르세요.</p>
-
-    <div class="bus-list">
-      <a class="app wide naver" data-bus="naver" href="#"><span class="app-name">네이버지도</span><span class="app-sub">버스정류장 · 도착 정보</span></a>
-      <a class="app wide kakao" data-bus="kakao" href="#"><span class="app-name">카카오맵</span><span class="app-sub">버스정류장 · 도착 정보</span></a>
-      <a class="app wide google" data-bus="google" href="#"><span class="app-name">구글맵</span><span class="app-sub">버스정류장 · 도착 정보</span></a>
+    <div class="seg" role="group" aria-label="버스 탭 방식">
+      <button id="bus-mode-route" class="seg-btn is-on" type="button" aria-pressed="true">버스 길찾기</button>
+      <button id="bus-mode-stop" class="seg-btn" type="button" aria-pressed="false">버스정류장 찾기</button>
     </div>
 
-    <p class="note">ℹ️ 버튼을 누르면 지도 앱이 열려 정류장과 실시간 도착 시간을 보여줍니다.</p>
+    <button id="btn-nearby" class="nearby" type="button">📍 내 주변 버스정류장</button>
+    <p id="bus-status" class="status is-empty" aria-live="polite">목적지를 입력하고 지도 앱을 누르세요.</p>
+
+    <div class="bus-list">
+      <a class="app wide naver" data-bus="naver" href="#"><span class="app-name">네이버지도</span><span class="app-sub">버스·지하철 길찾기</span></a>
+      <a class="app wide kakao" data-bus="kakao" href="#"><span class="app-name">카카오맵</span><span class="app-sub">버스·지하철 길찾기</span></a>
+      <a class="app wide google" data-bus="google" href="#"><span class="app-name">구글맵</span><span class="app-sub">버스·지하철 길찾기</span></a>
+    </div>
+
+    <p class="note">ℹ️ ‘버스 길찾기’는 목적지까지 버스·지하철 경로를, ‘버스정류장’은 주변·지역 정류장과 실시간 도착 정보를 엽니다.</p>
+    <p class="foot">출발지는 각 앱이 자동으로 내 위치로 잡습니다 · 목적지 위치는 OpenStreetMap에서 찾습니다.</p>
   </section>
 
   <noscript><p class="note">이 페이지는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>
@@ -259,8 +304,11 @@ body{
 
   var APPNAME = 'hiddenniro.github.io';
   var FAV_KEY = 'qn_favs_v1';
+  var PLACE_KEY = 'qn_place_v1';
   var DEFAULT_FAVS = ['수원역', '강남역', '서울역'];
   var MAX_FAVS = 20;
+  var MAX_CACHE = 200;
+  var TMAP_STORE = 'https://play.google.com/store/apps/details?id=com.skt.tmap.ku';
 
   function $(s){ return document.querySelector(s); }
   function $$(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
@@ -275,30 +323,97 @@ body{
       ';end';
   }
 
-  /* ---------- length-free map links ---------- */
-  function navLinks(q){
+  /* ---------- 지도 앱 딥링크 ----------
+     · 네이버지도 nmap://route/{car,walk,public} — 공식 문서상 도착지 좌표 dlat·dlng가 필수,
+       출발지(slat·slng)를 빼면 현 위치에서 출발합니다.
+     · 카카오맵 kakaomap://route — 공식 문서상 도착지 좌표 ep가 필요(이름 파라미터 없음),
+       sp를 빼면 현 위치에서 출발합니다. by=car | foot | publictransit.
+     · 티맵 tmap://route — 공식 문서는 없고 널리 쓰이는 형식(goalname, goalx=경도, goaly=위도).
+     · 구글맵 — Maps URLs 공식 형식, 목적지 이름만으로 자동차·도보·대중교통 길찾기가 열립니다.
+     목적지 좌표를 찾지 못하면 네이버·카카오·티맵은 목적지 검색 스킴으로 안전하게 폴백합니다. */
+  function mapWithPlace(p){
+    var lat = p.lat.toFixed(7), lng = p.lng.toFixed(7);
+    return { lat: lat, lng: lng };
+  }
+
+  function carLinks(q, p){
     var qe = enc(q);
+    var google = 'https://www.google.com/maps/dir/?api=1&destination=' + qe + '&travelmode=driving';
+    if (p){
+      var c = mapWithPlace(p);
+      return {
+        tmap: intent('tmap', 'com.skt.tmap.ku', 'route?goalname=' + qe + '&goalx=' + c.lng + '&goaly=' + c.lat, TMAP_STORE),
+        naver: intent('nmap', 'com.nhn.android.nmap', 'route/car?dlat=' + c.lat + '&dlng=' + c.lng + '&dname=' + qe + '&appname=' + APPNAME,
+          'https://map.naver.com/p/directions/-/' + c.lng + ',' + c.lat + ',' + qe + ',,-/car'),
+        kakao: intent('kakaomap', 'net.daum.android.map', 'route?ep=' + c.lat + ',' + c.lng + '&by=car',
+          'https://map.kakao.com/link/to/' + qe + ',' + c.lat + ',' + c.lng),
+        google: google
+      };
+    }
     return {
-      tmap: intent('tmap', 'com.skt.tmap.ku', 'search?name=' + qe,
-        'https://play.google.com/store/apps/details?id=com.skt.tmap.ku'),
+      tmap: intent('tmap', 'com.skt.tmap.ku', 'search?name=' + qe, TMAP_STORE),
       naver: intent('nmap', 'com.nhn.android.nmap', 'search?query=' + qe + '&appname=' + APPNAME,
         'https://m.map.naver.com/search2/search.naver?query=' + qe),
       kakao: intent('kakaomap', 'net.daum.android.map', 'search?q=' + qe,
         'https://map.kakao.com/link/search/' + qe),
-      google: 'https://www.google.com/maps/dir/?api=1&destination=' + qe + '&travelmode=driving'
+      google: google
     };
   }
 
-  function busLinks(q, coords){
+  function walkLinks(q, p){
+    var qe = enc(q);
+    var google = 'https://www.google.com/maps/dir/?api=1&destination=' + qe + '&travelmode=walking';
+    if (p){
+      var c = mapWithPlace(p);
+      return {
+        naver: intent('nmap', 'com.nhn.android.nmap', 'route/walk?dlat=' + c.lat + '&dlng=' + c.lng + '&dname=' + qe + '&appname=' + APPNAME,
+          'https://map.naver.com/p/directions/-/' + c.lng + ',' + c.lat + ',' + qe + ',,-/walk'),
+        kakao: intent('kakaomap', 'net.daum.android.map', 'route?ep=' + c.lat + ',' + c.lng + '&by=foot',
+          'https://map.kakao.com/link/to/' + qe + ',' + c.lat + ',' + c.lng),
+        google: google
+      };
+    }
+    return {
+      naver: intent('nmap', 'com.nhn.android.nmap', 'search?query=' + qe + '&appname=' + APPNAME,
+        'https://m.map.naver.com/search2/search.naver?query=' + qe),
+      kakao: intent('kakaomap', 'net.daum.android.map', 'search?q=' + qe,
+        'https://map.kakao.com/link/search/' + qe),
+      google: google
+    };
+  }
+
+  function transitLinks(q, p){
+    var qe = enc(q);
+    var google = 'https://www.google.com/maps/dir/?api=1&destination=' + qe + '&travelmode=transit';
+    if (p){
+      var c = mapWithPlace(p);
+      return {
+        naver: intent('nmap', 'com.nhn.android.nmap', 'route/public?dlat=' + c.lat + '&dlng=' + c.lng + '&dname=' + qe + '&appname=' + APPNAME,
+          'https://map.naver.com/p/directions/-/' + c.lng + ',' + c.lat + ',' + qe + ',,-/public'),
+        kakao: intent('kakaomap', 'net.daum.android.map', 'route?ep=' + c.lat + ',' + c.lng + '&by=publictransit',
+          'https://map.kakao.com/link/to/' + qe + ',' + c.lat + ',' + c.lng),
+        google: google
+      };
+    }
+    return {
+      naver: intent('nmap', 'com.nhn.android.nmap', 'search?query=' + qe + '&appname=' + APPNAME,
+        'https://m.map.naver.com/search2/search.naver?query=' + qe),
+      kakao: intent('kakaomap', 'net.daum.android.map', 'search?q=' + qe,
+        'https://map.kakao.com/link/search/' + qe),
+      google: google
+    };
+  }
+
+  function stopLinks(q, coords){
     var kw = enc((q ? q + ' ' : '') + '버스정류장');
     if (coords){
-      var p = coords.lat.toFixed(6) + ',' + coords.lng.toFixed(6);
+      var pt = coords.lat.toFixed(6) + ',' + coords.lng.toFixed(6);
       return {
         naver: intent('nmap', 'com.nhn.android.nmap', 'search?query=' + kw + '&appname=' + APPNAME,
           'https://m.map.naver.com/search2/search.naver?query=' + kw),
-        kakao: intent('kakaomap', 'net.daum.android.map', 'search?q=' + kw + '&p=' + p,
+        kakao: intent('kakaomap', 'net.daum.android.map', 'search?q=' + kw + '&p=' + pt,
           'https://map.kakao.com/link/search/' + kw),
-        google: 'https://www.google.com/maps/search/' + kw + '/@' + p + ',16z'
+        google: 'https://www.google.com/maps/search/' + kw + '/@' + pt + ',16z'
       };
     }
     return {
@@ -310,7 +425,7 @@ body{
     };
   }
 
-  /* ---------- geolocation ---------- */
+  /* ---------- 현재 위치 ---------- */
   var geo = null;
   function getGeo(){
     return new Promise(function(resolve, reject){
@@ -323,24 +438,90 @@ body{
     });
   }
 
-  /* ---------- tabs ---------- */
-  var tabNav = $('#tab-nav'), tabBus = $('#tab-bus');
-  var panelNav = $('#panel-nav'), panelBus = $('#panel-bus');
-  function showTab(which){
-    var isBus = which === 'bus';
-    panelNav.hidden = isBus;
-    panelBus.hidden = !isBus;
-    tabNav.classList.toggle('is-active', !isBus);
-    tabBus.classList.toggle('is-active', isBus);
-    tabNav.setAttribute('aria-selected', String(!isBus));
-    tabBus.setAttribute('aria-selected', String(isBus));
+  /* ---------- 목적지 이름 → 좌표 (OpenStreetMap 기반 공개 검색) ---------- */
+  function loadCache(){
+    try {
+      var raw = localStorage.getItem(PLACE_KEY);
+      var o = raw ? JSON.parse(raw) : {};
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    } catch(e){ return {}; }
   }
-  tabNav.addEventListener('click', function(){ showTab('nav'); });
-  tabBus.addEventListener('click', function(){ showTab('bus'); });
+  var placeCache = loadCache();
+  function saveCache(){
+    try {
+      var keys = Object.keys(placeCache);
+      if (keys.length > MAX_CACHE){
+        keys.slice(0, keys.length - MAX_CACHE).forEach(function(k){ delete placeCache[k]; });
+      }
+      localStorage.setItem(PLACE_KEY, JSON.stringify(placeCache));
+    } catch(e){}
+  }
 
-  /* ---------- favorites (localStorage on this device only) ---------- */
-  var chipsEl = $('#fav-chips');
+  var pendingLookups = {};
+  function makeLabel(name, area){
+    name = (name || '').trim();
+    area = (area || '').trim();
+    if (!name) return area || '';
+    return area ? (name + ' · ' + area) : name;
+  }
+  function photonLookup(q){
+    var url = 'https://photon.komoot.io/api/?limit=1&q=' + enc(q);
+    return fetch(url).then(function(r){
+      if (!r.ok) throw new Error('photon ' + r.status);
+      return r.json();
+    }).then(function(j){
+      var f = j && j.features && j.features[0];
+      if (!f || !f.geometry || !f.geometry.coordinates) throw new Error('not found');
+      var pr = f.properties || {};
+      var lat = Number(f.geometry.coordinates[1]);
+      var lng = Number(f.geometry.coordinates[0]);
+      if (!isFinite(lat) || !isFinite(lng)) throw new Error('bad coords');
+      return { lat: lat, lng: lng, label: makeLabel(pr.name || q, pr.city || pr.state || pr.county || '') };
+    });
+  }
+  function nominatimLookup(q){
+    var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=kr&accept-language=ko&addressdetails=1&q=' + enc(q);
+    return fetch(url).then(function(r){
+      if (!r.ok) throw new Error('nominatim ' + r.status);
+      return r.json();
+    }).then(function(arr){
+      var h = arr && arr[0];
+      if (!h) throw new Error('not found');
+      var ad = h.address || {};
+      var area = ad.city || ad.province || ad.town || ad.county || ad.state || '';
+      var lat = Number(h.lat), lng = Number(h.lon);
+      if (!isFinite(lat) || !isFinite(lng)) throw new Error('bad coords');
+      return { lat: lat, lng: lng, label: makeLabel(h.name || q, area) };
+    });
+  }
+  function lookupPlace(q){
+    if (placeCache[q]) return Promise.resolve(placeCache[q]);
+    if (pendingLookups[q]) return pendingLookups[q];
+    var p = photonLookup(q).catch(function(){ return nominatimLookup(q); });
+    pendingLookups[q] = p;
+    p.then(function(res){ placeCache[q] = res; saveCache(); }, function(){}).then(function(){ delete pendingLookups[q]; });
+    return p;
+  }
+
+  /* ---------- 탭 ---------- */
+  var tabs = { car: $('#tab-car'), walk: $('#tab-walk'), bus: $('#tab-bus') };
+  var panels = { car: $('#panel-car'), walk: $('#panel-walk'), bus: $('#panel-bus') };
+  function showTab(which){
+    Object.keys(tabs).forEach(function(k){
+      var on = k === which;
+      panels[k].hidden = !on;
+      tabs[k].classList.toggle('is-active', on);
+      tabs[k].setAttribute('aria-selected', String(on));
+    });
+  }
+  Object.keys(tabs).forEach(function(k){
+    tabs[k].addEventListener('click', function(){ showTab(k); });
+  });
+
+  /* ---------- 자주 가는 곳 (localStorage on this device only) ---------- */
+  var chipsEls = [$('#fav-chips'), $('#walk-chips')];
   var saveBtn = $('#fav-save');
+  var walkSaveBtn = $('#walk-save');
   var favs = loadFavs();
 
   function loadFavs(){
@@ -359,270 +540,384 @@ body{
   function saveFavs(){
     try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch(e){}
   }
-
   function renderFavs(){
-    chipsEl.innerHTML = '';
-    if (!favs.length){
-      var em = document.createElement('span');
-      em.className = 'chips-empty';
-      em.textContent = '자주 가는 곳이 없습니다. 검색창에 입력하고 ☆ 저장을 누르면 여기에 추가됩니다.';
-      chipsEl.appendChild(em);
-      return;
-    }
-    favs.forEach(function(name, idx){
-      var chip = document.createElement('span');
-      chip.className = 'chip';
+    chipsEls.forEach(function(container){
+      container.innerHTML = '';
+      if (!favs.length){
+        var em = document.createElement('span');
+        em.className = 'chips-empty';
+        em.textContent = '자주 가는 곳이 없습니다. 검색창에 입력하고 ☆ 저장을 누르면 여기에 추가됩니다.';
+        container.appendChild(em);
+        return;
+      }
+      favs.forEach(function(name, idx){
+        var chip = document.createElement('span');
+        chip.className = 'chip';
 
-      var go = document.createElement('button');
-      go.type = 'button';
-      go.className = 'chip-go';
-      go.textContent = name;
-      go.addEventListener('click', function(){
-        navQ.value = name;
-        renderNav();
-        defaultNavStatus();
-        navQ.blur();
+        var go = document.createElement('button');
+        go.type = 'button';
+        go.className = 'chip-go';
+        go.textContent = name;
+        go.addEventListener('click', function(){
+          setQuery(name);
+          startLookup(name);
+          inputs.forEach(function(inp){ inp.blur(); });
+        });
+
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'chip-del';
+        del.setAttribute('aria-label', name + ' 삭제');
+        del.textContent = '✕';
+        del.addEventListener('click', function(e){
+          e.stopPropagation();
+          favs = favs.filter(function(_, i){ return i !== idx; });
+          saveFavs();
+          renderFavs();
+          refresh();
+        });
+
+        chip.appendChild(go);
+        chip.appendChild(del);
+        container.appendChild(chip);
       });
-
-      var del = document.createElement('button');
-      del.type = 'button';
-      del.className = 'chip-del';
-      del.setAttribute('aria-label', name + ' 삭제');
-      del.textContent = '✕';
-      del.addEventListener('click', function(e){
-        e.stopPropagation();
-        favs = favs.filter(function(_, i){ return i !== idx; });
-        saveFavs();
-        renderFavs();
-        renderNav();
-      });
-
-      chip.appendChild(go);
-      chip.appendChild(del);
-      chipsEl.appendChild(chip);
     });
   }
 
-  /* ---------- 길찾기 tab ---------- */
-  var navForm = $('#nav-form');
-  var navQ = $('#nav-q');
-  var navStatus = $('#nav-status');
-  var locateBtn = $('#btn-locate');
-  var navEls = {};
+  /* ---------- 요소 ---------- */
+  var navForm = $('#nav-form'), navQ = $('#nav-q'), navStatus = $('#nav-status'), locateBtn = $('#btn-locate');
+  var walkForm = $('#walk-form'), walkQ = $('#walk-q'), walkStatus = $('#walk-status'), walkLocateBtn = $('#btn-walk-locate');
+  var busForm = $('#bus-form'), busQ = $('#bus-q'), busStatus = $('#bus-status'), nearbyBtn = $('#btn-nearby');
+  var busModeRoute = $('#bus-mode-route'), busModeStop = $('#bus-mode-stop');
+  var inputs = [navQ, walkQ, busQ];
+
+  var navEls = {}, walkEls = {}, busEls = {};
   $$('[data-nav]').forEach(function(a){ navEls[a.dataset.nav] = a; });
+  $$('[data-walk]').forEach(function(a){ walkEls[a.dataset.walk] = a; });
+  $$('[data-bus]').forEach(function(a){ busEls[a.dataset.bus] = a; });
 
-  function defaultNavStatus(){
-    var q = navQ.value.trim();
-    if (q){
-      navStatus.textContent = '목적지: ' + q + ' — 아래에서 지도 앱을 누르세요.';
-      navStatus.classList.remove('is-empty');
-    } else {
-      navStatus.textContent = '목적지를 입력하고 지도 앱 버튼을 누르세요.';
-      navStatus.classList.add('is-empty');
-    }
+  /* ---------- 상태 ---------- */
+  var state = {
+    q: '',
+    place: null,        // { q, status: 'pending' | 'ok' | 'fail', lat, lng, label }
+    placePromise: null,
+    busMode: 'route',   // 'route' (버스·지하철 길찾기) | 'stop' (버스정류장)
+    busNearby: null
+  };
+  var notices = { car: '', walk: '', bus: '' };
+  var busy = { nearby: false };
+
+  function placeFor(q){
+    return (state.place && state.place.q === q) ? state.place : null;
   }
 
-  function renderNav(){
-    var q = navQ.value.trim();
-    var links = q ? navLinks(q) : null;
-    Object.keys(navEls).forEach(function(k){
-      navEls[k].href = links ? links[k] : '#';
+  /* ---------- 링크 반영 ---------- */
+  function setLinks(els, links){
+    Object.keys(els).forEach(function(k){
+      els[k].href = (links && links[k]) ? links[k] : '#';
     });
-
-    if (!q){
-      saveBtn.hidden = true;
-    } else if (favs.indexOf(q) !== -1){
-      saveBtn.hidden = false;
-      saveBtn.textContent = '★ 저장됨';
-      saveBtn.disabled = true;
-      saveBtn.classList.add('is-on');
+  }
+  function setSaveState(btn, q){
+    if (!q){ btn.hidden = true; return; }
+    btn.hidden = false;
+    if (favs.indexOf(q) !== -1){
+      btn.textContent = '★ 저장됨';
+      btn.disabled = true;
+      btn.classList.add('is-on');
     } else {
-      saveBtn.hidden = false;
-      saveBtn.textContent = '☆ 현재 검색어 저장';
-      saveBtn.disabled = false;
-      saveBtn.classList.remove('is-on');
+      btn.textContent = '☆ 현재 검색어 저장';
+      btn.disabled = false;
+      btn.classList.remove('is-on');
     }
   }
 
-  function navHint(text){
-    navStatus.textContent = text;
-    navStatus.classList.remove('is-empty');
+  function statusInfo(tab){
+    var q = state.q;
+    var n = notices[tab];
+    if (n) return { text: n, empty: false };
+
+    if (tab === 'bus' && state.busMode === 'stop'){
+      if (state.busNearby) return { text: '📍 내 위치 주변 버스정류장 — 아래에서 지도 앱을 누르세요.', empty: false };
+      if (q) return { text: '검색: ' + q + ' 버스정류장 — 아래에서 지도 앱을 누르세요.', empty: false };
+      return { text: '동네·역 이름을 입력하거나 ‘내 주변 버스정류장’을 누르세요.', empty: true };
+    }
+
+    var modeName = tab === 'car' ? '자동차' : (tab === 'walk' ? '도보' : '버스·지하철');
+    if (!q){
+      if (tab === 'car') return { text: '목적지를 입력하고 지도 앱 버튼을 누르세요.', empty: true };
+      if (tab === 'walk') return { text: '목적지를 입력하고 도보 지도 앱 버튼을 누르세요.', empty: true };
+      return { text: '목적지를 입력하고 지도 앱을 누르세요. 정류장은 ‘버스정류장’에서 찾습니다.', empty: true };
+    }
+    var pl = placeFor(q);
+    if (pl){
+      if (pl.status === 'pending') return { text: '📍 목적지 위치를 찾는 중…', empty: false };
+      if (pl.status === 'ok') return { text: '📍 ' + pl.label + ' — 아래 지도 앱을 누르면 ' + modeName + ' 길찾기가 열립니다.', empty: false };
+      return { text: '📍 위치를 찾지 못해 이름 검색으로 엽니다. (구글맵은 바로 ' + modeName + ' 길찾기)', empty: false };
+    }
+    return { text: '목적지: ' + q + ' — 검색을 누르면 위치를 찾아 ' + modeName + ' 길찾기로 연결합니다.', empty: false };
   }
 
-  navForm.addEventListener('submit', function(e){
-    e.preventDefault();
+  function paintStatus(el, info){
+    el.textContent = info.text;
+    el.classList.toggle('is-empty', !!info.empty);
+  }
+
+  function refreshStatuses(){
+    paintStatus(navStatus, statusInfo('car'));
+    paintStatus(walkStatus, statusInfo('walk'));
+    paintStatus(busStatus, statusInfo('bus'));
+  }
+
+  function refresh(){
+    var q = state.q;
+    var pl = placeFor(q);
+    var place = (pl && pl.status === 'ok') ? pl : null;
+
+    setLinks(navEls, q ? carLinks(q, place) : null);
+    setLinks(walkEls, q ? walkLinks(q, place) : null);
+
+    if (state.busMode === 'stop'){
+      var sl = state.busNearby ? stopLinks('', state.busNearby) : (q ? stopLinks(q, null) : null);
+      setLinks(busEls, sl);
+      Object.keys(busEls).forEach(function(k){
+        var sub = busEls[k].querySelector('.app-sub');
+        if (sub) sub.textContent = '버스정류장 · 도착 정보';
+      });
+    } else {
+      setLinks(busEls, q ? transitLinks(q, place) : null);
+      Object.keys(busEls).forEach(function(k){
+        var sub = busEls[k].querySelector('.app-sub');
+        if (sub) sub.textContent = '버스·지하철 길찾기';
+      });
+    }
+
+    setSaveState(saveBtn, q);
+    setSaveState(walkSaveBtn, q);
+
+    busModeRoute.classList.toggle('is-on', state.busMode === 'route');
+    busModeStop.classList.toggle('is-on', state.busMode === 'stop');
+    busModeRoute.setAttribute('aria-pressed', String(state.busMode === 'route'));
+    busModeStop.setAttribute('aria-pressed', String(state.busMode === 'stop'));
+
+    refreshStatuses();
+  }
+
+  /* ---------- 목적지 위치 찾기 ---------- */
+  function startLookup(q){
+    q = (q || '').trim();
+    if (!q) return null;
+    var cur = placeFor(q);
+    if (cur && (cur.status === 'ok' || cur.status === 'pending')) return state.placePromise;
+
+    if (placeCache[q]){
+      var hit = placeCache[q];
+      state.place = { q: q, status: 'ok', lat: hit.lat, lng: hit.lng, label: hit.label };
+      state.placePromise = Promise.resolve(hit);
+      refresh();
+      return state.placePromise;
+    }
+
+    state.place = { q: q, status: 'pending' };
+    refreshStatuses();
+    var p = lookupPlace(q).then(function(res){
+      if (state.place && state.place.q === q){
+        state.place = { q: q, status: 'ok', lat: res.lat, lng: res.lng, label: res.label };
+        refresh();
+      }
+      return res;
+    }, function(){
+      if (state.place && state.place.q === q){
+        state.place = { q: q, status: 'fail' };
+        refresh();
+      }
+      return null;
+    });
+    state.placePromise = p;
+    return p;
+  }
+
+  /* ---------- 입력 동기화 (세 탭이 같은 목적지를 씁니다) ---------- */
+  function setQuery(q){
+    inputs.forEach(function(inp){ if (inp.value !== q) inp.value = q; });
+    onQueryChanged();
+  }
+  function onQueryChanged(){
     var q = navQ.value.trim();
+    if (q !== state.q){
+      state.q = q;
+      state.place = null;
+      state.placePromise = null;
+      state.busNearby = null;
+      notices = { car: '', walk: '', bus: '' };
+    }
+    refresh();
+  }
+
+  inputs.forEach(function(inp){
+    inp.addEventListener('input', function(){ setQuery(inp.value); });
+  });
+
+  function submitQuery(inp){
+    var q = inp.value.trim();
     if (!q){
-      navQ.focus();
-      navHint('목적지를 먼저 입력하세요.');
+      inp.focus();
+      var tab = inp === navQ ? 'car' : (inp === walkQ ? 'walk' : 'bus');
+      notices[tab] = '목적지를 먼저 입력하세요.';
+      refreshStatuses();
       return;
     }
-    navQ.value = q;
-    navQ.blur();
-    renderNav();
-    defaultNavStatus();
-  });
+    setQuery(q);
+    inp.blur();
+    startLookup(q);
+  }
 
-  navQ.addEventListener('input', function(){
-    renderNav();
-    defaultNavStatus();
-  });
+  navForm.addEventListener('submit', function(e){ e.preventDefault(); submitQuery(navQ); });
+  walkForm.addEventListener('submit', function(e){ e.preventDefault(); submitQuery(walkQ); });
+  busForm.addEventListener('submit', function(e){ e.preventDefault(); submitQuery(busQ); });
 
-  saveBtn.addEventListener('click', function(){
-    var q = navQ.value.trim();
+  /* ---------- 저장 ---------- */
+  function saveFavorite(q, tab){
+    q = (q || '').trim();
     if (!q || favs.indexOf(q) !== -1) return;
     if (favs.length >= MAX_FAVS){
-      navHint('자주 가는 곳은 최대 ' + MAX_FAVS + '개까지 저장할 수 있습니다.');
+      notices[tab] = '자주 가는 곳은 최대 ' + MAX_FAVS + '개까지 저장할 수 있습니다.';
+      refreshStatuses();
       return;
     }
+    notices[tab] = '';
     favs.push(q);
     saveFavs();
     renderFavs();
-    renderNav();
-  });
+    refresh();
+  }
+  saveBtn.addEventListener('click', function(){ saveFavorite(navQ.value, 'car'); });
+  walkSaveBtn.addEventListener('click', function(){ saveFavorite(walkQ.value, 'walk'); });
 
-  Object.keys(navEls).forEach(function(k){
-    navEls[k].addEventListener('click', function(e){
-      var q = navQ.value.trim();
-      if (!q){
+  /* ---------- 지도 앱 버튼 ---------- */
+  function mapClick(tab, els, key, linksFn, e){
+    var el = els[key];
+    var q = state.q;
+    var inp = tab === 'car' ? navQ : (tab === 'walk' ? walkQ : busQ);
+
+    if (!q){
+      if (tab === 'bus' && state.busMode === 'stop'){
+        if (state.busNearby){
+          el.href = stopLinks('', state.busNearby)[key];
+          return;
+        }
         e.preventDefault();
-        navQ.focus();
-        navHint('목적지를 먼저 입력하세요.');
+        busQ.focus();
+        notices.bus = '동네·역 이름을 입력하거나 ‘내 주변 버스정류장’을 누르세요.';
+        refreshStatuses();
         return;
       }
-      navEls[k].href = navLinks(q)[k];
-    });
-  });
-
-  locateBtn.addEventListener('click', function(){
-    if (locateBtn.disabled) return;
-    locateBtn.disabled = true;
-    var old = locateBtn.textContent;
-    locateBtn.textContent = '📍 위치 확인 중…';
-    getGeo().then(function(c){
-      geo = c;
-      navHint('📍 내 위치 확인됨 — 지도 앱을 누르면 이 위치에서 출발합니다.');
-      locateBtn.textContent = '📍 내 위치 확인됨';
-    }).catch(function(){
-      navHint('위치를 확인할 수 없습니다. 브라우저의 위치 권한을 허용해 주세요.');
-      locateBtn.textContent = old;
-    }).then(function(){
-      locateBtn.disabled = false;
-    });
-  });
-
-  /* ---------- 버스 tab ---------- */
-  var busForm = $('#bus-form');
-  var busQEl = $('#bus-q');
-  var busStatus = $('#bus-status');
-  var nearbyBtn = $('#btn-nearby');
-  var busEls = {};
-  $$('[data-bus]').forEach(function(a){ busEls[a.dataset.bus] = a; });
-
-  var busMode = 'idle';   // 'idle' | 'keyword' | 'nearby'
-  var busGeo = null;
-  var busBusy = false;
-
-  function setBusLinks(urls){
-    Object.keys(busEls).forEach(function(k){
-      busEls[k].href = urls ? urls[k] : '#';
-    });
-  }
-  function busHint(text){
-    busStatus.textContent = text;
-    busStatus.classList.remove('is-empty');
-  }
-
-  function busFromInput(){
-    var q = busQEl.value.trim();
-    if (!q) return false;
-    busMode = 'keyword';
-    busGeo = null;
-    setBusLinks(busLinks(q, null));
-    return true;
-  }
-
-  busForm.addEventListener('submit', function(e){
-    e.preventDefault();
-    var q = busQEl.value.trim();
-    if (!q){
-      busQEl.focus();
-      busHint('동네·역 이름을 입력하거나 ‘내 주변 버스정류장’을 누르세요.');
+      e.preventDefault();
+      inp.focus();
+      notices[tab] = '목적지를 먼저 입력하세요.';
+      refreshStatuses();
       return;
     }
-    busQEl.value = q;
-    busQEl.blur();
-    busFromInput();
-    busHint('검색: ' + q + ' 버스정류장 — 아래에서 지도 앱을 누르세요.');
+
+    if (tab === 'bus' && state.busMode === 'stop'){
+      el.href = state.busNearby ? stopLinks('', state.busNearby)[key] : stopLinks(q, null)[key];
+      return;
+    }
+
+    var pl = placeFor(q);
+    if (pl && pl.status === 'ok'){
+      el.href = linksFn(q, pl)[key];
+      return;  // 평소처럼 앵커로 이동
+    }
+    if (pl && pl.status === 'fail'){
+      e.preventDefault();
+      el.href = linksFn(q, null)[key];
+      window.location.href = el.href;
+      return;
+    }
+
+    /* 위치를 아직 안 찾았으면 찾은 뒤에 연다 */
+    e.preventDefault();
+    var p = startLookup(q);
+    if (!p){
+      el.href = linksFn(q, null)[key];
+      window.location.href = el.href;
+      return;
+    }
+    p.then(function(res){
+      el.href = linksFn(q, res || null)[key];
+      window.location.href = el.href;
+    });
+  }
+
+  Object.keys(navEls).forEach(function(k){
+    navEls[k].addEventListener('click', function(e){ mapClick('car', navEls, k, carLinks, e); });
+  });
+  Object.keys(walkEls).forEach(function(k){
+    walkEls[k].addEventListener('click', function(e){ mapClick('walk', walkEls, k, walkLinks, e); });
+  });
+  Object.keys(busEls).forEach(function(k){
+    busEls[k].addEventListener('click', function(e){ mapClick('bus', busEls, k, transitLinks, e); });
   });
 
-  busQEl.addEventListener('input', function(){
-    var q = busQEl.value.trim();
-    if (q){
-      busMode = 'keyword';
-      busGeo = null;
-      setBusLinks(busLinks(q, null));
-      busHint('검색: ' + q + ' 버스정류장 — 아래에서 지도 앱을 누르세요.');
-    } else if (busMode === 'nearby' && busGeo){
-      setBusLinks(busLinks('', busGeo));
-      busHint('📍 내 위치 주변 버스정류장 — 아래에서 지도 앱을 누르세요.');
-    } else {
-      busMode = 'idle';
-      setBusLinks(null);
-      busStatus.textContent = '동네·역 이름을 입력하거나 ‘내 주변 버스정류장’을 누르세요.';
-      busStatus.classList.add('is-empty');
-    }
-  });
+  /* ---------- 📍 내 위치 ---------- */
+  function locateClick(btn, tab){
+    if (btn.disabled) return;
+    btn.disabled = true;
+    var old = btn.textContent;
+    btn.textContent = '📍 위치 확인 중…';
+    getGeo().then(function(c){
+      geo = c;
+      notices[tab] = '📍 내 위치 확인됨 — 지도 앱을 누르면 이 위치에서 출발합니다.';
+      btn.textContent = '📍 내 위치 확인됨';
+      refreshStatuses();
+    }).catch(function(){
+      notices[tab] = '위치를 확인할 수 없습니다. 브라우저의 위치 권한을 허용해 주세요.';
+      btn.textContent = old;
+      refreshStatuses();
+    }).then(function(){
+      btn.disabled = false;
+    });
+  }
+  locateBtn.addEventListener('click', function(){ locateClick(locateBtn, 'car'); });
+  walkLocateBtn.addEventListener('click', function(){ locateClick(walkLocateBtn, 'walk'); });
+
+  /* ---------- 버스 탭: 길찾기 / 정류장 전환 ---------- */
+  function setBusMode(mode){
+    state.busMode = mode;
+    notices.bus = '';
+    refresh();
+  }
+  busModeRoute.addEventListener('click', function(){ setBusMode('route'); });
+  busModeStop.addEventListener('click', function(){ setBusMode('stop'); });
 
   nearbyBtn.addEventListener('click', function(){
-    if (busBusy) return;
-    busBusy = true;
+    if (busy.nearby) return;
+    busy.nearby = true;
     nearbyBtn.disabled = true;
     var old = '📍 내 주변 버스정류장';
     nearbyBtn.textContent = '📍 위치 확인 중…';
     getGeo().then(function(c){
       geo = c;
-      busMode = 'nearby';
-      busGeo = c;
-      setBusLinks(busLinks('', c));
-      busHint('📍 내 위치 주변 버스정류장 — 아래에서 지도 앱을 누르세요.');
+      state.busMode = 'stop';
+      state.busNearby = c;
+      notices.bus = '';
       nearbyBtn.textContent = old;
+      refresh();
     }).catch(function(){
-      busMode = 'keyword';
-      busGeo = null;
-      var q = busQEl.value.trim();
-      setBusLinks(busLinks(q, null));
-      busHint('위치를 확인할 수 없어 ‘버스정류장’으로 검색합니다. 위치 권한을 허용하면 내 주변으로 찾습니다.');
+      state.busMode = 'stop';
+      state.busNearby = null;
+      notices.bus = '위치를 확인할 수 없어 ‘버스정류장’으로 검색합니다. 위치 권한을 허용하면 내 주변으로 찾습니다.';
       nearbyBtn.textContent = old;
+      refresh();
     }).then(function(){
-      busBusy = false;
+      busy.nearby = false;
       nearbyBtn.disabled = false;
-    });
-  });
-
-  Object.keys(busEls).forEach(function(k){
-    busEls[k].addEventListener('click', function(e){
-      var q = busQEl.value.trim();
-      if (q){
-        busMode = 'keyword';
-        busGeo = null;
-        busEls[k].href = busLinks(q, null)[k];
-        return;
-      }
-      if (busMode === 'nearby' && busGeo){
-        busEls[k].href = busLinks('', busGeo)[k];
-        return;
-      }
-      e.preventDefault();
-      busQEl.focus();
-      busHint('동네·역 이름을 입력하거나 ‘내 주변 버스정류장’을 누르세요.');
     });
   });
 
   /* ---------- init ---------- */
   renderFavs();
-  renderNav();
-  defaultNavStatus();
+  refresh();
 
   if ('serviceWorker' in navigator){
     window.addEventListener('load', function(){
