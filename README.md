@@ -1,7 +1,7 @@
-# 빠른 길찾기
+# 모두의 이동
 
 목적지를 입력하고 **자동차 · 대중교통 · 도보 · 공유이동수단** 탭에서 버튼을 누르면 설치된 지도·교통 앱이 바로 열리는 모바일용 페이지입니다.
-상단의 **📍 내 위치 확인** 버튼은 `maximumAge: 0`·`enableHighAccuracy: true`로 신선한 GPS 좌표를 요청하고, 최대 5초간 `watchPosition`으로 받은 좌표 중 오차(`accuracy`)가 가장 작은 값을 채택합니다(50m 이내면 바로 종료). 결과에는 `±12m · 정확`처럼 오차 범위를 함께 표시하고, 오차가 150m를 넘으면 `±480m · 오차 큼(실내)`처럼 주황색으로 경고하며 같은 줄의 **다시 잡기** 버튼으로 재측정할 수 있습니다. OpenStreetMap 역지오코딩으로 `📍 현재 위치: ○○시 ○○구 ○○동`처럼 한국어 주소를 보여 주고, 결과 줄의 **네이버 · 카카오 · 구글** 미니 버튼으로 지금 위치 핀을 지도 앱(없으면 웹 지도)에서 엽니다 (`nmap://place?lat=…&lng=…&name=내+위치`, `kakaomap://look?p=lat,lng`, Google Maps `query=lat,lng`).
+상단의 **📍 내 위치 확인** 버튼은 `maximumAge: 0`·`enableHighAccuracy: true`로 신선한 GPS 좌표를 요청하고, 최대 5초간 `watchPosition`으로 받은 좌표 중 오차(`accuracy`)가 가장 작은 값을 채택합니다(50m 이내면 바로 종료). 결과에는 `±12m · 정확`처럼 오차 범위를 함께 표시하고, 오차가 150m를 넘으면 `±480m · 오차 큼(실내)`처럼 주황색으로 경고하며 같은 줄의 **다시 잡기** 버튼으로 재측정할 수 있습니다. 주소는 **카카오맵 `Geocoder().coord2Address`(도로명주소 + 건물명 + 지번주소)** 로 먼저 확인하고, SDK를 못 불러오면 기존 OpenStreetMap Nominatim 역지오코딩으로 폴백해 `📍 현재 위치: …`처럼 한국어 주소를 보여 줍니다. 결과 줄의 **네이버 · 카카오 · 구글** 미니 버튼으로 지금 위치 핀을 지도 앱(없으면 웹 지도)에서 엽니다 (`nmap://place?lat=…&lng=…&name=내+위치`, `kakaomap://look?p=lat,lng`, Google Maps `query=lat,lng`).
 
 - `자동차` 탭: **티맵 · 네이버지도 · 카카오맵 · 구글맵** 자동차 길찾기
 - 상단 탭은 `0.9fr 1.05fr 0.78fr 1.27fr` 비율로 글자 길이에 맞춰 너비를 나누고 폰트 15~16px·굵기 800으로 키워 `공유이동수단`도 한 줄에 들어갑니다.
@@ -25,10 +25,12 @@
 
 네이버지도 길찾기(`nmap://navigation`·`nmap://route/*`)는 공식 문서상 도착지 좌표(`dlat`, `dlng`)가 필수이고, 카카오맵 `kakaomap://route` 는 도착지 좌표(`ep`)가 필수입니다(이름 파라미터 없음). 그래서 목적지를 검색하면 이름을 좌표로 바꿔 각 앱 길찾기 링크에 넣습니다.
 
-- **1차 검색**: OpenStreetMap Nominatim `countrycodes=kr&accept-language=ko&addressdetails=1&namedetails=1` — 한국 한정·한국어 결과만 사용하고, `name` + `시/군/구·읍/면/동/리` 로 깔끔하게 조합해 보여 줍니다. 영문으로만 된 결과는 숨기고, 결과가 여러 곳이면(예: 같은 이름의 다른 동네) 최대 4개 한국어 후보 중에서 고를 수 있습니다.
+- **1차 검색(카카오)**: `https://dapi.kakao.com/v2/maps/sdk.js?appkey=…&libraries=services&autoload=false` (JavaScript 키 — 도메인 제한 `https://hiddenniro.github.io` 전용 공개 클라이언트 키, REST/Admin 키는 넣지 않음)의 `kakao.maps.services.Places().keywordSearch` — 장소명 + 도로명·지번 주소를 **최대 5개 후보**로 보여 주고, 후보를 탭하면 좌표와 지도 앱 링크가 즉시 바뀝니다(`디케이병원`, `스타벅스 수원역`, `강남역` 등).
+- **2차 검색(카카오)**: 장소 검색이 0건이면 `kakao.maps.services.Geocoder().addressSearch`로 순수 도로명·지번 주소를 검색합니다.
+- **폴백**: 카카오 SDK 로드 실패·호출 오류·0건이면 기존 OpenStreetMap Nominatim `countrycodes=kr&accept-language=ko&addressdetails=1&namedetails=1` — 한국 한정·한국어 결과만 사용하고, `name` + `시/군/구·읍/면/동/리` 로 깔끔하게 조합해 보여 줍니다. 영문으로만 된 결과는 숨기고, 결과가 여러 곳이면(예: 같은 이름의 다른 동네) 최대 4개 한국어 후보 중에서 고를 수 있습니다.
 - **2차 폴백**: Nominatim 결과가 0건일 때만 Photon(`bbox=124,33,132,39`)을 쓰며, Photon의 영문 이름은 노출하지 않고 사용자가 입력한 한국어 검색어 그대로 표시합니다. 검색어와 관련 있는 한국어 결과만 통과시킵니다.
-- **찾지 못하면**: 좌표 없이 네이버·카카오·티맵의 목적지 **검색 스킴**으로 안전하게 넘어가고, 구글맵은 이름 그대로 길찾기가 열립니다. 무료 OpenStreetMap 데이터라 작은 상호·식당이 없을 수 있지만, 지도 앱 버튼을 누르면 네이버·카카오·구글 앱에서 검색어 그대로 정확히 찾습니다.
-- **내 위치 확인**: Nominatim 역지오코딩(`zoom=18&addressdetails=1&accept-language=ko`)으로 `시/군/구 + 읍/면/동/리 + 도로명·번지(+건물명)` 상세 주소를 한국어로 보여 줍니다.
+- **찾지 못하면**: 좌표 없이 네이버·카카오·티맵의 목적지 **검색 스킴**으로 안전하게 넘어가고, 구글맵은 이름 그대로 길찾기가 열립니다. 지도 앱 버튼을 누르면 네이버·카카오·구글 앱에서 검색어 그대로 정확히 찾습니다.
+- **내 위치 확인**: 카카오 `Geocoder().coord2Address`로 `도로명주소 (건물명) · 지번 ○○동 번지`를 한국어로 보여 주고, 실패 시 Nominatim 역지오코딩(`zoom=18&addressdetails=1&accept-language=ko`)으로 폴백합니다.
 
 지도·공유이동수단·예매 앱 버튼은 안드로이드 인텐트 URL `intent://…#Intent;scheme=…;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=…;S.browser_fallback_url=…;end` 를 열며, 앱이 없으면 폴백 주소(지도는 웹 지도, 그 외는 플레이스토어)로 이동합니다.
 

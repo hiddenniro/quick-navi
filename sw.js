@@ -1,5 +1,5 @@
-// 빠른 길찾기 — 오프라인에서도 페이지가 열리도록 가볍게 캐시합니다.
-var CACHE = 'quick-navi-v7';
+// 모두의 이동 — 오프라인에서도 페이지가 열리도록 가볍게 캐시합니다.
+var CACHE = 'quick-navi-v8';
 var ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', function(e){
@@ -19,6 +19,8 @@ self.addEventListener('activate', function(e){
 self.addEventListener('fetch', function(e){
   if (e.request.method !== 'GET') return;
   var url = new URL(e.request.url);
+  /* 같은 출처(GitHub Pages)만 캐시합니다. 카카오 SDK(dapi.kakao.com)·t1.kakaocdn.net 등 외부 스크립트는 가로채지 않아
+     SDK의 자체 캐시·업데이트를 그대로 따릅니다. */
   if (url.origin !== self.location.origin) return;
 
   e.respondWith(

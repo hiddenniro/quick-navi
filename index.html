@@ -6,15 +6,17 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1E6BFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0f14" media="(prefers-color-scheme: dark)">
-<title>빠른 길찾기</title>
+<title>모두의 이동</title>
 <meta name="description" content="목적지를 입력하고 자동차·대중교통·도보·공유이동수단 탭에서 지도 앱과 예매·호출 앱을 바로 엽니다.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="빠른 길찾기">
+<meta name="apple-mobile-web-app-title" content="모두의 이동">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<!-- 카카오맵 JS SDK (JavaScript 키는 도메인 제한 https://hiddenniro.github.io 전용 공개 클라이언트 키) -->
+<script defer src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=2ad0f5b96c503cb422762e5865b6a09e&libraries=services&autoload=false" onerror="window.__kakaoSdkFail=true"></script>
 <style>
 :root{
   color-scheme: light dark;
@@ -308,7 +310,7 @@ body{
   <header class="top">
     <div class="brand">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2 3.6 21.4 12 17.2l8.4 4.2z" fill="currentColor"/></svg>
-      <span>빠른 길찾기</span>
+      <span>모두의 이동</span>
     </div>
   </header>
 
@@ -360,7 +362,7 @@ body{
     </div>
 
     <p class="note">ℹ️ 상호·식당이 안 나와도 버튼을 누르면 네이버·카카오·구글 앱에서 검색어 그대로 정확히 찾습니다.</p>
-    <p class="foot">출발지는 각 앱이 내 위치로 잡습니다 · 위치는 OpenStreetMap 기준 · 자주 가는 곳은 이 기기에만 저장</p>
+    <p class="foot">출발지는 각 앱이 내 위치로 잡습니다 · 위치는 카카오·OpenStreetMap 기준 · 자주 가는 곳은 이 기기에만 저장</p>
   </section>
 
   <section id="panel-walk" class="panel" role="tabpanel" aria-labelledby="tab-walk" hidden>
@@ -386,7 +388,7 @@ body{
     </div>
 
     <p class="note">ℹ️ 상호·식당이 안 나와도 버튼을 누르면 네이버·카카오·구글 앱에서 검색어 그대로 정확히 찾습니다.</p>
-    <p class="foot">출발지는 각 앱이 내 위치로 잡습니다 · 위치는 OpenStreetMap 기준 · 자주 가는 곳은 이 기기에만 저장</p>
+    <p class="foot">출발지는 각 앱이 내 위치로 잡습니다 · 위치는 카카오·OpenStreetMap 기준 · 자주 가는 곳은 이 기기에만 저장</p>
   </section>
 
   <section id="panel-bus" class="panel" role="tabpanel" aria-labelledby="tab-bus" hidden>
@@ -423,7 +425,7 @@ body{
       <a class="app srail" data-transit-app="srt" href="#"><span class="app-name">SRT</span><span class="app-sub">수서고속철도</span></a>
     </div>
 
-    <p class="foot">출발지는 각 앱이 내 위치로 잡습니다 · 위치는 OpenStreetMap 기준 · 예매·호출은 설치된 앱을 열고, 없으면 플레이스토어로 이동합니다.</p>
+    <p class="foot">출발지는 각 앱이 내 위치로 잡습니다 · 위치는 카카오·OpenStreetMap 기준 · 예매·호출은 설치된 앱을 열고, 없으면 플레이스토어로 이동합니다.</p>
   </section>
 
   <section id="panel-bike" class="panel" role="tabpanel" aria-labelledby="tab-bike" hidden>
@@ -468,7 +470,8 @@ body{
   var WEB_URL = 'https://hiddenniro.github.io/quick-navi/';
   var APPNAME = enc(WEB_URL); // 네이버 공식 모바일 웹 규칙: appname = 웹 페이지 URL(인코딩)
   var FAV_KEY = 'qn_favs_v1';
-  var PLACE_KEY = 'qn_place_v3';
+  var PLACE_KEY = 'qn_place_v4';
+  var KAKAO_APPKEY = '2ad0f5b96c503cb422762e5865b6a09e';
   var DEFAULT_FAVS = ['수원역', '강남역', '서울역'];
   var MAX_FAVS = 20;
   var MAX_CACHE = 200;
@@ -725,8 +728,163 @@ body{
     });
   }
 
-  /* ---------- 좌표 → 한국어 상세 주소 (시/군/구 + 읍/면/동/리 + 도로명·번지 + 건물명) ---------- */
+  /* ---------- 카카오맵 JS SDK 로더 (실패·오프라인 시 기존 검색으로 조용히 폴백) ---------- */
+  var kakaoLoadPromise = null;
+  function kakaoSdkReady(){
+    if (kakaoLoadPromise) return kakaoLoadPromise;
+    kakaoLoadPromise = new Promise(function(resolve){
+      var settled = false;
+      var timer = setTimeout(function(){ finish(false); }, 6000);
+      function finish(ok){
+        if (settled) return;
+        settled = true; clearTimeout(timer);
+        resolve(!!ok);
+      }
+      function init(){
+        try {
+          if (!(window.kakao && window.kakao.maps && typeof window.kakao.maps.load === 'function')){ finish(false); return; }
+          window.kakao.maps.load(function(){ finish(true); });
+        } catch(e){ finish(false); }
+      }
+      if (window.kakao && window.kakao.maps && typeof window.kakao.maps.load === 'function'){ init(); return; }
+      if (window.__kakaoSdkFail){ finish(false); return; }
+      var sel = document.querySelector('script[src*="dapi.kakao.com/v2/maps/sdk.js"]');
+      if (!sel){ finish(false); return; }
+      sel.addEventListener('load', init);
+      sel.addEventListener('error', function(){ finish(false); });
+      if (sel.readyState === 'complete' || sel.readyState === 'loaded') init();
+    });
+    return kakaoLoadPromise;
+  }
+  function kakaoStatus(){
+    try { return (window.kakao && window.kakao.maps && window.kakao.maps.services && window.kakao.maps.services.Status) || {}; }
+    catch(e){ return {}; }
+  }
+  function kakaoAreaOf(addr){
+    var t = String(addr || '').trim().split(/\s+/).filter(Boolean);
+    if (!t.length) return '';
+    if (t.length >= 3 && /시$/.test(t[1]) && /[구군]$/.test(t[2])) return t[0] + ' ' + t[1] + ' ' + t[2];
+    return t.slice(0, 2).join(' ');
+  }
+  function kakaoStripArea(addr, area){
+    addr = String(addr || '').trim(); area = String(area || '').trim();
+    if (area && addr.indexOf(area) === 0) return addr.slice(area.length).trim();
+    return addr;
+  }
+  /* 장소(keywordSearch) 결과 → 기존 후보 형식 (이름·도로명주소·지번주소·좌표) */
+  function kakaoPlaceCand(d){
+    var lat = Number(d && d.y), lng = Number(d && d.x);
+    if (!isFinite(lat) || !isFinite(lng)) return null;
+    var name = String((d && d.place_name) || '').trim();
+    if (!name) return null;
+    var road = String(d.road_address_name || '').trim();
+    var jibun = String(d.address_name || '').trim();
+    var area = kakaoAreaOf(road || jibun);
+    var rs = kakaoStripArea(road, area), js = kakaoStripArea(jibun, area);
+    var subParts = [];
+    if (rs) subParts.push((area ? area + ' ' : '') + rs);
+    else if (area) subParts.push(area);
+    if (js && js !== rs) subParts.push(js);
+    return {
+      name: name, matchName: name, area: area, label: makeLabel(name, area),
+      sub: subParts.join(' · '), lat: lat, lng: lng,
+      cat: String(d.category_name || ''), type: '', alias: false, importance: 0, source: 'kakao'
+    };
+  }
+  /* 주소(addressSearch) 결과 → 기존 후보 형식 (도로명주소 우선, 없으면 지번주소) */
+  function kakaoAddressCand(d){
+    var lat = Number(d && d.y), lng = Number(d && d.x);
+    if (!isFinite(lat) || !isFinite(lng)) return null;
+    var ra = d.road_address || null, ja = d.address || null;
+    var road = (ra && ra.address_name) || '';
+    var jibun = (ja && ja.address_name) || '';
+    var rb = (ra && ra.building_name) || '';
+    var jb = (ja && ja.building_name) || '';
+    if (!road && !jibun) road = String(d.address_name || '');
+    var name = road || jibun;
+    if (!name) return null;
+    if (road && rb) name = road + ' (' + rb + ')';
+    var other = '';
+    if (road && jibun && jibun !== road) other = jibun + (jb && jb !== rb ? ' (' + jb + ')' : '');
+    return {
+      name: name, matchName: name, area: '', label: name,
+      sub: other, lat: lat, lng: lng,
+      cat: '주소', type: 'address', alias: false, importance: 0, source: 'kakao-address'
+    };
+  }
+  function kakaoKeywordSearch(q){
+    return new Promise(function(resolve, reject){
+      var done = false;
+      var timer = setTimeout(function(){ if (!done){ done = true; reject(new Error('kakao timeout')); } }, 6000);
+      try {
+        new window.kakao.maps.services.Places().keywordSearch(q, function(data, status){
+          if (done) return; done = true; clearTimeout(timer);
+          var S = kakaoStatus();
+          if (status === S.OK || (data && data.length && status !== S.ZERO_RESULT)){
+            resolve((data || []).map(kakaoPlaceCand).filter(Boolean).slice(0, 5));
+          } else if (status === S.ZERO_RESULT){ resolve([]); }
+          else { reject(new Error('kakao ' + status)); }
+        }, { size: 5 });
+      } catch(e){ if (!done){ done = true; clearTimeout(timer); reject(e); } }
+    });
+  }
+  function kakaoAddressSearch(q){
+    return new Promise(function(resolve, reject){
+      var done = false;
+      var timer = setTimeout(function(){ if (!done){ done = true; reject(new Error('kakao timeout')); } }, 6000);
+      try {
+        new window.kakao.maps.services.Geocoder().addressSearch(q, function(data, status){
+          if (done) return; done = true; clearTimeout(timer);
+          var S = kakaoStatus();
+          if (status === S.OK || (data && data.length && status !== S.ZERO_RESULT)){
+            resolve((data || []).map(kakaoAddressCand).filter(Boolean).slice(0, 5));
+          } else if (status === S.ZERO_RESULT){ resolve([]); }
+          else { reject(new Error('kakao ' + status)); }
+        }, { size: 5 });
+      } catch(e){ if (!done){ done = true; clearTimeout(timer); reject(e); } }
+    });
+  }
+  /* 좌표 → 한국 공식 도로명주소 + 지번주소(번지) + 건물명 */
+  function kakaoAddressText(list){
+    if (!list || !list.length) return '';
+    var r = list[0];
+    var ra = r.road_address || null, ja = r.address || null;
+    var road = (ra && ra.address_name) || '', rb = (ra && ra.building_name) || '';
+    var jibun = (ja && ja.address_name) || '', jb = (ja && ja.building_name) || '';
+    var main = '';
+    if (road) main = road + (rb ? ' (' + rb + ')' : '');
+    else if (jibun) main = jibun + (jb ? ' (' + jb + ')' : '');
+    var extra = '';
+    if (road && jibun && jibun !== road) extra = '지번 ' + jibun + (jb && jb !== rb ? ' (' + jb + ')' : '');
+    return extra ? main + ' · ' + extra : main;
+  }
+  function kakaoReverseGeocode(lat, lng){
+    return new Promise(function(resolve, reject){
+      var done = false;
+      var timer = setTimeout(function(){ if (!done){ done = true; reject(new Error('kakao timeout')); } }, 6000);
+      try {
+        new window.kakao.maps.services.Geocoder().coord2Address(lng, lat, function(result, status){
+          if (done) return; done = true; clearTimeout(timer);
+          var S = kakaoStatus();
+          if (status === S.OK && result && result.length){
+            var text = kakaoAddressText(result);
+            if (text) resolve(text); else reject(new Error('kakao empty'));
+          } else { reject(new Error('kakao ' + status)); }
+        });
+      } catch(e){ if (!done){ done = true; clearTimeout(timer); reject(e); } }
+    });
+  }
+
+  /* ---------- 좌표 → 한국어 상세 주소 (카카오 공식 좌표→주소 우선 · 실패 시 OSM Nominatim 폴백) ---------- */
   function reverseGeocode(lat, lng){
+    return kakaoSdkReady().then(function(ok){
+      if (!ok) throw new Error('kakao sdk unavailable');
+      return kakaoReverseGeocode(lat, lng);
+    }).then(null, function(){
+      return nominatimReverseGeocode(lat, lng);
+    });
+  }
+  function nominatimReverseGeocode(lat, lng){
     var url = 'https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng +
       '&accept-language=ko&zoom=18&addressdetails=1';
     return new Promise(function(resolve, reject){
@@ -1011,9 +1169,9 @@ body{
       });
     }, function(){ return []; });
   }
-  function lookupPlace(q){
-    if (pendingLookups[q]) return pendingLookups[q];
-    var p = nominatimSearch(q).then(function(list){
+  /* 기존 검색(OpenStreetMap Nominatim → Photon) — 카카오 SDK 실패·0건 시 폴백 */
+  function legacyLookupPlace(q){
+    return nominatimSearch(q).then(function(list){
       if (!list || !list.length) return photonSearch(q);
       if (!stationRefineNeeded(q, list)) return list;
       return refineStation(q).then(function(st){
@@ -1022,6 +1180,23 @@ body{
       });
     }, function(){
       return photonSearch(q);
+    });
+  }
+  function lookupPlace(q){
+    if (pendingLookups[q]) return pendingLookups[q];
+    /* 1순위 카카오 장소 검색(keywordSearch, 최대 5개) → 2순위 카카오 주소 검색(addressSearch)
+       → SDK 로드 실패·호출 오류·0건이면 기존 Nominatim/Photon 검색으로 폴백 */
+    var p = kakaoSdkReady().then(function(ok){
+      if (!ok) return null;
+      return kakaoKeywordSearch(q).then(function(list){
+        if (list && list.length) return list;
+        return kakaoAddressSearch(q);
+      }).then(function(list){
+        return (list && list.length) ? list : null;
+      }, function(){ return null; });
+    }).then(function(klist){
+      if (klist && klist.length) return klist;
+      return legacyLookupPlace(q);
     }).then(function(list){
       if (!list || !list.length) throw new Error('not found');
       return { q: q, results: list, selected: 0 };
