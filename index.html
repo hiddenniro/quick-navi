@@ -208,6 +208,7 @@ body{
 }
 .cand.is-on{ border-color:var(--blue); background:var(--blue-soft); }
 .cand-top{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; width:100%; }
+.cand-check{ flex:none; color:var(--accent-text); font-size:13px; font-weight:900; line-height:1.3; margin-right:-5px; }
 .cand-name{ font-size:14px; font-weight:800; letter-spacing:-.02em; line-height:1.3; flex:1 1 auto; min-width:0; }
 .cand-dist{ flex:none; font-size:12px; font-weight:800; color:var(--accent-text); letter-spacing:-.01em; line-height:1.3; white-space:nowrap; }
 .cand-sub{ font-size:12px; color:var(--muted); font-weight:600; line-height:1.3; word-break:keep-all; }
@@ -1454,6 +1455,11 @@ body{
         b.className = 'cand' + (idx === pl.selected ? ' is-on' : '');
         b.setAttribute('aria-pressed', String(idx === pl.selected));
         var top = document.createElement('span'); top.className = 'cand-top';
+        if (idx === pl.selected){
+          var ck = document.createElement('span'); ck.className = 'cand-check'; ck.textContent = '✓';
+          ck.setAttribute('aria-label', '선택됨');
+          top.appendChild(ck);
+        }
         var nm = document.createElement('span'); nm.className = 'cand-name'; nm.textContent = r.name;
         top.appendChild(nm);
         var dt = fmtDist(r.dist);
@@ -1527,16 +1533,27 @@ body{
     tag = tag || geoTag();
     meta = meta || {};
     var hasNext = !!meta.hasNext, page = meta.page || 1;
+    var srcQ = meta.srcQ || q;   // 이 후보 목록을 실제로 불러온 검색어('더 보기'용 — 후보를 고르면 q는 후보 이름으로 바뀌어도 유지)
     state.place = { q: q, status: 'ok', lat: r.lat, lng: r.lng, label: r.label, results: results, selected: selected,
-                    locTag: tag, hasNext: hasNext, page: page, loadingMore: false };
-    placeCache[placeKey(q, tag)] = { results: results, selected: selected, hasNext: hasNext, page: page };
+                    locTag: tag, hasNext: hasNext, page: page, loadingMore: false, srcQ: srcQ };
+    placeCache[placeKey(q, tag)] = { results: results, selected: selected, hasNext: hasNext, page: page, srcQ: srcQ };
     saveCache();
     return r;
   }
+  /* 후보를 고르면: 그 후보 이름을 검색어(입력창·state.q·복사·링크)에 올리고 ✓ 표시 */
   function chooseCandidate(q, idx){
     var pl = state.place;
     if (!pl || pl.q !== q || pl.status !== 'ok' || !pl.results) return;
-    useResults(q, pl.results, idx, pl.locTag, { hasNext: pl.hasNext, page: pl.page });
+    var r = pl.results[idx];
+    if (!r) return;
+    var newQ = String(r.name || '').trim();
+    var meta = { hasNext: pl.hasNext, page: pl.page, srcQ: pl.srcQ || q };
+    var qq = newQ || q;
+    if (newQ && newQ !== state.q){
+      state.q = newQ;
+      inputs.forEach(function(inp){ if (inp.value !== newQ) inp.value = newQ; });
+    }
+    useResults(qq, pl.results, idx, pl.locTag, meta);
     refresh();
   }
   function candKey(r){
@@ -1553,9 +1570,10 @@ body{
     pl.loadingMore = true;
     renderCands();
     var loc = (pl.locTag === geoTag()) ? searchLoc() : null;
+    var srcQ = pl.srcQ || q;
     kakaoSdkReady().then(function(ok){
       if (!ok) throw new Error('kakao sdk unavailable');
-      return kakaoKeywordSearch(q, loc, nextPage);
+      return kakaoKeywordSearch(srcQ, loc, nextPage);
     }).then(function(res){
       if (state.place !== pl) return;   // 그새 다른 검색으로 바뀌었으면 버림
       var have = {};
@@ -1566,7 +1584,7 @@ body{
       });
       pl.page = nextPage;
       pl.hasNext = !!res.hasNext;
-      useResults(q, pl.results, pl.selected, pl.locTag, { hasNext: pl.hasNext, page: pl.page });
+      useResults(q, pl.results, pl.selected, pl.locTag, { hasNext: pl.hasNext, page: pl.page, srcQ: srcQ });
       refresh();
     }).catch(function(){
       if (state.place === pl){
@@ -1586,7 +1604,7 @@ body{
 
     var hit = placeCache[placeKey(q, tag)];
     if (hit && hit.results && hit.results.length && ('hasNext' in hit)){
-      var picked = useResults(q, hit.results, hit.selected || 0, tag, { hasNext: hit.hasNext, page: hit.page });
+      var picked = useResults(q, hit.results, hit.selected || 0, tag, { hasNext: hit.hasNext, page: hit.page, srcQ: hit.srcQ || q });
       state.placePromise = Promise.resolve(picked);
       refresh();
       return state.placePromise;
@@ -1598,7 +1616,7 @@ body{
     var p = lookupPlace(q, loc, tag).then(function(res){
       var picked = res.results[0];
       if (state.place && state.place.q === q && state.place.locTag === tag){
-        picked = useResults(q, res.results, 0, tag, { hasNext: res.hasNext, page: res.page });
+        picked = useResults(q, res.results, 0, tag, { hasNext: res.hasNext, page: res.page, srcQ: q });
         refresh();
       }
       return picked;
