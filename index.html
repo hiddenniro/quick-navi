@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1E6BFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0f14" media="(prefers-color-scheme: dark)">
 <title>빠른 길찾기</title>
-<meta name="description" content="목적지를 입력하고 자동차·도보·버스 탭에서 지도 앱 버튼을 누르면 지도 앱이 바로 열립니다.">
+<meta name="description" content="목적지를 입력하고 자동차·대중교통·도보·공유이동수단 탭에서 지도 앱과 예매·호출 앱을 바로 엽니다.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -29,6 +29,8 @@
   --shadow:0 2px 10px rgba(16,24,40,.07);
   --blue:#1E6BFF;
   --navy:#0f172a;
+  --blue-soft:#e8f0ff;
+  --accent-text:#1552cc;
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -41,6 +43,8 @@
     --chip:#1f2732;
     --panel:#141a21;
     --shadow:none;
+    --blue-soft:#17284a;
+    --accent-text:#9dc0ff;
   }
 }
 *{ box-sizing:border-box; }
@@ -65,15 +69,43 @@ body{
 .brand{ display:flex; align-items:center; gap:9px; font-size:21px; font-weight:900; letter-spacing:-.02em; }
 .brand svg{ width:26px; height:26px; color:var(--blue); flex:none; }
 .tabs{
-  display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;
+  display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px;
   background:var(--chip); padding:6px; border-radius:18px;
 }
 .tab{
   height:52px; border:0; border-radius:13px; background:transparent;
-  color:var(--muted); font-size:20px; font-weight:800; letter-spacing:-.01em;
+  color:var(--muted); font-size:clamp(12px, 3.45vw, 17px); font-weight:800; letter-spacing:-.04em;
+  padding:0 1px; white-space:nowrap;
   cursor:pointer; font-family:inherit;
   transition:background .15s ease, color .15s ease, box-shadow .15s ease;
 }
+
+/* 내 위치 확인 (세 탭 공통 상단) */
+.myloc{ display:flex; flex-direction:column; gap:8px; }
+.myloc-btn{
+  width:100%; height:64px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  border:2px solid var(--blue); border-radius:18px;
+  background:var(--blue-soft); color:var(--accent-text);
+  font-size:22px; font-weight:900; letter-spacing:-.02em; font-family:inherit;
+  cursor:pointer;
+  transition:transform .06s ease, filter .15s ease;
+}
+.myloc-btn:active{ transform:scale(.98); filter:brightness(.97); }
+.myloc-btn:disabled{ opacity:.75; cursor:default; }
+.myloc-box{
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  background:var(--panel); border:1px solid var(--line); border-radius:16px;
+  padding:12px 14px; box-shadow:var(--shadow);
+}
+.myloc-box[hidden]{ display:none !important; }
+.myloc-text{ margin:0; font-size:17px; font-weight:800; line-height:1.4; word-break:keep-all; }
+.myloc-box.is-error .myloc-text{ color:var(--muted); font-weight:700; font-size:15.5px; }
+.myloc-link{
+  flex:none; font-size:15px; font-weight:800; color:var(--accent-text);
+  text-decoration:none; border:1.5px solid var(--blue); border-radius:999px; padding:7px 12px;
+}
+.myloc-link[hidden]{ display:none !important; }
 .tab.is-active{ background:var(--card); color:var(--text); box-shadow:var(--shadow); }
 @media (prefers-color-scheme: dark){
   .tab.is-active{ background:#2c3441; color:#ffffff; }
@@ -158,6 +190,20 @@ body{
 .app.naver{ background:#03C75A; text-shadow:0 1px 2px rgba(0,70,28,.30); }
 .app.kakao{ background:#FEE500; color:#191919; }
 .app.google{ background:#EA4335; }
+.app.ddareungi{ background:#00A651; }
+.app.gcoo{ background:#00C389; color:#05261b; }
+.app.beam{ background:#6B4EFF; }
+.app.swing{ background:#0A9E8C; }
+.app.elecle{ background:#C9F24B; color:#173300; }
+.app.tmoney{ background:#E8452C; }
+.app.tmoneygo{ background:#5B3FD1; }
+.app.korail{ background:#0057A8; }
+.app.srail{ background:#6E2B92; }
+.app.uber{ background:#111111; }
+.sec-label{
+  margin:4px 2px 0; font-size:15px; font-weight:800; color:var(--muted);
+  letter-spacing:-.01em; word-break:keep-all;
+}
 
 .bus-list{ display:flex; flex-direction:column; gap:12px; }
 .app.wide{
@@ -216,9 +262,18 @@ body{
 
   <nav class="tabs" role="tablist" aria-label="메뉴">
     <button id="tab-car" class="tab is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-car">자동차</button>
+    <button id="tab-bus" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-bus">대중교통</button>
     <button id="tab-walk" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-walk">도보</button>
-    <button id="tab-bus" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-bus">버스</button>
+    <button id="tab-bike" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-bike">공유이동수단</button>
   </nav>
+
+  <section class="myloc" aria-label="내 위치 확인">
+    <button id="btn-myloc" class="myloc-btn" type="button" aria-controls="myloc-box" aria-expanded="false">📍 내 위치 확인</button>
+    <div id="myloc-box" class="myloc-box" hidden>
+      <p id="myloc-text" class="myloc-text" aria-live="polite"></p>
+      <a id="myloc-link" class="myloc-link" href="#" target="_blank" rel="noopener" hidden>지도에서 보기</a>
+    </div>
+  </section>
 
   <section id="panel-car" class="panel" role="tabpanel" aria-labelledby="tab-car">
     <form id="nav-form" class="search-form" autocomplete="off" novalidate>
@@ -230,7 +285,6 @@ body{
 
     <div class="tools">
       <button id="fav-save" class="mini" type="button" hidden>☆ 현재 검색어 저장</button>
-      <button id="btn-locate" class="mini" type="button">📍 내 위치</button>
     </div>
 
     <p id="nav-status" class="status is-empty" aria-live="polite">목적지를 입력하고 지도 앱 버튼을 누르세요.</p>
@@ -256,7 +310,6 @@ body{
 
     <div class="tools">
       <button id="walk-save" class="mini" type="button" hidden>☆ 현재 검색어 저장</button>
-      <button id="btn-walk-locate" class="mini" type="button">📍 내 위치</button>
     </div>
 
     <p id="walk-status" class="status is-empty" aria-live="polite">목적지를 입력하고 도보 지도 앱 버튼을 누르세요.</p>
@@ -273,26 +326,66 @@ body{
 
   <section id="panel-bus" class="panel" role="tabpanel" aria-labelledby="tab-bus" hidden>
     <form id="bus-form" class="search-form" autocomplete="off" novalidate>
-      <input id="bus-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="목적지·역 이름 (예: 수원역)" aria-label="버스 목적지 또는 역 이름">
+      <input id="bus-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="목적지·역 이름 (예: 수원역)" aria-label="대중교통 목적지 또는 역 이름">
       <button class="go" type="submit">검색</button>
     </form>
 
-    <div class="seg" role="group" aria-label="버스 탭 방식">
-      <button id="bus-mode-route" class="seg-btn is-on" type="button" aria-pressed="true">버스 길찾기</button>
-      <button id="bus-mode-stop" class="seg-btn" type="button" aria-pressed="false">버스정류장 찾기</button>
+    <div class="seg" role="group" aria-label="대중교통 탭 방식">
+      <button id="bus-mode-route" class="seg-btn is-on" type="button" aria-pressed="true">대중교통 길찾기</button>
+      <button id="bus-mode-stop" class="seg-btn" type="button" aria-pressed="false">정류장 찾기</button>
     </div>
 
-    <button id="btn-nearby" class="nearby" type="button">📍 내 주변 버스정류장</button>
+    <button id="btn-nearby" class="nearby" type="button">📍 내 주변 정류장</button>
     <p id="bus-status" class="status is-empty" aria-live="polite">목적지를 입력하고 지도 앱을 누르세요.</p>
 
     <div class="bus-list">
-      <a class="app wide naver" data-bus="naver" href="#"><span class="app-name">네이버지도</span><span class="app-sub">버스·지하철 길찾기</span></a>
-      <a class="app wide kakao" data-bus="kakao" href="#"><span class="app-name">카카오맵</span><span class="app-sub">버스·지하철 길찾기</span></a>
-      <a class="app wide google" data-bus="google" href="#"><span class="app-name">구글맵</span><span class="app-sub">버스·지하철 길찾기</span></a>
+      <a class="app wide naver" data-bus="naver" href="#"><span class="app-name">네이버지도</span><span class="app-sub">대중교통 길찾기</span></a>
+      <a class="app wide kakao" data-bus="kakao" href="#"><span class="app-name">카카오맵</span><span class="app-sub">대중교통 길찾기</span></a>
+      <a class="app wide google" data-bus="google" href="#"><span class="app-name">구글맵</span><span class="app-sub">대중교통 길찾기</span></a>
     </div>
 
-    <p class="note">ℹ️ ‘버스 길찾기’는 목적지까지 버스·지하철 경로를, ‘버스정류장’은 주변·지역 정류장과 실시간 도착 정보를 엽니다.</p>
-    <p class="foot">출발지는 각 앱이 자동으로 내 위치로 잡습니다 · 목적지 위치는 OpenStreetMap에서 찾습니다.</p>
+    <p class="note">ℹ️ ‘대중교통 길찾기’는 목적지까지 버스·지하철 경로를, ‘정류장 찾기’는 주변·지역 정류장과 실시간 도착 정보를 엽니다.</p>
+
+    <p class="sec-label">🎫 바로 예매 · 호출</p>
+    <div class="app-grid">
+      <a class="app tmoney" data-transit-app="express" href="#"><span class="app-name">고속버스</span><span class="app-sub">고속버스 티머니</span></a>
+      <a class="app tmoneygo" data-transit-app="intercity" href="#"><span class="app-name">시외버스</span><span class="app-sub">티머니GO</span></a>
+      <a class="app korail" data-transit-app="korail" href="#"><span class="app-name">KTX</span><span class="app-sub">코레일+</span></a>
+      <a class="app srail" data-transit-app="srt" href="#"><span class="app-name">SRT</span><span class="app-sub">수서고속철도</span></a>
+      <a class="app kakao" data-transit-app="kakaotaxi" href="#"><span class="app-name">택시</span><span class="app-sub">카카오 T</span></a>
+      <a class="app uber" data-transit-app="uber" href="#"><span class="app-name">우버 택시</span><span class="app-sub">Uber</span></a>
+    </div>
+
+    <p class="foot">출발지는 각 앱이 자동으로 내 위치로 잡습니다 · 목적지 위치는 OpenStreetMap에서 찾습니다 · 예매·호출 버튼은 설치된 앱을 바로 열고, 없으면 플레이스토어로 이동합니다.</p>
+  </section>
+
+  <section id="panel-bike" class="panel" role="tabpanel" aria-labelledby="tab-bike" hidden>
+    <p class="sec-label">🛴 공유자전거 · 전동킥보드 앱 바로 열기</p>
+    <div class="app-grid">
+      <a class="app kakao" data-bike-app="kakaot" href="#"><span class="app-name">카카오 T</span><span class="app-sub">바이크·택시</span></a>
+      <a class="app ddareungi" data-bike-app="ttareungi" href="#"><span class="app-name">따릉이</span><span class="app-sub">서울 공공자전거</span></a>
+      <a class="app gcoo" data-bike-app="gcoo" href="#"><span class="app-name">지쿠</span><span class="app-sub">전동자전거·킥보드</span></a>
+      <a class="app beam" data-bike-app="beam" href="#"><span class="app-name">빔</span><span class="app-sub">전동킥보드</span></a>
+      <a class="app swing" data-bike-app="swing" href="#"><span class="app-name">스윙</span><span class="app-sub">전동킥보드</span></a>
+      <a class="app elecle" data-bike-app="elecle" href="#"><span class="app-name">일레클</span><span class="app-sub">전기자전거</span></a>
+    </div>
+
+    <p class="sec-label">🚲 자전거 길찾기 — 목적지를 입력하세요</p>
+    <form id="bike-form" class="search-form" autocomplete="off" novalidate>
+      <input id="bike-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="목적지 입력 (예: 수원역)" aria-label="자전거 목적지">
+      <button class="go" type="submit">검색</button>
+    </form>
+
+    <p id="bike-status" class="status is-empty" aria-live="polite">목적지를 입력하고 지도 앱 버튼을 누르면 자전거 길찾기가 열립니다.</p>
+
+    <div class="bus-list">
+      <a class="app wide naver" data-bike="naver" href="#"><span class="app-name">네이버지도</span><span class="app-sub">자전거 길찾기</span></a>
+      <a class="app wide kakao" data-bike="kakao" href="#"><span class="app-name">카카오맵</span><span class="app-sub">자전거 길찾기</span></a>
+      <a class="app wide google" data-bike="google" href="#"><span class="app-name">구글맵</span><span class="app-sub">자전거 길찾기</span></a>
+    </div>
+
+    <p class="note">ℹ️ 위 공유이동수단 버튼은 설치된 앱을 바로 열고, 앱이 없으면 플레이스토어로 이동합니다.</p>
+    <p class="foot">자전거 길찾기는 OpenStreetMap에서 찾은 목적지 좌표로 지도 앱을 엽니다 · 자주 가는 곳은 이 기기에만 저장됩니다.</p>
   </section>
 
   <noscript><p class="note">이 페이지는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>
@@ -404,6 +497,28 @@ body{
     };
   }
 
+  function bikeLinks(q, p){
+    var qe = enc(q);
+    var google = 'https://www.google.com/maps/dir/?api=1&destination=' + qe + '&travelmode=bicycling';
+    if (p){
+      var c = mapWithPlace(p);
+      return {
+        naver: intent('nmap', 'com.nhn.android.nmap', 'route/bicycle?dlat=' + c.lat + '&dlng=' + c.lng + '&dname=' + qe + '&appname=' + APPNAME,
+          'https://m.map.naver.com/search2/search.naver?query=' + qe),
+        kakao: intent('kakaomap', 'net.daum.android.map', 'route?ep=' + c.lat + ',' + c.lng + '&by=bicycle',
+          'https://map.kakao.com/link/to/' + qe + ',' + c.lat + ',' + c.lng),
+        google: google
+      };
+    }
+    return {
+      naver: intent('nmap', 'com.nhn.android.nmap', 'search?query=' + qe + '&appname=' + APPNAME,
+        'https://m.map.naver.com/search2/search.naver?query=' + qe),
+      kakao: intent('kakaomap', 'net.daum.android.map', 'search?q=' + qe,
+        'https://map.kakao.com/link/search/' + qe),
+      google: google
+    };
+  }
+
   function stopLinks(q, coords){
     var kw = enc((q ? q + ' ' : '') + '버스정류장');
     if (coords){
@@ -426,16 +541,52 @@ body{
   }
 
   /* ---------- 현재 위치 ---------- */
-  var geo = null;
-  function getGeo(){
+  var geo = null, geoAt = 0;
+  function getGeo(force){
     return new Promise(function(resolve, reject){
-      if (!navigator.geolocation) { reject(new Error('unsupported')); return; }
+      if (!force && geo && (Date.now() - geoAt) < 60000){ resolve(geo); return; }
+      if (!navigator.geolocation) { reject({ code: 0 }); return; }
       navigator.geolocation.getCurrentPosition(
-        function(pos){ resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }); },
+        function(pos){
+          geo = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          geoAt = Date.now();
+          resolve(geo);
+        },
         function(err){ reject(err); },
         { enableHighAccuracy: true, timeout: 9000, maximumAge: 60000 }
       );
     });
+  }
+
+  /* ---------- 좌표 → 한국어 동네 이름 (OpenStreetMap Nominatim 역지오코딩) ---------- */
+  function reverseGeocode(lat, lng){
+    var url = 'https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng + '&accept-language=ko&zoom=18&addressdetails=1';
+    return new Promise(function(resolve, reject){
+      var done = false;
+      var timer = setTimeout(function(){ if (!done){ done = true; reject(new Error('timeout')); } }, 7000);
+      fetch(url).then(function(r){
+        if (!r.ok) throw new Error('nominatim ' + r.status);
+        return r.json();
+      }).then(function(j){
+        if (done) return;
+        done = true; clearTimeout(timer);
+        resolve(shortAddress(j));
+      }, function(err){
+        if (done) return;
+        done = true; clearTimeout(timer); reject(err);
+      });
+    });
+  }
+  function shortAddress(j){
+    var ad = (j && j.address) || {};
+    var parts = [];
+    function add(v){ v = (v || '').trim(); if (v && parts.indexOf(v) === -1) parts.push(v); }
+    add(ad.city || ad.municipality || ad.county);
+    add(ad.city_district || ad.borough || ad.district || ad.gu);
+    add(ad.suburb || ad.neighbourhood || ad.quarter || ad.village || ad.hamlet || ad.town);
+    if (!parts.length) add(ad.road);
+    if (!parts.length && j && j.display_name) return String(j.display_name).split(',')[0].trim();
+    return parts.join(' ');
   }
 
   /* ---------- 목적지 이름 → 좌표 (OpenStreetMap 기반 공개 검색) ---------- */
@@ -504,8 +655,8 @@ body{
   }
 
   /* ---------- 탭 ---------- */
-  var tabs = { car: $('#tab-car'), walk: $('#tab-walk'), bus: $('#tab-bus') };
-  var panels = { car: $('#panel-car'), walk: $('#panel-walk'), bus: $('#panel-bus') };
+  var tabs = { car: $('#tab-car'), bus: $('#tab-bus'), walk: $('#tab-walk'), bike: $('#tab-bike') };
+  var panels = { car: $('#panel-car'), bus: $('#panel-bus'), walk: $('#panel-walk'), bike: $('#panel-bike') };
   function showTab(which){
     Object.keys(tabs).forEach(function(k){
       var on = k === which;
@@ -585,16 +736,21 @@ body{
   }
 
   /* ---------- 요소 ---------- */
-  var navForm = $('#nav-form'), navQ = $('#nav-q'), navStatus = $('#nav-status'), locateBtn = $('#btn-locate');
-  var walkForm = $('#walk-form'), walkQ = $('#walk-q'), walkStatus = $('#walk-status'), walkLocateBtn = $('#btn-walk-locate');
+  var navForm = $('#nav-form'), navQ = $('#nav-q'), navStatus = $('#nav-status');
+  var walkForm = $('#walk-form'), walkQ = $('#walk-q'), walkStatus = $('#walk-status');
   var busForm = $('#bus-form'), busQ = $('#bus-q'), busStatus = $('#bus-status'), nearbyBtn = $('#btn-nearby');
   var busModeRoute = $('#bus-mode-route'), busModeStop = $('#bus-mode-stop');
-  var inputs = [navQ, walkQ, busQ];
+  var bikeForm = $('#bike-form'), bikeQ = $('#bike-q'), bikeStatus = $('#bike-status');
+  var mylocBtn = $('#btn-myloc'), mylocBox = $('#myloc-box'), mylocText = $('#myloc-text'), mylocLink = $('#myloc-link');
+  var inputs = [navQ, walkQ, bikeQ, busQ];
 
-  var navEls = {}, walkEls = {}, busEls = {};
+  var navEls = {}, walkEls = {}, busEls = {}, bikeEls = {}, bikeAppEls = {}, transitAppEls = {};
   $$('[data-nav]').forEach(function(a){ navEls[a.dataset.nav] = a; });
   $$('[data-walk]').forEach(function(a){ walkEls[a.dataset.walk] = a; });
   $$('[data-bus]').forEach(function(a){ busEls[a.dataset.bus] = a; });
+  $$('[data-bike]').forEach(function(a){ bikeEls[a.dataset.bike] = a; });
+  $$('[data-bike-app]').forEach(function(a){ bikeAppEls[a.dataset.bikeApp] = a; });
+  $$('[data-transit-app]').forEach(function(a){ transitAppEls[a.dataset.transitApp] = a; });
 
   /* ---------- 상태 ---------- */
   var state = {
@@ -604,8 +760,8 @@ body{
     busMode: 'route',   // 'route' (버스·지하철 길찾기) | 'stop' (버스정류장)
     busNearby: null
   };
-  var notices = { car: '', walk: '', bus: '' };
-  var busy = { nearby: false };
+  var notices = { car: '', walk: '', bus: '', bike: '' };
+  var busy = { nearby: false, myloc: false };
 
   function placeFor(q){
     return (state.place && state.place.q === q) ? state.place : null;
@@ -637,16 +793,27 @@ body{
     if (n) return { text: n, empty: false };
 
     if (tab === 'bus' && state.busMode === 'stop'){
-      if (state.busNearby) return { text: '📍 내 위치 주변 버스정류장 — 아래에서 지도 앱을 누르세요.', empty: false };
-      if (q) return { text: '검색: ' + q + ' 버스정류장 — 아래에서 지도 앱을 누르세요.', empty: false };
-      return { text: '동네·역 이름을 입력하거나 ‘내 주변 버스정류장’을 누르세요.', empty: true };
+      if (state.busNearby) return { text: '📍 내 위치 주변 정류장 — 아래에서 지도 앱을 누르세요.', empty: false };
+      if (q) return { text: '검색: ' + q + ' 정류장 — 아래에서 지도 앱을 누르세요.', empty: false };
+      return { text: '동네·역 이름을 입력하거나 ‘내 주변 정류장’을 누르세요.', empty: true };
     }
 
-    var modeName = tab === 'car' ? '자동차' : (tab === 'walk' ? '도보' : '버스·지하철');
+    if (tab === 'bike'){
+      if (!q) return { text: '목적지를 입력하고 지도 앱 버튼을 누르면 자전거 길찾기가 열립니다.', empty: true };
+      var bp = placeFor(q);
+      if (bp){
+        if (bp.status === 'pending') return { text: '📍 목적지 위치를 찾는 중…', empty: false };
+        if (bp.status === 'ok') return { text: '📍 ' + bp.label + ' — 아래 지도 앱을 누르면 자전거 길찾기가 열립니다.', empty: false };
+        return { text: '📍 위치를 찾지 못해 이름 검색으로 엽니다. (구글맵은 바로 자전거 길찾기)', empty: false };
+      }
+      return { text: '목적지: ' + q + ' — 검색을 누르면 위치를 찾아 자전거 길찾기로 연결합니다.', empty: false };
+    }
+
+    var modeName = tab === 'car' ? '자동차' : (tab === 'walk' ? '도보' : '대중교통');
     if (!q){
       if (tab === 'car') return { text: '목적지를 입력하고 지도 앱 버튼을 누르세요.', empty: true };
       if (tab === 'walk') return { text: '목적지를 입력하고 도보 지도 앱 버튼을 누르세요.', empty: true };
-      return { text: '목적지를 입력하고 지도 앱을 누르세요. 정류장은 ‘버스정류장’에서 찾습니다.', empty: true };
+      return { text: '목적지를 입력하고 지도 앱을 누르세요. 정류장은 ‘정류장 찾기’에서 찾습니다.', empty: true };
     }
     var pl = placeFor(q);
     if (pl){
@@ -665,6 +832,7 @@ body{
   function refreshStatuses(){
     paintStatus(navStatus, statusInfo('car'));
     paintStatus(walkStatus, statusInfo('walk'));
+    paintStatus(bikeStatus, statusInfo('bike'));
     paintStatus(busStatus, statusInfo('bus'));
   }
 
@@ -675,19 +843,20 @@ body{
 
     setLinks(navEls, q ? carLinks(q, place) : null);
     setLinks(walkEls, q ? walkLinks(q, place) : null);
+    setLinks(bikeEls, q ? bikeLinks(q, place) : null);
 
     if (state.busMode === 'stop'){
       var sl = state.busNearby ? stopLinks('', state.busNearby) : (q ? stopLinks(q, null) : null);
       setLinks(busEls, sl);
       Object.keys(busEls).forEach(function(k){
         var sub = busEls[k].querySelector('.app-sub');
-        if (sub) sub.textContent = '버스정류장 · 도착 정보';
+        if (sub) sub.textContent = '정류장 · 도착 정보';
       });
     } else {
       setLinks(busEls, q ? transitLinks(q, place) : null);
       Object.keys(busEls).forEach(function(k){
         var sub = busEls[k].querySelector('.app-sub');
-        if (sub) sub.textContent = '버스·지하철 길찾기';
+        if (sub) sub.textContent = '대중교통 길찾기';
       });
     }
 
@@ -748,7 +917,7 @@ body{
       state.place = null;
       state.placePromise = null;
       state.busNearby = null;
-      notices = { car: '', walk: '', bus: '' };
+      notices = { car: '', walk: '', bus: '', bike: '' };
     }
     refresh();
   }
@@ -773,6 +942,7 @@ body{
 
   navForm.addEventListener('submit', function(e){ e.preventDefault(); submitQuery(navQ); });
   walkForm.addEventListener('submit', function(e){ e.preventDefault(); submitQuery(walkQ); });
+  bikeForm.addEventListener('submit', function(e){ e.preventDefault(); submitQuery(bikeQ); });
   busForm.addEventListener('submit', function(e){ e.preventDefault(); submitQuery(busQ); });
 
   /* ---------- 저장 ---------- */
@@ -797,7 +967,7 @@ body{
   function mapClick(tab, els, key, linksFn, e){
     var el = els[key];
     var q = state.q;
-    var inp = tab === 'car' ? navQ : (tab === 'walk' ? walkQ : busQ);
+    var inp = tab === 'car' ? navQ : (tab === 'walk' ? walkQ : (tab === 'bike' ? bikeQ : busQ));
 
     if (!q){
       if (tab === 'bus' && state.busMode === 'stop'){
@@ -807,7 +977,7 @@ body{
         }
         e.preventDefault();
         busQ.focus();
-        notices.bus = '동네·역 이름을 입력하거나 ‘내 주변 버스정류장’을 누르세요.';
+        notices.bus = '동네·역 이름을 입력하거나 ‘내 주변 정류장’을 누르세요.';
         refreshStatuses();
         return;
       }
@@ -855,31 +1025,52 @@ body{
   Object.keys(walkEls).forEach(function(k){
     walkEls[k].addEventListener('click', function(e){ mapClick('walk', walkEls, k, walkLinks, e); });
   });
+  Object.keys(bikeEls).forEach(function(k){
+    bikeEls[k].addEventListener('click', function(e){ mapClick('bike', bikeEls, k, bikeLinks, e); });
+  });
   Object.keys(busEls).forEach(function(k){
     busEls[k].addEventListener('click', function(e){ mapClick('bus', busEls, k, transitLinks, e); });
   });
 
-  /* ---------- 📍 내 위치 ---------- */
-  function locateClick(btn, tab){
-    if (btn.disabled) return;
-    btn.disabled = true;
-    var old = btn.textContent;
-    btn.textContent = '📍 위치 확인 중…';
-    getGeo().then(function(c){
-      geo = c;
-      notices[tab] = '📍 내 위치 확인됨 — 지도 앱을 누르면 이 위치에서 출발합니다.';
-      btn.textContent = '📍 내 위치 확인됨';
-      refreshStatuses();
-    }).catch(function(){
-      notices[tab] = '위치를 확인할 수 없습니다. 브라우저의 위치 권한을 허용해 주세요.';
-      btn.textContent = old;
-      refreshStatuses();
-    }).then(function(){
-      btn.disabled = false;
-    });
+  /* ---------- 📍 내 위치 확인 (상단 공통) ---------- */
+  function showMyloc(text, isError, coords){
+    mylocBox.hidden = false;
+    mylocBox.classList.toggle('is-error', !!isError);
+    mylocText.textContent = text;
+    mylocBtn.setAttribute('aria-expanded', 'true');
+    if (coords){
+      mylocLink.href = 'https://www.google.com/maps/search/?api=1&query=' + coords.lat.toFixed(6) + ',' + coords.lng.toFixed(6);
+      mylocLink.hidden = false;
+    } else {
+      mylocLink.hidden = true;
+      mylocLink.href = '#';
+    }
   }
-  locateBtn.addEventListener('click', function(){ locateClick(locateBtn, 'car'); });
-  walkLocateBtn.addEventListener('click', function(){ locateClick(walkLocateBtn, 'walk'); });
+  mylocBtn.addEventListener('click', function(){
+    if (busy.myloc) return;
+    busy.myloc = true;
+    mylocBtn.disabled = true;
+    var oldLabel = '📍 내 위치 확인';
+    mylocBtn.textContent = '📍 위치 확인 중…';
+    getGeo(true).then(function(c){
+      var coords = c.lat.toFixed(4) + ', ' + c.lng.toFixed(4);
+      showMyloc('📍 현재 위치: ' + coords, false, c);
+      return reverseGeocode(c.lat, c.lng).then(function(name){
+        if (name) showMyloc('📍 현재 위치: ' + name, false, c);
+      }, function(){});
+    }).catch(function(err){
+      var code = err && err.code;
+      var msg = code === 1 ? '📍 위치 권한이 꺼져 있어요. 크롬 설정에서 허용해 주세요.'
+        : code === 3 ? '📍 위치 확인이 오래 걸려요. 잠시 후 다시 눌러 주세요.'
+        : code === 2 ? '📍 지금 위치를 찾을 수 없어요. 잠시 후 다시 눌러 주세요.'
+        : '📍 이 브라우저에서는 위치를 확인할 수 없어요.';
+      showMyloc(msg, true, null);
+    }).then(function(){
+      busy.myloc = false;
+      mylocBtn.disabled = false;
+      mylocBtn.textContent = oldLabel;
+    });
+  });
 
   /* ---------- 버스 탭: 길찾기 / 정류장 전환 ---------- */
   function setBusMode(mode){
@@ -894,10 +1085,9 @@ body{
     if (busy.nearby) return;
     busy.nearby = true;
     nearbyBtn.disabled = true;
-    var old = '📍 내 주변 버스정류장';
+    var old = '📍 내 주변 정류장';
     nearbyBtn.textContent = '📍 위치 확인 중…';
     getGeo().then(function(c){
-      geo = c;
       state.busMode = 'stop';
       state.busNearby = c;
       notices.bus = '';
@@ -906,13 +1096,45 @@ body{
     }).catch(function(){
       state.busMode = 'stop';
       state.busNearby = null;
-      notices.bus = '위치를 확인할 수 없어 ‘버스정류장’으로 검색합니다. 위치 권한을 허용하면 내 주변으로 찾습니다.';
+      notices.bus = '위치를 확인할 수 없어 ‘정류장 찾기’로 검색합니다. 위치 권한을 허용하면 내 주변으로 찾습니다.';
       nearbyBtn.textContent = old;
       refresh();
     }).then(function(){
       busy.nearby = false;
       nearbyBtn.disabled = false;
     });
+  });
+
+  /* ---------- 공유이동수단 앱 바로 열기 (패키지 확인 완료) ---------- */
+  var BIKE_APPS = {
+    kakaot: { pkg: 'com.kakao.taxi', scheme: 'kakaot' },
+    ttareungi: { pkg: 'com.dki.spb_android', scheme: 'bikeseoul' },
+    gcoo: { pkg: 'io.gbike.gcooter', scheme: '' },
+    beam: { pkg: 'com.escooterapp', scheme: '' },
+    swing: { pkg: 'com.co.swing', scheme: '' },
+    elecle: { pkg: 'org.nine2one.elecle', scheme: '' }
+  };
+  function appIntent(pkg, scheme){
+    var store = 'https://play.google.com/store/apps/details?id=' + pkg;
+    return 'intent://#Intent;' + (scheme ? 'scheme=' + scheme + ';' : '') + 'package=' + pkg + ';S.browser_fallback_url=' + enc(store) + ';end';
+  }
+  Object.keys(bikeAppEls).forEach(function(k){
+    var info = BIKE_APPS[k];
+    if (info) bikeAppEls[k].href = appIntent(info.pkg, info.scheme);
+  });
+
+  /* ---------- 대중교통 예매·호출 앱 바로 열기 (패키지 확인 완료) ---------- */
+  var TRANSIT_APPS = {
+    express: { pkg: 'com.kscc.scxb.mbl' },     // 고속버스 티머니
+    intercity: { pkg: 'kr.co.tmoney.tia' },     // 티머니GO (시외버스)
+    korail: { pkg: 'com.korail.talk' },         // 코레일+ (KTX)
+    srt: { pkg: 'kr.co.srail.newapp' },         // SRT - 수서고속철도
+    kakaotaxi: { pkg: 'com.kakao.taxi' },       // 카카오 T 택시
+    uber: { pkg: 'com.ubercab' }                // Uber
+  };
+  Object.keys(transitAppEls).forEach(function(k){
+    var info = TRANSIT_APPS[k];
+    if (info) transitAppEls[k].href = appIntent(info.pkg, '');
   });
 
   /* ---------- init ---------- */
