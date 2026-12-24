@@ -60,50 +60,50 @@ body{
 .wrap{
   max-width:520px;
   margin:0 auto;
-  padding: calc(14px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));
+  padding: calc(10px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
   display:flex;
   flex-direction:column;
-  gap:14px;
+  gap:9px;
 }
 .top{ display:flex; align-items:center; justify-content:space-between; }
-.brand{ display:flex; align-items:center; gap:9px; font-size:21px; font-weight:900; letter-spacing:-.02em; }
-.brand svg{ width:26px; height:26px; color:var(--blue); flex:none; }
+.brand{ display:flex; align-items:center; gap:7px; font-size:18px; font-weight:900; letter-spacing:-.02em; line-height:1.1; }
+.brand svg{ width:21px; height:21px; color:var(--blue); flex:none; }
 .tabs{
-  display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px;
-  background:var(--chip); padding:6px; border-radius:18px;
+  display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:3px;
+  background:var(--chip); padding:4px; border-radius:14px;
 }
 .tab{
-  height:52px; border:0; border-radius:13px; background:transparent;
-  color:var(--muted); font-size:clamp(12px, 3.45vw, 17px); font-weight:800; letter-spacing:-.04em;
+  height:44px; border:0; border-radius:11px; background:transparent;
+  color:var(--muted); font-size:clamp(11px, 3.15vw, 15px); font-weight:800; letter-spacing:-.04em;
   padding:0 1px; white-space:nowrap;
   cursor:pointer; font-family:inherit;
   transition:background .15s ease, color .15s ease, box-shadow .15s ease;
 }
 
 /* 내 위치 확인 (세 탭 공통 상단) */
-.myloc{ display:flex; flex-direction:column; gap:8px; }
+.myloc{ display:flex; flex-direction:column; gap:6px; }
 .myloc-btn{
-  width:100%; height:64px;
-  display:flex; align-items:center; justify-content:center; gap:8px;
-  border:2px solid var(--blue); border-radius:18px;
+  width:100%; min-height:44px; padding:9px 12px;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  border:2px solid var(--blue); border-radius:13px;
   background:var(--blue-soft); color:var(--accent-text);
-  font-size:22px; font-weight:900; letter-spacing:-.02em; font-family:inherit;
+  font-size:15px; font-weight:900; letter-spacing:-.02em; font-family:inherit;
   cursor:pointer;
   transition:transform .06s ease, filter .15s ease;
 }
 .myloc-btn:active{ transform:scale(.98); filter:brightness(.97); }
 .myloc-btn:disabled{ opacity:.75; cursor:default; }
 .myloc-box{
-  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
-  background:var(--panel); border:1px solid var(--line); border-radius:16px;
-  padding:12px 14px; box-shadow:var(--shadow);
+  display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:nowrap;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px;
+  padding:7px 10px; box-shadow:var(--shadow);
 }
 .myloc-box[hidden]{ display:none !important; }
-.myloc-text{ margin:0; font-size:17px; font-weight:800; line-height:1.4; word-break:keep-all; }
-.myloc-box.is-error .myloc-text{ color:var(--muted); font-weight:700; font-size:15.5px; }
+.myloc-text{ margin:0; flex:1; min-width:0; font-size:13.5px; font-weight:800; line-height:1.35; word-break:keep-all; }
+.myloc-box.is-error .myloc-text{ color:var(--muted); font-weight:700; font-size:13px; }
 .myloc-link{
-  flex:none; font-size:15px; font-weight:800; color:var(--accent-text);
-  text-decoration:none; border:1.5px solid var(--blue); border-radius:999px; padding:7px 12px;
+  flex:none; font-size:12px; font-weight:800; color:var(--accent-text); white-space:nowrap;
+  text-decoration:none; border:1.5px solid var(--blue); border-radius:999px; padding:5px 9px;
 }
 .myloc-link[hidden]{ display:none !important; }
 .tab.is-active{ background:var(--card); color:var(--text); box-shadow:var(--shadow); }
@@ -111,55 +111,56 @@ body{
   .tab.is-active{ background:#2c3441; color:#ffffff; }
 }
 .panel{
-  display:flex; flex-direction:column; gap:12px;
+  display:flex; flex-direction:column; gap:8px;
   background:var(--panel);
   border:1px solid var(--line);
-  border-radius:22px;
-  padding:14px;
+  border-radius:18px;
+  padding:10px;
   box-shadow:var(--shadow);
 }
 .panel[hidden]{ display:none !important; }
 
-.search-form{ display:flex; gap:10px; }
+.search-form{ display:flex; gap:8px; }
 .field{
-  flex:1; min-width:0; height:62px;
-  border-radius:16px; border:2px solid var(--line);
+  flex:1; min-width:0; height:44px;
+  border-radius:12px; border:2px solid var(--line);
   background:var(--field); color:var(--text);
-  padding:0 16px; font-size:22px; font-weight:700;
+  padding:0 12px; font-size:16px; font-weight:700;
   font-family:inherit; outline:none;
   transition:border-color .15s ease, box-shadow .15s ease;
 }
-.field::placeholder{ color:var(--muted); font-weight:500; font-size:18px; }
-.field:focus{ border-color:var(--blue); box-shadow:0 0 0 4px rgba(30,107,255,.20); }
+.field::placeholder{ color:var(--muted); font-weight:500; font-size:14.5px; }
+.field:focus{ border-color:var(--blue); box-shadow:0 0 0 3px rgba(30,107,255,.20); }
 .field::-webkit-search-cancel-button{ -webkit-appearance:none; appearance:none; }
 .go{
-  flex:none; height:62px; padding:0 22px;
-  border:0; border-radius:16px; background:var(--blue); color:#fff;
-  font-size:20px; font-weight:800; font-family:inherit; cursor:pointer;
+  flex:none; height:44px; padding:0 16px;
+  border:0; border-radius:12px; background:var(--blue); color:#fff;
+  font-size:16px; font-weight:800; font-family:inherit; cursor:pointer;
   transition:transform .06s ease, filter .15s ease;
 }
 .go:active{ transform:scale(.97); filter:brightness(.95); }
 
-.chips{ display:flex; flex-wrap:wrap; gap:8px; }
-.chips-empty{ font-size:14px; color:var(--muted); font-weight:500; line-height:1.5; }
+.chips{ display:flex; flex-wrap:nowrap; gap:6px; overflow-x:auto; padding-bottom:1px; scrollbar-width:none; }
+.chips::-webkit-scrollbar{ display:none; }
+.chips-empty{ font-size:12.5px; color:var(--muted); font-weight:500; line-height:1.4; white-space:normal; }
 .chip{
-  display:inline-flex; align-items:center;
+  display:inline-flex; align-items:center; flex:none;
   background:var(--chip); border:1px solid var(--line); border-radius:999px;
 }
 .chip-go{
   border:0; background:transparent; color:var(--text);
-  font-size:16.5px; font-weight:800; font-family:inherit;
-  padding:11px 4px 11px 15px; cursor:pointer;
+  font-size:13.5px; font-weight:800; font-family:inherit;
+  padding:6px 3px 6px 11px; cursor:pointer; white-space:nowrap;
 }
 .chip-del{
   border:0; background:transparent; color:var(--muted);
-  font-size:14px; font-weight:800; font-family:inherit;
-  padding:11px 13px 11px 6px; cursor:pointer;
+  font-size:12px; font-weight:800; font-family:inherit;
+  padding:6px 10px 6px 4px; cursor:pointer;
 }
-.tools{ display:flex; flex-wrap:wrap; gap:8px; }
+.tools{ display:flex; flex-wrap:wrap; gap:6px; }
 .mini{
   border:1px solid var(--line); background:transparent; color:var(--muted);
-  border-radius:11px; padding:9px 13px; font-size:14.5px; font-weight:700;
+  border-radius:9px; padding:5px 9px; font-size:12.5px; font-weight:700;
   font-family:inherit; cursor:pointer;
 }
 .mini:disabled{ opacity:.6; cursor:default; }
@@ -167,24 +168,43 @@ body{
 .mini.is-on:disabled{ opacity:1; }
 
 .status{
-  margin:0; padding:2px 2px 0; min-height:22px;
-  font-size:15.5px; font-weight:700; color:var(--text); line-height:1.45;
+  margin:0; padding:0 2px; min-height:18px;
+  font-size:13.5px; font-weight:700; color:var(--text); line-height:1.4;
   word-break:keep-all;
 }
 .status.is-empty{ color:var(--muted); font-weight:500; }
 
-.app-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+/* 검색 결과 후보 (한국어만) */
+.cands{ display:flex; flex-direction:column; gap:5px; }
+.cands[hidden]{ display:none !important; }
+.cand{
+  display:flex; flex-direction:column; align-items:flex-start; gap:1px; width:100%; text-align:left;
+  padding:6px 10px; border-radius:11px; border:1px solid var(--line); background:var(--field);
+  color:var(--text); font-family:inherit; cursor:pointer;
+}
+.cand.is-on{ border-color:var(--blue); background:var(--blue-soft); }
+.cand-name{ font-size:14px; font-weight:800; letter-spacing:-.02em; line-height:1.3; }
+.cand-sub{ font-size:12px; color:var(--muted); font-weight:600; line-height:1.3; word-break:keep-all; }
+.cand.is-on .cand-sub{ color:var(--accent-text); }
+
+.app-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .app{
   position:relative; display:flex; flex-direction:column;
-  align-items:center; justify-content:center; gap:5px;
-  min-height:118px; padding:12px 10px;
-  border-radius:20px; text-decoration:none; color:#fff;
-  font-family:inherit; font-weight:900; font-size:26px; letter-spacing:-.02em;
+  align-items:center; justify-content:center; gap:2px;
+  min-height:68px; padding:8px 6px;
+  border-radius:16px; text-decoration:none; color:#fff;
+  font-family:inherit; font-weight:900; font-size:18px; letter-spacing:-.02em;
   border:1px solid rgba(0,0,0,.05);
   user-select:none; cursor:pointer;
   transition:transform .07s ease, filter .15s ease, opacity .15s ease;
 }
-.app .app-sub{ font-size:13.5px; font-weight:700; opacity:.88; letter-spacing:0; }
+.app .app-sub{ font-size:12px; font-weight:700; opacity:.88; letter-spacing:0; }
+.app-grid.cols3{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
+.app-grid.cols3 .app{ min-height:52px; padding:6px 4px; border-radius:14px; font-size:16px; }
+.app-grid.cols3 .app .app-sub{ font-size:10.5px; line-height:1.2; word-break:keep-all; }
+.route-grid{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+.route-grid .app{ min-height:52px; padding:6px 4px; border-radius:14px; font-size:16px; }
+.route-grid .app .app-sub{ font-size:11px; line-height:1.2; word-break:keep-all; }
 .app:active{ transform:scale(.97); filter:brightness(.96); }
 .app.tmap{ background:#1E6BFF; }
 .app.naver{ background:#03C75A; text-shadow:0 1px 2px rgba(0,70,28,.30); }
@@ -201,26 +221,21 @@ body{
 .app.srail{ background:#6E2B92; }
 .app.uber{ background:#111111; }
 .sec-label{
-  margin:4px 2px 0; font-size:15px; font-weight:800; color:var(--muted);
+  margin:2px 2px 0; font-size:13px; font-weight:800; color:var(--muted);
   letter-spacing:-.01em; word-break:keep-all;
 }
 
-.bus-list{ display:flex; flex-direction:column; gap:12px; }
-.app.wide{
-  flex-direction:row; justify-content:space-between; align-items:center;
-  min-height:88px; padding:0 22px; text-align:left; font-size:25px;
-}
-.app.wide .app-sub{ text-align:right; line-height:1.3; }
 @media (max-width:380px){
-  .app{ font-size:23px; min-height:108px; }
-  .app.wide{ font-size:22px; padding:0 16px; }
-  .field{ font-size:20px; }
-  .go{ padding:0 16px; font-size:18px; }
+  .app{ font-size:17px; min-height:64px; }
+  .app-grid.cols3 .app, .route-grid .app{ font-size:15px; }
+  .field{ font-size:16px; }
+  .go{ padding:0 14px; font-size:15px; }
+  .cand-name{ font-size:13.5px; }
 }
 .nearby{
-  width:100%; height:60px; border:0; border-radius:16px;
+  width:100%; height:44px; border:0; border-radius:12px;
   background:var(--chip); color:var(--text);
-  font-size:19px; font-weight:800; font-family:inherit; cursor:pointer;
+  font-size:15px; font-weight:800; font-family:inherit; cursor:pointer;
   border:1px solid var(--line);
   transition:transform .06s ease, filter .15s ease;
 }
@@ -228,12 +243,12 @@ body{
 .nearby:disabled{ opacity:.65; cursor:default; }
 
 .seg{
-  display:grid; grid-template-columns:1fr 1fr; gap:6px;
-  background:var(--chip); padding:5px; border-radius:15px;
+  display:grid; grid-template-columns:1fr 1fr; gap:4px;
+  background:var(--chip); padding:3px; border-radius:12px;
 }
 .seg-btn{
-  height:48px; border:0; border-radius:11px; background:transparent;
-  color:var(--muted); font-size:16.5px; font-weight:800; font-family:inherit;
+  height:40px; border:0; border-radius:9px; background:transparent;
+  color:var(--muted); font-size:14.5px; font-weight:800; font-family:inherit;
   cursor:pointer; letter-spacing:-.01em;
 }
 .seg-btn.is-on{ background:var(--card); color:var(--text); box-shadow:var(--shadow); }
@@ -241,13 +256,13 @@ body{
   .seg-btn.is-on{ background:#2c3441; color:#ffffff; }
 }
 .note{
-  margin:0; padding:12px 14px; border-radius:15px;
+  margin:0; padding:7px 10px; border-radius:11px;
   background:var(--chip); color:var(--muted);
-  font-size:14.5px; font-weight:600; line-height:1.5; word-break:keep-all;
+  font-size:12px; font-weight:600; line-height:1.45; word-break:keep-all;
 }
 .foot{
-  margin:0; text-align:center; font-size:12.5px; color:var(--muted);
-  line-height:1.5; word-break:keep-all;
+  margin:0; text-align:center; font-size:11px; color:var(--muted);
+  line-height:1.45; word-break:keep-all;
 }
 </style>
 </head>
@@ -281,6 +296,8 @@ body{
       <button class="go" type="submit">검색</button>
     </form>
 
+    <div id="car-cands" class="cands" hidden></div>
+
     <div id="fav-chips" class="chips" aria-label="자주 가는 곳"></div>
 
     <div class="tools">
@@ -296,8 +313,8 @@ body{
       <a class="app google" data-nav="google" href="#"><span class="app-name">구글맵</span><span class="app-sub">자동차 길찾기</span></a>
     </div>
 
-    <p class="note">ℹ️ 버튼을 누르면 각 앱에서 목적지까지 자동차 길찾기가 바로 열립니다.</p>
-    <p class="foot">출발지는 각 앱이 자동으로 내 위치로 잡습니다 · 목적지 위치는 OpenStreetMap에서 찾습니다 · 자주 가는 곳은 이 기기에만 저장됩니다.</p>
+    <p class="note">ℹ️ 상호·식당이 안 나와도 버튼을 누르면 네이버·카카오·구글 앱에서 검색어 그대로 정확히 찾습니다.</p>
+    <p class="foot">출발지는 각 앱이 내 위치로 잡습니다 · 위치는 OpenStreetMap 기준 · 자주 가는 곳은 이 기기에만 저장</p>
   </section>
 
   <section id="panel-walk" class="panel" role="tabpanel" aria-labelledby="tab-walk" hidden>
@@ -305,6 +322,8 @@ body{
       <input id="walk-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="목적지 입력 (예: 수원역)" aria-label="도보 목적지">
       <button class="go" type="submit">검색</button>
     </form>
+
+    <div id="walk-cands" class="cands" hidden></div>
 
     <div id="walk-chips" class="chips" aria-label="자주 가는 곳"></div>
 
@@ -314,14 +333,14 @@ body{
 
     <p id="walk-status" class="status is-empty" aria-live="polite">목적지를 입력하고 도보 지도 앱 버튼을 누르세요.</p>
 
-    <div class="bus-list">
-      <a class="app wide naver" data-walk="naver" href="#"><span class="app-name">네이버지도</span><span class="app-sub">도보 길찾기</span></a>
-      <a class="app wide kakao" data-walk="kakao" href="#"><span class="app-name">카카오맵</span><span class="app-sub">도보 길찾기</span></a>
-      <a class="app wide google" data-walk="google" href="#"><span class="app-name">구글맵</span><span class="app-sub">도보 길찾기</span></a>
+    <div class="route-grid">
+      <a class="app naver" data-walk="naver" href="#"><span class="app-name">네이버지도</span><span class="app-sub">도보 길찾기</span></a>
+      <a class="app kakao" data-walk="kakao" href="#"><span class="app-name">카카오맵</span><span class="app-sub">도보 길찾기</span></a>
+      <a class="app google" data-walk="google" href="#"><span class="app-name">구글맵</span><span class="app-sub">도보 길찾기</span></a>
     </div>
 
-    <p class="note">ℹ️ 버튼을 누르면 각 앱에서 목적지까지 도보 길찾기가 바로 열립니다.</p>
-    <p class="foot">출발지는 각 앱이 자동으로 내 위치로 잡습니다 · 목적지 위치는 OpenStreetMap에서 찾습니다 · 자주 가는 곳은 이 기기에만 저장됩니다.</p>
+    <p class="note">ℹ️ 상호·식당이 안 나와도 버튼을 누르면 네이버·카카오·구글 앱에서 검색어 그대로 정확히 찾습니다.</p>
+    <p class="foot">출발지는 각 앱이 내 위치로 잡습니다 · 위치는 OpenStreetMap 기준 · 자주 가는 곳은 이 기기에만 저장</p>
   </section>
 
   <section id="panel-bus" class="panel" role="tabpanel" aria-labelledby="tab-bus" hidden>
@@ -329,6 +348,8 @@ body{
       <input id="bus-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="목적지·역 이름 (예: 수원역)" aria-label="대중교통 목적지 또는 역 이름">
       <button class="go" type="submit">검색</button>
     </form>
+
+    <div id="bus-cands" class="cands" hidden></div>
 
     <div class="seg" role="group" aria-label="대중교통 탭 방식">
       <button id="bus-mode-route" class="seg-btn is-on" type="button" aria-pressed="true">대중교통 길찾기</button>
@@ -338,16 +359,16 @@ body{
     <button id="btn-nearby" class="nearby" type="button">📍 내 주변 정류장</button>
     <p id="bus-status" class="status is-empty" aria-live="polite">목적지를 입력하고 지도 앱을 누르세요.</p>
 
-    <div class="bus-list">
-      <a class="app wide naver" data-bus="naver" href="#"><span class="app-name">네이버지도</span><span class="app-sub">대중교통 길찾기</span></a>
-      <a class="app wide kakao" data-bus="kakao" href="#"><span class="app-name">카카오맵</span><span class="app-sub">대중교통 길찾기</span></a>
-      <a class="app wide google" data-bus="google" href="#"><span class="app-name">구글맵</span><span class="app-sub">대중교통 길찾기</span></a>
+    <div class="route-grid">
+      <a class="app naver" data-bus="naver" href="#"><span class="app-name">네이버지도</span><span class="app-sub">대중교통 길찾기</span></a>
+      <a class="app kakao" data-bus="kakao" href="#"><span class="app-name">카카오맵</span><span class="app-sub">대중교통 길찾기</span></a>
+      <a class="app google" data-bus="google" href="#"><span class="app-name">구글맵</span><span class="app-sub">대중교통 길찾기</span></a>
     </div>
 
-    <p class="note">ℹ️ ‘대중교통 길찾기’는 목적지까지 버스·지하철 경로를, ‘정류장 찾기’는 주변·지역 정류장과 실시간 도착 정보를 엽니다.</p>
+    <p class="note">ℹ️ ‘대중교통 길찾기’는 경로, ‘정류장 찾기’는 주변 정류장·도착 정보를 엽니다. 상호가 안 나와도 지도 앱 버튼을 누르면 앱에서 정확히 찾습니다.</p>
 
     <p class="sec-label">🎫 바로 예매 · 호출</p>
-    <div class="app-grid">
+    <div class="app-grid cols3">
       <a class="app tmoney" data-transit-app="express" href="#"><span class="app-name">고속버스</span><span class="app-sub">고속버스 티머니</span></a>
       <a class="app tmoneygo" data-transit-app="intercity" href="#"><span class="app-name">시외버스</span><span class="app-sub">티머니GO</span></a>
       <a class="app korail" data-transit-app="korail" href="#"><span class="app-name">KTX</span><span class="app-sub">코레일+</span></a>
@@ -356,12 +377,12 @@ body{
       <a class="app uber" data-transit-app="uber" href="#"><span class="app-name">우버 택시</span><span class="app-sub">Uber</span></a>
     </div>
 
-    <p class="foot">출발지는 각 앱이 자동으로 내 위치로 잡습니다 · 목적지 위치는 OpenStreetMap에서 찾습니다 · 예매·호출 버튼은 설치된 앱을 바로 열고, 없으면 플레이스토어로 이동합니다.</p>
+    <p class="foot">출발지는 각 앱이 내 위치로 잡습니다 · 위치는 OpenStreetMap 기준 · 예매·호출은 설치된 앱을 열고, 없으면 플레이스토어로 이동합니다.</p>
   </section>
 
   <section id="panel-bike" class="panel" role="tabpanel" aria-labelledby="tab-bike" hidden>
     <p class="sec-label">🛴 공유자전거 · 전동킥보드 앱 바로 열기</p>
-    <div class="app-grid">
+    <div class="app-grid cols3">
       <a class="app kakao" data-bike-app="kakaot" href="#"><span class="app-name">카카오 T</span><span class="app-sub">바이크·택시</span></a>
       <a class="app ddareungi" data-bike-app="ttareungi" href="#"><span class="app-name">따릉이</span><span class="app-sub">서울 공공자전거</span></a>
       <a class="app gcoo" data-bike-app="gcoo" href="#"><span class="app-name">지쿠</span><span class="app-sub">전동자전거·킥보드</span></a>
@@ -376,16 +397,18 @@ body{
       <button class="go" type="submit">검색</button>
     </form>
 
+    <div id="bike-cands" class="cands" hidden></div>
+
     <p id="bike-status" class="status is-empty" aria-live="polite">목적지를 입력하고 지도 앱 버튼을 누르면 자전거 길찾기가 열립니다.</p>
 
-    <div class="bus-list">
-      <a class="app wide naver" data-bike="naver" href="#"><span class="app-name">네이버지도</span><span class="app-sub">자전거 길찾기</span></a>
-      <a class="app wide kakao" data-bike="kakao" href="#"><span class="app-name">카카오맵</span><span class="app-sub">자전거 길찾기</span></a>
-      <a class="app wide google" data-bike="google" href="#"><span class="app-name">구글맵</span><span class="app-sub">자전거 길찾기</span></a>
+    <div class="route-grid">
+      <a class="app naver" data-bike="naver" href="#"><span class="app-name">네이버지도</span><span class="app-sub">자전거 길찾기</span></a>
+      <a class="app kakao" data-bike="kakao" href="#"><span class="app-name">카카오맵</span><span class="app-sub">자전거 길찾기</span></a>
+      <a class="app google" data-bike="google" href="#"><span class="app-name">구글맵</span><span class="app-sub">자전거 길찾기</span></a>
     </div>
 
-    <p class="note">ℹ️ 위 공유이동수단 버튼은 설치된 앱을 바로 열고, 앱이 없으면 플레이스토어로 이동합니다.</p>
-    <p class="foot">자전거 길찾기는 OpenStreetMap에서 찾은 목적지 좌표로 지도 앱을 엽니다 · 자주 가는 곳은 이 기기에만 저장됩니다.</p>
+    <p class="note">ℹ️ 앱이 없으면 플레이스토어로 이동합니다. 상호가 안 나와도 지도 앱 버튼을 누르면 앱에서 정확히 찾습니다.</p>
+    <p class="foot">자전거 길찾기는 찾은 목적지 좌표로 지도 앱을 엽니다 · 자주 가는 곳은 이 기기에만 저장</p>
   </section>
 
   <noscript><p class="note">이 페이지는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>
@@ -397,7 +420,7 @@ body{
 
   var APPNAME = 'hiddenniro.github.io';
   var FAV_KEY = 'qn_favs_v1';
-  var PLACE_KEY = 'qn_place_v1';
+  var PLACE_KEY = 'qn_place_v2';
   var DEFAULT_FAVS = ['수원역', '강남역', '서울역'];
   var MAX_FAVS = 20;
   var MAX_CACHE = 200;
@@ -544,7 +567,7 @@ body{
   var geo = null, geoAt = 0;
   function getGeo(force){
     return new Promise(function(resolve, reject){
-      if (!force && geo && (Date.now() - geoAt) < 60000){ resolve(geo); return; }
+      if (!force && geo && (Date.now() - geoAt) < 15000){ resolve(geo); return; }
       if (!navigator.geolocation) { reject({ code: 0 }); return; }
       navigator.geolocation.getCurrentPosition(
         function(pos){
@@ -553,39 +576,89 @@ body{
           resolve(geo);
         },
         function(err){ reject(err); },
-        { enableHighAccuracy: true, timeout: 9000, maximumAge: 60000 }
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
       );
     });
   }
 
-  /* ---------- 좌표 → 한국어 동네 이름 (OpenStreetMap Nominatim 역지오코딩) ---------- */
+  /* ---------- 공용 도우미: 한글 판별 · Nominatim 요청 간격(1초) ---------- */
+  function hasHangul(s){ return /[\uAC00-\uD7A3]/.test(String(s || '')); }
+  function cleanKo(v){
+    v = String(v || '').trim();
+    if (!v || !hasHangul(v)) return '';
+    if (/^(대한민국|South Korea|Korea)$/i.test(v)) return '';
+    return v;
+  }
+  function uniqKo(list){
+    var out = [];
+    list.forEach(function(v){
+      v = cleanKo(v);
+      if (v && out.indexOf(v) === -1) out.push(v);
+    });
+    return out;
+  }
+  var nomAt = 0, nomChain = Promise.resolve();
+  function nominatimGet(url){
+    nomChain = nomChain.catch(function(){}).then(function(){
+      var wait = Math.max(0, 1100 - (Date.now() - nomAt));
+      return new Promise(function(res){ setTimeout(res, wait); });
+    }).then(function(){
+      nomAt = Date.now();
+      return fetch(url);
+    });
+    return nomChain;
+  }
+
+  /* ---------- 좌표 → 한국어 상세 주소 (시/군/구 + 읍/면/동/리 + 도로명·번지 + 건물명) ---------- */
   function reverseGeocode(lat, lng){
-    var url = 'https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng + '&accept-language=ko&zoom=18&addressdetails=1';
+    var url = 'https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng +
+      '&accept-language=ko&zoom=18&addressdetails=1';
     return new Promise(function(resolve, reject){
       var done = false;
-      var timer = setTimeout(function(){ if (!done){ done = true; reject(new Error('timeout')); } }, 7000);
-      fetch(url).then(function(r){
+      var timer = setTimeout(function(){ if (!done){ done = true; reject(new Error('timeout')); } }, 9000);
+      nominatimGet(url).then(function(r){
         if (!r.ok) throw new Error('nominatim ' + r.status);
         return r.json();
       }).then(function(j){
         if (done) return;
         done = true; clearTimeout(timer);
-        resolve(shortAddress(j));
+        resolve(detailAddress(j));
       }, function(err){
         if (done) return;
         done = true; clearTimeout(timer); reject(err);
       });
     });
   }
-  function shortAddress(j){
+  function detailAddress(j){
     var ad = (j && j.address) || {};
+    var city = cleanKo(ad.city || ad.municipality || ad.county);
+    var district = cleanKo(ad.city_district || ad.borough || ad.district || ad.gu);
+    var province = cleanKo(ad.province || ad.state || ad.do || ad.region);
+    var locals = uniqKo([
+      ad.town, ad.township, ad.village,
+      ad.suburb, ad.quarter, ad.neighbourhood, ad.hamlet, ad.city_block
+    ]);
+
     var parts = [];
     function add(v){ v = (v || '').trim(); if (v && parts.indexOf(v) === -1) parts.push(v); }
-    add(ad.city || ad.municipality || ad.county);
-    add(ad.city_district || ad.borough || ad.district || ad.gu);
-    add(ad.suburb || ad.neighbourhood || ad.quarter || ad.village || ad.hamlet || ad.town);
-    if (!parts.length) add(ad.road);
-    if (!parts.length && j && j.display_name) return String(j.display_name).split(',')[0].trim();
+    add(city || province);
+    add(district);
+    locals.forEach(add);
+
+    var road = cleanKo(ad.road);
+    var hno = String(ad.house_number || '').trim();
+    if (!hasHangul(hno) && !/^[0-9]/.test(hno)) hno = '';
+    if (road){ add(road); if (hno) add(hno); }
+    else if (hno && parts.length) add(hno);
+
+    var name = cleanKo(j && j.name);
+    var hasLocal = locals.length > 0;
+    if (name && (!hasLocal || !hno) && parts.indexOf(name) === -1) add('(' + name + ')');
+
+    if (!parts.length && j && j.display_name){
+      var first = String(j.display_name).split(',')[0].trim();
+      return cleanKo(first) || '';
+    }
     return parts.join(' ');
   }
 
@@ -609,48 +682,209 @@ body{
   }
 
   var pendingLookups = {};
+  var MAX_CANDS = 4;
+
+  function norm(s){ return String(s || '').toLowerCase().replace(/[\s()\[\]\-·.,/]+/g, ''); }
+  function baseName(s){ return String(s || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim() || String(s || '').trim(); }
   function makeLabel(name, area){
     name = (name || '').trim();
     area = (area || '').trim();
     if (!name) return area || '';
     return area ? (name + ' · ' + area) : name;
   }
-  function photonLookup(q){
-    var url = 'https://photon.komoot.io/api/?limit=1&q=' + enc(q);
+  function koNameN(h){
+    var nd = h.namedetails || {};
+    var arr = [nd['name:ko'], h.name, nd.name];
+    for (var i = 0; i < arr.length; i++){
+      var v = cleanKo(arr[i]);
+      if (v) return v;
+    }
+    return '';
+  }
+  function osmParts(ad){
+    ad = ad || {};
+    var city = cleanKo(ad.city || ad.municipality || ad.county || ad.province || ad.state);
+    var district = cleanKo(ad.city_district || ad.borough || ad.district || ad.gu);
+    var town = cleanKo(ad.town || ad.township);
+    if (town && town !== district) district = (district ? district + ' ' : '') + town;
+    var local = cleanKo(ad.suburb || ad.quarter || ad.neighbourhood || ad.village || ad.hamlet);
+    var road = cleanKo(ad.road);
+    var hno = String(ad.house_number || '').trim();
+    if (!hasHangul(hno) && !/^[0-9]/.test(hno)) hno = '';
+    return { city: city, district: district, local: local, road: road, hno: hno };
+  }
+  function lcsLen(a, b){
+    if (!a || !b) return 0;
+    var n = b.length, prev = [], best = 0, i, j;
+    for (j = 0; j <= n; j++) prev[j] = 0;
+    for (i = 1; i <= a.length; i++){
+      var cur = []; cur[0] = 0;
+      for (j = 1; j <= n; j++){
+        cur[j] = (a.charCodeAt(i - 1) === b.charCodeAt(j - 1)) ? prev[j - 1] + 1 : 0;
+        if (cur[j] > best) best = cur[j];
+      }
+      prev = cur;
+    }
+    return best;
+  }
+  function tokensOf(q){ return String(q || '').toLowerCase().split(/\s+/).filter(Boolean); }
+  function tokenMatches(tok, hay){
+    var t = norm(tok);
+    if (!t) return true;
+    if (hay.indexOf(t) !== -1) return true;
+    if (t.length <= 2) return false;
+    var need = Math.max(3, Math.ceil(t.length * 0.6));
+    return lcsLen(t, hay) >= need;
+  }
+  function relevant(q, fields){
+    var hay = norm(fields.filter(Boolean).join(' '));
+    var toks = tokensOf(q);
+    if (!toks.length) return false;
+    for (var i = 0; i < toks.length; i++){ if (!tokenMatches(toks[i], hay)) return false; }
+    return true;
+  }
+  function pickAliasName(q, h){
+    var nd = h.namedetails || {};
+    var alts = [];
+    ['alt_name', 'alt_name:ko', 'official_name', 'official_name:ko', 'short_name', 'old_name'].forEach(function(k){
+      if (nd[k]) alts = alts.concat(String(nd[k]).split(';'));
+    });
+    var nq = norm(q);
+    for (var i = 0; i < alts.length; i++){
+      var a = cleanKo(alts[i]);
+      if (a && norm(a) === nq) return q.trim();
+    }
+    return '';
+  }
+  function scoreResult(q, r){
+    var nq = norm(q);
+    var raw = r.matchName || r.name;
+    var nm = norm(raw), nb = norm(baseName(raw));
+    var s = 0;
+    if (r.alias) s += 90;
+    else if (nm === nq) s += 100;
+    else if (nb === nq) s += 95;
+    else if (nm.indexOf(nq) === 0) s += 60;
+    else if (nq.indexOf(nm) === 0) s += 50;
+    else if (nm.indexOf(nq) !== -1 || nq.indexOf(nm) !== -1) s += 40;
+    else s += 10;
+    var cat = String(r.cat || '') + '/' + String(r.type || '');
+    var sq = String(q || '').replace(/\s+/g, '');
+    var stationQ = /(역|터미널|공항|정류장)$/.test(sq);
+    if (/construction/.test(cat)) s -= 100;
+    if (/railway|train_station|subway/.test(cat)) s += stationQ ? 25 : -25;
+    else if (/bus_stop|bus_station/.test(cat)) s += stationQ ? 0 : -20;
+    else if (/townhall|government|hospital|theme_park|attraction|university|college|school|office|building|amenity|tourism|shop|leisure|historic/.test(cat)) s += stationQ ? 0 : 15;
+    s -= Math.min(20, Math.max(0, nm.length - nq.length) * 1.2);
+    s += Math.min(30, (Number(r.importance) || 0) * 45);
+    return s;
+  }
+  function rankResults(list){
+    list.sort(function(a, b){ return b.score - a.score; });
+    var seen = {}, out = [];
+    for (var i = 0; i < list.length; i++){
+      var r = list[i];
+      var key = norm(baseName(r.name)) + '|' + norm(r.area);
+      if (seen[key]) continue;
+      seen[key] = 1;
+      out.push(r);
+      if (out.length >= MAX_CANDS) break;
+    }
+    return out;
+  }
+
+  /* 1차: OpenStreetMap Nominatim (한국 한정 · 한국어 응답) */
+  function nominatimSearch(q){
+    var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&q=' + enc(q) +
+      '&countrycodes=kr&accept-language=ko&limit=5&addressdetails=1&namedetails=1';
+    return nominatimGet(url).then(function(r){
+      if (!r.ok) throw new Error('nominatim ' + r.status);
+      return r.json();
+    }).then(function(arr){
+      if (!Array.isArray(arr)) return [];
+      var out = [];
+      arr.forEach(function(h){
+        var raw = koNameN(h);
+        if (!raw) return;                 // 한글 이름이 없는 결과는 숨김
+        var p = osmParts(h.address);
+        var alias = pickAliasName(q, h);
+        var disp = alias || raw;
+        var lat = Number(h.lat), lng = Number(h.lon);
+        if (!isFinite(lat) || !isFinite(lng)) return;
+        var area = uniqKo([p.city, p.district]).join(' ') || p.local || p.city || '';
+        var detail = uniqKo([p.city, p.district, p.local]).filter(function(v){
+          return norm(v) !== norm(raw) && norm(v) !== norm(disp);
+        });
+        var roadTxt = [p.road, p.hno].filter(Boolean).join(' ').trim();
+        if (roadTxt) detail.push(roadTxt);
+        var r = {
+          name: disp, matchName: raw, area: area, label: makeLabel(disp, area),
+          sub: detail.join(' · ') || area, lat: lat, lng: lng,
+          cat: h.category || '', type: h.type || '', alias: !!alias,
+          importance: h.importance, source: 'nominatim'
+        };
+        r.score = scoreResult(q, r);
+        if (r.score >= 0) out.push(r);
+      });
+      return rankResults(out);
+    });
+  }
+
+  /* 2차 폴백: Photon (한국 영역만) — 영문 이름은 절대 노출하지 않고 검색어(q)를 표시 */
+  function photonSearch(q){
+    var url = 'https://photon.komoot.io/api/?limit=5&bbox=124,33,132,39&q=' + enc(q);
     return fetch(url).then(function(r){
       if (!r.ok) throw new Error('photon ' + r.status);
       return r.json();
     }).then(function(j){
-      var f = j && j.features && j.features[0];
-      if (!f || !f.geometry || !f.geometry.coordinates) throw new Error('not found');
-      var pr = f.properties || {};
-      var lat = Number(f.geometry.coordinates[1]);
-      var lng = Number(f.geometry.coordinates[0]);
-      if (!isFinite(lat) || !isFinite(lng)) throw new Error('bad coords');
-      return { lat: lat, lng: lng, label: makeLabel(pr.name || q, pr.city || pr.state || pr.county || '') };
+      var fs = (j && j.features) || [];
+      var out = [];
+      fs.forEach(function(f){
+        var pr = f.properties || {};
+        var co = (f.geometry && f.geometry.coordinates) || [];
+        var nm = cleanKo(pr.name);
+        if (!nm) return;                  // 영문·비한글 이름은 숨김
+        var lat = Number(co[1]), lng = Number(co[0]);
+        if (!isFinite(lat) || !isFinite(lng)) return;
+        var hay = [pr.name, pr.city, pr.district, pr.county, pr.locality, pr.street, pr.state];
+        if (!relevant(q, hay)) return;   // 검색어와 관련 없는 결과 차단
+        var city = cleanKo(pr.city || pr.county || pr.state);
+        var district = cleanKo(pr.district);
+        var local = cleanKo(pr.locality || pr.suburb || pr.neighbourhood);
+        var road = cleanKo(pr.street);
+        var hno = String(pr.housenumber || '').trim();
+        if (!hasHangul(hno) && !/^[0-9]/.test(hno)) hno = '';
+        var area = uniqKo([city, district]).join(' ') || local || city;
+        var qd = String(q || '').trim();
+        var detail = uniqKo([city, district, local]);
+        var roadTxt = [road, hno].filter(Boolean).join(' ').trim();
+        if (roadTxt) detail.push(roadTxt);
+        var r = {
+          name: qd, matchName: nm, area: area, label: makeLabel(qd, area),
+          sub: detail.join(' · ') || area, lat: lat, lng: lng,
+          cat: pr.osm_key || '', type: pr.osm_value || '', alias: false,
+          importance: 0, source: 'photon'
+        };
+        r.score = scoreResult(q, r);
+        out.push(r);
+      });
+      return rankResults(out);
     });
   }
-  function nominatimLookup(q){
-    var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=kr&accept-language=ko&addressdetails=1&q=' + enc(q);
-    return fetch(url).then(function(r){
-      if (!r.ok) throw new Error('nominatim ' + r.status);
-      return r.json();
-    }).then(function(arr){
-      var h = arr && arr[0];
-      if (!h) throw new Error('not found');
-      var ad = h.address || {};
-      var area = ad.city || ad.province || ad.town || ad.county || ad.state || '';
-      var lat = Number(h.lat), lng = Number(h.lon);
-      if (!isFinite(lat) || !isFinite(lng)) throw new Error('bad coords');
-      return { lat: lat, lng: lng, label: makeLabel(h.name || q, area) };
-    });
-  }
+
   function lookupPlace(q){
-    if (placeCache[q]) return Promise.resolve(placeCache[q]);
     if (pendingLookups[q]) return pendingLookups[q];
-    var p = photonLookup(q).catch(function(){ return nominatimLookup(q); });
+    var p = nominatimSearch(q).then(function(list){
+      if (list && list.length) return list;
+      return photonSearch(q);
+    }, function(){
+      return photonSearch(q);
+    }).then(function(list){
+      if (!list || !list.length) throw new Error('not found');
+      return { q: q, results: list, selected: 0 };
+    });
     pendingLookups[q] = p;
-    p.then(function(res){ placeCache[q] = res; saveCache(); }, function(){}).then(function(){ delete pendingLookups[q]; });
+    p.then(null, function(){}).then(function(){ delete pendingLookups[q]; });
     return p;
   }
 
@@ -742,6 +976,7 @@ body{
   var busModeRoute = $('#bus-mode-route'), busModeStop = $('#bus-mode-stop');
   var bikeForm = $('#bike-form'), bikeQ = $('#bike-q'), bikeStatus = $('#bike-status');
   var mylocBtn = $('#btn-myloc'), mylocBox = $('#myloc-box'), mylocText = $('#myloc-text'), mylocLink = $('#myloc-link');
+  var candEls = { car: $('#car-cands'), walk: $('#walk-cands'), bus: $('#bus-cands'), bike: $('#bike-cands') };
   var inputs = [navQ, walkQ, bikeQ, busQ];
 
   var navEls = {}, walkEls = {}, busEls = {}, bikeEls = {}, bikeAppEls = {}, transitAppEls = {};
@@ -755,7 +990,7 @@ body{
   /* ---------- 상태 ---------- */
   var state = {
     q: '',
-    place: null,        // { q, status: 'pending' | 'ok' | 'fail', lat, lng, label }
+    place: null,        // { q, status: 'pending' | 'ok' | 'fail', lat, lng, label, results, selected }
     placePromise: null,
     busMode: 'route',   // 'route' (버스·지하철 길찾기) | 'stop' (버스정류장)
     busNearby: null
@@ -803,8 +1038,8 @@ body{
       var bp = placeFor(q);
       if (bp){
         if (bp.status === 'pending') return { text: '📍 목적지 위치를 찾는 중…', empty: false };
-        if (bp.status === 'ok') return { text: '📍 ' + bp.label + ' — 아래 지도 앱을 누르면 자전거 길찾기가 열립니다.', empty: false };
-        return { text: '📍 위치를 찾지 못해 이름 검색으로 엽니다. (구글맵은 바로 자전거 길찾기)', empty: false };
+        if (bp.status === 'ok') return { text: '📍 ' + bp.label + (bp.results && bp.results.length > 1 ? ' (후보 ' + bp.results.length + '개)' : '') + ' — 아래 지도 앱을 누르면 자전거 길찾기가 열립니다.', empty: false };
+        return { text: '📍 ‘' + q + '’을 지도 데이터에서 못 찾음 — 버튼을 누르면 지도 앱에서 정확히 검색합니다.', empty: false };
       }
       return { text: '목적지: ' + q + ' — 검색을 누르면 위치를 찾아 자전거 길찾기로 연결합니다.', empty: false };
     }
@@ -818,8 +1053,8 @@ body{
     var pl = placeFor(q);
     if (pl){
       if (pl.status === 'pending') return { text: '📍 목적지 위치를 찾는 중…', empty: false };
-      if (pl.status === 'ok') return { text: '📍 ' + pl.label + ' — 아래 지도 앱을 누르면 ' + modeName + ' 길찾기가 열립니다.', empty: false };
-      return { text: '📍 위치를 찾지 못해 이름 검색으로 엽니다. (구글맵은 바로 ' + modeName + ' 길찾기)', empty: false };
+      if (pl.status === 'ok') return { text: '📍 ' + pl.label + (pl.results && pl.results.length > 1 ? ' (후보 ' + pl.results.length + '개)' : '') + ' — 아래 지도 앱을 누르면 ' + modeName + ' 길찾기가 열립니다.', empty: false };
+      return { text: '📍 ‘' + q + '’을 지도 데이터에서 못 찾음 — 버튼을 누르면 지도 앱에서 정확히 검색합니다.', empty: false };
     }
     return { text: '목적지: ' + q + ' — 검색을 누르면 위치를 찾아 ' + modeName + ' 길찾기로 연결합니다.', empty: false };
   }
@@ -836,6 +1071,30 @@ body{
     paintStatus(busStatus, statusInfo('bus'));
   }
 
+  /* ---------- 한국어 후보 목록 (2개 이상일 때만) ---------- */
+  function renderCands(){
+    var q = state.q;
+    var pl = placeFor(q);
+    var has = !!(q && pl && pl.status === 'ok' && pl.results && pl.results.length > 1);
+    Object.keys(candEls).forEach(function(k){
+      var box = candEls[k];
+      box.innerHTML = '';
+      if (!has || (k === 'bus' && state.busMode === 'stop')){ box.hidden = true; return; }
+      pl.results.forEach(function(r, idx){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cand' + (idx === pl.selected ? ' is-on' : '');
+        b.setAttribute('aria-pressed', String(idx === pl.selected));
+        var nm = document.createElement('span'); nm.className = 'cand-name'; nm.textContent = r.name;
+        var sb = document.createElement('span'); sb.className = 'cand-sub'; sb.textContent = r.sub || r.area || '';
+        b.appendChild(nm); b.appendChild(sb);
+        b.addEventListener('click', function(){ chooseCandidate(q, idx); });
+        box.appendChild(b);
+      });
+      box.hidden = false;
+    });
+  }
+
   function refresh(){
     var q = state.q;
     var pl = placeFor(q);
@@ -850,7 +1109,7 @@ body{
       setLinks(busEls, sl);
       Object.keys(busEls).forEach(function(k){
         var sub = busEls[k].querySelector('.app-sub');
-        if (sub) sub.textContent = '정류장 · 도착 정보';
+        if (sub) sub.textContent = '정류장 찾기';
       });
     } else {
       setLinks(busEls, q ? transitLinks(q, place) : null);
@@ -869,31 +1128,48 @@ body{
     busModeStop.setAttribute('aria-pressed', String(state.busMode === 'stop'));
 
     refreshStatuses();
+    renderCands();
   }
 
   /* ---------- 목적지 위치 찾기 ---------- */
+  function useResults(q, results, selected){
+    selected = Math.max(0, Math.min(selected || 0, results.length - 1));
+    var r = results[selected];
+    state.place = { q: q, status: 'ok', lat: r.lat, lng: r.lng, label: r.label, results: results, selected: selected };
+    placeCache[q] = { results: results, selected: selected };
+    saveCache();
+    return r;
+  }
+  function chooseCandidate(q, idx){
+    var pl = state.place;
+    if (!pl || pl.q !== q || pl.status !== 'ok' || !pl.results) return;
+    useResults(q, pl.results, idx);
+    refresh();
+  }
   function startLookup(q){
     q = (q || '').trim();
     if (!q) return null;
     var cur = placeFor(q);
     if (cur && (cur.status === 'ok' || cur.status === 'pending')) return state.placePromise;
 
-    if (placeCache[q]){
-      var hit = placeCache[q];
-      state.place = { q: q, status: 'ok', lat: hit.lat, lng: hit.lng, label: hit.label };
-      state.placePromise = Promise.resolve(hit);
+    var hit = placeCache[q];
+    if (hit && hit.results && hit.results.length){
+      var picked = useResults(q, hit.results, hit.selected || 0);
+      state.placePromise = Promise.resolve(picked);
       refresh();
       return state.placePromise;
     }
 
     state.place = { q: q, status: 'pending' };
     refreshStatuses();
+    renderCands();
     var p = lookupPlace(q).then(function(res){
+      var picked = res.results[0];
       if (state.place && state.place.q === q){
-        state.place = { q: q, status: 'ok', lat: res.lat, lng: res.lng, label: res.label };
+        picked = useResults(q, res.results, 0);
         refresh();
       }
-      return res;
+      return picked;
     }, function(){
       if (state.place && state.place.q === q){
         state.place = { q: q, status: 'fail' };
