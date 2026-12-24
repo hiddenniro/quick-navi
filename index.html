@@ -872,11 +872,34 @@ body{
     });
   }
 
+  function isRailway(r){ return /railway|train_station|subway/.test(String(r.cat || '') + '/' + String(r.type || '')); }
+  function stationRefineNeeded(q, list){
+    var sq = String(q || '').trim();
+    if (!/역$/.test(sq)) return false;
+    for (var i = 0; i < list.length; i++){ if (isRailway(list[i])) return false; }
+    return true;
+  }
+  function refineStation(q){
+    var sq = String(q || '').trim();
+    var base = sq.replace(/\s*역$/, '').trim();
+    if (!base || base === sq) return Promise.resolve([]);
+    return nominatimSearch(base).then(function(list){
+      return list.filter(isRailway).map(function(r){
+        r = Object.assign({}, r);
+        r.name = sq; r.label = makeLabel(sq, r.area); r.alias = true; r.score = r.score + 200; r.station = true;
+        return r;
+      });
+    }, function(){ return []; });
+  }
   function lookupPlace(q){
     if (pendingLookups[q]) return pendingLookups[q];
     var p = nominatimSearch(q).then(function(list){
-      if (list && list.length) return list;
-      return photonSearch(q);
+      if (!list || !list.length) return photonSearch(q);
+      if (!stationRefineNeeded(q, list)) return list;
+      return refineStation(q).then(function(st){
+        if (!st || !st.length) return list;
+        return rankResults(st.concat(list));
+      });
     }, function(){
       return photonSearch(q);
     }).then(function(list){
