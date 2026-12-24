@@ -1,9 +1,10 @@
 # 빠른 길찾기
 
 목적지를 입력하고 **자동차 · 대중교통 · 도보 · 공유이동수단** 탭에서 버튼을 누르면 설치된 지도·교통 앱이 바로 열리는 모바일용 페이지입니다.
-상단의 **📍 내 위치 확인** 버튼은 현재 위치를 좌표로 확인한 뒤 OpenStreetMap 역지오코딩으로 `📍 현재 위치: ○○시 ○○구 ○○동` 처럼 한국어 동네 이름을 보여 줍니다. 자동차·도보·대중교통 탭은 목적지 입력과 자주 가는 곳을 함께 씁니다.
+상단의 **📍 내 위치 확인** 버튼은 `maximumAge: 0`·`enableHighAccuracy: true`로 신선한 GPS 좌표를 요청하고, 최대 5초간 `watchPosition`으로 받은 좌표 중 오차(`accuracy`)가 가장 작은 값을 채택합니다(50m 이내면 바로 종료). 결과에는 `±12m · 정확`처럼 오차 범위를 함께 표시하고, 오차가 150m를 넘으면 `±480m · 오차 큼(실내)`처럼 주황색으로 경고하며 같은 줄의 **다시 잡기** 버튼으로 재측정할 수 있습니다. OpenStreetMap 역지오코딩으로 `📍 현재 위치: ○○시 ○○구 ○○동`처럼 한국어 주소를 보여 주고, 결과 줄의 **네이버 · 카카오 · 구글** 미니 버튼으로 지금 위치 핀을 지도 앱(없으면 웹 지도)에서 엽니다 (`nmap://place?lat=…&lng=…&name=내+위치`, `kakaomap://look?p=lat,lng`, Google Maps `query=lat,lng`).
 
 - `자동차` 탭: **티맵 · 네이버지도 · 카카오맵 · 구글맵** 자동차 길찾기
+- 상단 탭은 `0.9fr 1.05fr 0.78fr 1.27fr` 비율로 글자 길이에 맞춰 너비를 나누고 폰트 15~16px·굵기 800으로 키워 `공유이동수단`도 한 줄에 들어갑니다.
   - 티맵 `tmap://route?goalname=…&goalx=…&goaly=…`
   - 네이버지도 `nmap://route/car?dlat=…&dlng=…&dname=…&appname=hiddenniro.github.io`
   - 카카오맵 `kakaomap://route?ep=…&by=car`
@@ -11,7 +12,7 @@
 - `대중교통` 탭
   - `대중교통 길찾기`: 네이버지도 `nmap://route/public?…`, 카카오맵 `kakaomap://route?ep=…&by=publictransit`, 구글맵 `…&travelmode=transit`
   - `정류장 찾기`: 동네·역 이름 검색 또는 `📍 내 주변 정류장`
-  - `바로 예매 · 호출`: 고속버스 티머니(`com.kscc.scxb.mbl`), 티머니GO(`kr.co.tmoney.tia`), 코레일+(`com.korail.talk`), SRT(`kr.co.srail.newapp`), 카카오 T(`com.kakao.taxi`), Uber(`com.ubercab`)
+  - `바로 예매 · 호출`: 고속버스 티머니(`com.kscc.scxb.mbl`), 티머니GO(`kr.co.tmoney.tia`), 코레일+(`com.korail.talk`), SRT(`kr.co.srail.newapp`), 카카오 T(`com.kakao.taxi`), Uber(`com.ubercab`). 목적지 검색어가 입력돼 있으면 누를 때 검색어를 클립보드로 자동 복사(`navigator.clipboard.writeText`, 폴백 `execCommand('copy')`)하고 `‘{q}’ 복사됨 — 앱에 붙여넣기 하세요` 토스트를 2.5초 띄운 뒤 앱을 엽니다(앵커 기본 동작을 막지 않아 안드로이드 크롬의 `intent://` 이동이 차단되지 않음).
 - `도보` 탭: **네이버지도 · 카카오맵 · 구글맵** 도보 길찾기
   - 네이버지도 `nmap://route/walk?…`, 카카오맵 `kakaomap://route?ep=…&by=foot`, 구글맵 `…&travelmode=walking`
 - `공유이동수단` 탭

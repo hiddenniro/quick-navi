@@ -69,13 +69,13 @@ body{
 .brand{ display:flex; align-items:center; gap:7px; font-size:18px; font-weight:900; letter-spacing:-.02em; line-height:1.1; }
 .brand svg{ width:21px; height:21px; color:var(--blue); flex:none; }
 .tabs{
-  display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:3px;
-  background:var(--chip); padding:4px; border-radius:14px;
+  display:grid; grid-template-columns:.9fr 1.05fr .78fr 1.27fr; gap:2px;
+  background:var(--chip); padding:3px; border-radius:14px;
 }
 .tab{
   height:44px; border:0; border-radius:11px; background:transparent;
-  color:var(--muted); font-size:clamp(11px, 3.15vw, 15px); font-weight:800; letter-spacing:-.04em;
-  padding:0 1px; white-space:nowrap;
+  color:var(--muted); font-size:clamp(15px, 4.15vw, 16px); font-weight:800; letter-spacing:-.045em;
+  padding:0; min-width:0; white-space:nowrap;
   cursor:pointer; font-family:inherit;
   transition:background .15s ease, color .15s ease, box-shadow .15s ease;
 }
@@ -94,18 +94,40 @@ body{
 .myloc-btn:active{ transform:scale(.98); filter:brightness(.97); }
 .myloc-btn:disabled{ opacity:.75; cursor:default; }
 .myloc-box{
-  display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:nowrap;
+  display:flex; flex-direction:column; gap:5px;
   background:var(--panel); border:1px solid var(--line); border-radius:12px;
-  padding:7px 10px; box-shadow:var(--shadow);
+  padding:8px 10px; box-shadow:var(--shadow);
 }
 .myloc-box[hidden]{ display:none !important; }
-.myloc-text{ margin:0; flex:1; min-width:0; font-size:13.5px; font-weight:800; line-height:1.35; word-break:keep-all; }
+.myloc-text{ margin:0; font-size:13.5px; font-weight:800; line-height:1.35; word-break:keep-all; }
 .myloc-box.is-error .myloc-text{ color:var(--muted); font-weight:700; font-size:13px; }
+.myloc-row{ display:flex; align-items:center; gap:5px; flex-wrap:wrap; row-gap:4px; }
+.myloc-acc{
+  flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis;
+  font-size:11.5px; font-weight:800; line-height:1.2; white-space:nowrap;
+  padding:3px 7px; border-radius:999px; background:var(--chip); color:var(--muted);
+}
+.myloc-acc[hidden]{ display:none !important; }
+.myloc-acc.is-good{ background:#e3f6ec; color:#087443; }
+.myloc-acc.is-mid{ background:#fff3d6; color:#8a5200; }
+.myloc-acc.is-poor{ background:#ffe7d9; color:#b23c0c; }
+@media (prefers-color-scheme: dark){
+  .myloc-acc.is-good{ background:#123521; color:#7fe0a5; }
+  .myloc-acc.is-mid{ background:#3a2c0e; color:#ffcc66; }
+  .myloc-acc.is-poor{ background:#3d1f12; color:#ffa274; }
+}
+.myloc-hint{ margin:0; font-size:11.5px; font-weight:700; line-height:1.35; color:#b23c0c; word-break:keep-all; }
+.myloc-hint[hidden]{ display:none !important; }
+@media (prefers-color-scheme: dark){ .myloc-hint{ color:#ffa274; } }
+.myloc-actions{ display:flex; gap:4px; margin-left:auto; flex:none; }
 .myloc-link{
-  flex:none; font-size:12px; font-weight:800; color:var(--accent-text); white-space:nowrap;
-  text-decoration:none; border:1.5px solid var(--blue); border-radius:999px; padding:5px 9px;
+  flex:none; font-size:11.5px; font-weight:800; color:var(--accent-text); white-space:nowrap;
+  text-decoration:none; border:1.5px solid var(--blue); border-radius:999px; padding:4px 8px;
+  background:transparent; font-family:inherit; line-height:1.25; cursor:pointer;
 }
 .myloc-link[hidden]{ display:none !important; }
+.myloc-retry{ color:var(--muted); border-color:var(--line); padding:4px 7px; }
+.myloc-box.is-poor .myloc-retry{ color:#fff; background:#b23c0c; border-color:#b23c0c; }
 .tab.is-active{ background:var(--card); color:var(--text); box-shadow:var(--shadow); }
 @media (prefers-color-scheme: dark){
   .tab.is-active{ background:#2c3441; color:#ffffff; }
@@ -264,6 +286,18 @@ body{
   margin:0; text-align:center; font-size:11px; color:var(--muted);
   line-height:1.45; word-break:keep-all;
 }
+.toast{
+  position:fixed; left:0; right:0; margin:0 auto; width:max-content;
+  bottom:calc(22px + env(safe-area-inset-bottom));
+  transform:translateY(14px); max-width:calc(100vw - 28px);
+  padding:10px 16px; border-radius:16px; background:#0f172a; color:#fff;
+  font-size:13.5px; font-weight:800; line-height:1.35; letter-spacing:-.01em;
+  text-align:center; box-shadow:0 8px 24px rgba(0,0,0,.28);
+  opacity:0; pointer-events:none; z-index:99;
+  transition:opacity .18s ease, transform .18s ease;
+}
+.toast.is-on{ opacity:1; transform:translateY(0); }
+@media (prefers-color-scheme: dark){ .toast{ background:#e8edf5; color:#0c0f14; } }
 </style>
 </head>
 <body>
@@ -286,7 +320,16 @@ body{
     <button id="btn-myloc" class="myloc-btn" type="button" aria-controls="myloc-box" aria-expanded="false">📍 내 위치 확인</button>
     <div id="myloc-box" class="myloc-box" hidden>
       <p id="myloc-text" class="myloc-text" aria-live="polite"></p>
-      <a id="myloc-link" class="myloc-link" href="#" target="_blank" rel="noopener" hidden>지도에서 보기</a>
+      <div class="myloc-row">
+        <span id="myloc-acc" class="myloc-acc" hidden></span>
+        <button id="myloc-retry" class="myloc-link myloc-retry" type="button" hidden>다시 잡기</button>
+        <div class="myloc-actions">
+          <a id="myloc-naver" class="myloc-link myloc-map" href="#" target="_blank" rel="noopener" hidden>네이버</a>
+          <a id="myloc-kakao" class="myloc-link myloc-map" href="#" target="_blank" rel="noopener" hidden>카카오</a>
+          <a id="myloc-google" class="myloc-link myloc-map" href="#" target="_blank" rel="noopener" hidden>구글</a>
+        </div>
+      </div>
+      <p id="myloc-hint" class="myloc-hint" hidden></p>
     </div>
   </section>
 
@@ -368,6 +411,7 @@ body{
     <p class="note">ℹ️ ‘대중교통 길찾기’는 경로, ‘정류장 찾기’는 주변 정류장·도착 정보를 엽니다. 상호가 안 나와도 지도 앱 버튼을 누르면 앱에서 정확히 찾습니다.</p>
 
     <p class="sec-label">🎫 바로 예매 · 호출</p>
+    <p class="note">📋 목적지를 입력한 뒤 누르면 검색어가 복사됩니다 — 앱에서 붙여넣기 하세요.</p>
     <div class="app-grid cols3">
       <a class="app tmoney" data-transit-app="express" href="#"><span class="app-name">고속버스</span><span class="app-sub">고속버스 티머니</span></a>
       <a class="app tmoneygo" data-transit-app="intercity" href="#"><span class="app-name">시외버스</span><span class="app-sub">티머니GO</span></a>
@@ -413,6 +457,7 @@ body{
 
   <noscript><p class="note">이 페이지는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>
 </div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
@@ -565,20 +610,75 @@ body{
 
   /* ---------- 현재 위치 ---------- */
   var geo = null, geoAt = 0;
+  function geoFromPos(pos){
+    var c = pos.coords;
+    return {
+      lat: c.latitude, lng: c.longitude,
+      accuracy: (typeof c.accuracy === 'number' && isFinite(c.accuracy)) ? c.accuracy : null
+    };
+  }
   function getGeo(force){
     return new Promise(function(resolve, reject){
       if (!force && geo && (Date.now() - geoAt) < 15000){ resolve(geo); return; }
       if (!navigator.geolocation) { reject({ code: 0 }); return; }
       navigator.geolocation.getCurrentPosition(
         function(pos){
-          geo = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          geo = geoFromPos(pos);
           geoAt = Date.now();
           resolve(geo);
         },
         function(err){ reject(err); },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
     });
+  }
+  /* 최대 5초 동안 watchPosition으로 여러 좌표를 받아 오차(accuracy)가 가장 작은 값을 채택.
+     50m 이내로 정확해지면 바로 종료합니다. */
+  function getPreciseGeo(){
+    return new Promise(function(resolve, reject){
+      if (!navigator.geolocation) { reject({ code: 0 }); return; }
+      var best = null, bestAcc = Infinity, lastErr = null, done = false, watchId = null;
+      var timer = setTimeout(finish, 5000);
+      function finish(){
+        if (done) return;
+        done = true;
+        if (watchId !== null){ try { navigator.geolocation.clearWatch(watchId); } catch(e){} }
+        clearTimeout(timer);
+        if (best){
+          geo = best; geoAt = Date.now();
+          resolve(best);
+        } else {
+          reject(lastErr || { code: 3 });
+        }
+      }
+      try {
+        watchId = navigator.geolocation.watchPosition(function(pos){
+          if (done) return;
+          var c = geoFromPos(pos);
+          var acc = (c.accuracy === null) ? Infinity : c.accuracy;
+          if (!best || acc < bestAcc){ best = c; bestAcc = acc; }
+          if (acc <= 50) finish();
+        }, function(err){
+          lastErr = err;
+          if (!best) finish();   // 받은 좌표가 없으면 에러로 마무리
+        }, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+      } catch(e){
+        lastErr = { code: 0 };
+      }
+      if (watchId === undefined && !best && !done){ lastErr = lastErr || { code: 0 }; finish(); }
+    });
+  }
+  function fmtAcc(a){
+    if (a === null || typeof a !== 'number' || !isFinite(a)) return '';
+    if (a >= 1000){ var km = a / 1000; return '±' + km.toFixed(km >= 10 ? 0 : 1) + 'km'; }
+    return '±' + Math.max(1, Math.round(a)) + 'm';
+  }
+  function accInfo(a){
+    if (a === null || typeof a !== 'number' || !isFinite(a)) return null;
+    var t = fmtAcc(a);
+    if (a <= 50) return { cls: 'is-good', label: t + ' · 정확', poor: false };
+    if (a <= 150) return { cls: 'is-mid', label: t + ' · 보통', poor: false };
+    return { cls: 'is-poor', label: t + ' · 오차 큼(실내)', poor: true };
   }
 
   /* ---------- 공용 도우미: 한글 판별 · Nominatim 요청 간격(1초) ---------- */
@@ -1010,7 +1110,10 @@ body{
   var busForm = $('#bus-form'), busQ = $('#bus-q'), busStatus = $('#bus-status'), nearbyBtn = $('#btn-nearby');
   var busModeRoute = $('#bus-mode-route'), busModeStop = $('#bus-mode-stop');
   var bikeForm = $('#bike-form'), bikeQ = $('#bike-q'), bikeStatus = $('#bike-status');
-  var mylocBtn = $('#btn-myloc'), mylocBox = $('#myloc-box'), mylocText = $('#myloc-text'), mylocLink = $('#myloc-link');
+  var mylocBtn = $('#btn-myloc'), mylocBox = $('#myloc-box'), mylocText = $('#myloc-text');
+  var mylocAcc = $('#myloc-acc'), mylocHint = $('#myloc-hint'), mylocRetry = $('#myloc-retry');
+  var mylocNaver = $('#myloc-naver'), mylocKakao = $('#myloc-kakao'), mylocGoogle = $('#myloc-google');
+  var toastEl = $('#toast');
   var candEls = { car: $('#car-cands'), walk: $('#walk-cands'), bus: $('#bus-cands'), bike: $('#bike-cands') };
   var inputs = [navQ, walkQ, bikeQ, busQ];
 
@@ -1344,30 +1447,54 @@ body{
   });
 
   /* ---------- 📍 내 위치 확인 (상단 공통) ---------- */
-  function showMyloc(text, isError, coords){
+  function showMyloc(text, isError, coords, accuracy){
     mylocBox.hidden = false;
     mylocBox.classList.toggle('is-error', !!isError);
     mylocText.textContent = text;
     mylocBtn.setAttribute('aria-expanded', 'true');
-    if (coords){
-      mylocLink.href = 'https://www.google.com/maps/search/?api=1&query=' + coords.lat.toFixed(6) + ',' + coords.lng.toFixed(6);
-      mylocLink.hidden = false;
+    var ai = (!isError && coords) ? accInfo(accuracy) : null;
+    mylocBox.classList.toggle('is-poor', !!(ai && ai.poor));
+    if (ai){
+      mylocAcc.textContent = ai.label;
+      mylocAcc.className = 'myloc-acc ' + ai.cls;
+      mylocAcc.hidden = false;
+      mylocAcc.setAttribute('aria-label', '위치 오차 ' + ai.label);
+      mylocHint.hidden = !ai.poor;
+      if (ai.poor) mylocHint.textContent = '오차가 커요 — 창가나 실외에서 ‘다시 잡기’를 눌러 주세요.';
     } else {
-      mylocLink.hidden = true;
-      mylocLink.href = '#';
+      mylocAcc.hidden = true;
+      mylocAcc.textContent = '';
+      mylocAcc.className = 'myloc-acc';
+      mylocHint.hidden = true;
+    }
+    mylocRetry.hidden = !!(isError);
+    if (coords){
+      var la = coords.lat.toFixed(6), ln = coords.lng.toFixed(6);
+      /* 내 위치 핀: 네이버지도 · 카카오맵 · 구글맵 (앱 있으면 앱, 없으면 웹 지도) */
+      mylocNaver.href = 'intent://place?lat=' + la + '&lng=' + ln + '&name=내+위치&appname=' + APPNAME +
+        '#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url=' +
+        'https%3A%2F%2Fmap.naver.com%2Fp%2F%3Fc%3D' + ln + '%2C' + la + '%2C16%2C0%2C0%2C0%2Cdh;end';
+      mylocKakao.href = 'intent://look?p=' + la + ',' + ln +
+        '#Intent;scheme=kakaomap;package=net.daum.android.map;S.browser_fallback_url=' +
+        'https%3A%2F%2Fmap.kakao.com%2Flink%2Fmap%2F%EB%82%B4%2520%EC%9C%84%EC%B9%98%2C' + la + '%2C' + ln + ';end';
+      mylocGoogle.href = 'https://www.google.com/maps/search/?api=1&query=' + la + ',' + ln;
+      mylocNaver.hidden = false; mylocKakao.hidden = false; mylocGoogle.hidden = false;
+    } else {
+      mylocNaver.hidden = true; mylocKakao.hidden = true; mylocGoogle.hidden = true;
+      mylocNaver.href = '#'; mylocKakao.href = '#'; mylocGoogle.href = '#';
     }
   }
-  mylocBtn.addEventListener('click', function(){
+  function locateMe(){
     if (busy.myloc) return;
     busy.myloc = true;
     mylocBtn.disabled = true;
     var oldLabel = '📍 내 위치 확인';
-    mylocBtn.textContent = '📍 위치 확인 중…';
-    getGeo(true).then(function(c){
+    mylocBtn.textContent = '📍 위치 수신 중…';
+    getPreciseGeo().then(function(c){
       var coords = c.lat.toFixed(4) + ', ' + c.lng.toFixed(4);
-      showMyloc('📍 현재 위치: ' + coords, false, c);
+      showMyloc('📍 현재 위치: ' + coords + ' (주소 확인 중…)', false, c, c.accuracy);
       return reverseGeocode(c.lat, c.lng).then(function(name){
-        if (name) showMyloc('📍 현재 위치: ' + name, false, c);
+        if (name) showMyloc('📍 현재 위치: ' + name, false, c, c.accuracy);
       }, function(){});
     }).catch(function(err){
       var code = err && err.code;
@@ -1375,13 +1502,15 @@ body{
         : code === 3 ? '📍 위치 확인이 오래 걸려요. 잠시 후 다시 눌러 주세요.'
         : code === 2 ? '📍 지금 위치를 찾을 수 없어요. 잠시 후 다시 눌러 주세요.'
         : '📍 이 브라우저에서는 위치를 확인할 수 없어요.';
-      showMyloc(msg, true, null);
+      showMyloc(msg, true, null, null);
     }).then(function(){
       busy.myloc = false;
       mylocBtn.disabled = false;
       mylocBtn.textContent = oldLabel;
     });
-  });
+  }
+  mylocBtn.addEventListener('click', locateMe);
+  mylocRetry.addEventListener('click', locateMe);
 
   /* ---------- 버스 탭: 길찾기 / 정류장 전환 ---------- */
   function setBusMode(mode){
@@ -1446,6 +1575,54 @@ body{
   Object.keys(transitAppEls).forEach(function(k){
     var info = TRANSIT_APPS[k];
     if (info) transitAppEls[k].href = appIntent(info.pkg, info.scheme);
+  });
+
+  /* ---------- 🎫 예매·호출 앱: 누르면 목적지 검색어 자동 복사 + 토스트 ---------- */
+  var toastTimer = null;
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('is-on'); }, 2500);
+  }
+  function legacyCopy(text){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.left = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch(e){ return false; }
+  }
+  function copyQuery(text){
+    /* 반드시 클릭(사용자 제스처) 안에서 동기 호출.
+       먼저 Clipboard API를 시도하고, 없거나 거부되면 숨은 textarea + execCommand 폴백. */
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      var p = null;
+      try { p = navigator.clipboard.writeText(text); } catch(e){ p = null; }
+      if (p && typeof p.then === 'function'){
+        p.then(function(){}, function(){ legacyCopy(text); });
+        return true;
+      }
+    }
+    return legacyCopy(text);
+  }
+  Object.keys(transitAppEls).forEach(function(k){
+    transitAppEls[k].addEventListener('click', function(){
+      var q = (state.q || '').trim();
+      if (!q) return;
+      /* 기본 동작(intent:// 이동)은 막지 않는다 — preventDefault 호출 금지 */
+      copyQuery(q);
+      showToast('‘' + q + '’ 복사됨 — 앱에 붙여넣기 하세요');
+    });
   });
 
   /* ---------- init ---------- */
