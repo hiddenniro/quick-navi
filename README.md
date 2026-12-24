@@ -1,9 +1,18 @@
 # 모두의 이동
 
-목적지를 입력하고 **자동차 · 대중교통 · 도보 · 공유이동** 탭에서 버튼을 누르면 설치된 지도·교통 앱이 바로 열리는 모바일용 웹앱입니다. (v10 — 청록 테마 디자인 리뉴얼, `quick-navi-v10`)
+목적지를 입력하고 **자동차 · 대중교통 · 도보 · 공유이동** 탭에서 버튼을 누르면 설치된 지도·교통 앱이 바로 열리는 모바일용 웹앱입니다. (v11 — 실시간 정류장·도착, 항공권 3종, 규칙 음성 인식, `quick-navi-v11`)
 
 - 주소: https://hiddenniro.github.io/quick-navi/
-- 설치형 웹앱(manifest + 서비스워커, `sw.js` 캐시 `quick-navi-v10`). 히어로 배너 오른쪽 위 **앱 설치** 버튼: Android Chrome 은 `beforeinstallprompt` → 네이티브 1-탭 설치 창, 그 외(iOS 등)는 `공유(□↑) → 홈 화면에 추가` / `⋮ → 홈 화면에 추가` 안내 시트. 이미 홈 화면 앱(`display-mode: standalone`)으로 열렸으면 버튼을 숨깁니다.
+- 설치형 웹앱(manifest + 서비스워커, `sw.js` 캐시 `quick-navi-v11`). 히어로 배너 오른쪽 위 **앱 설치** 버튼: Android Chrome 은 `beforeinstallprompt` → 네이티브 1-탭 설치 창, 그 외(iOS 등)는 `공유(□↑) → 홈 화면에 추가` / `⋮ → 홈 화면에 추가` 안내 시트. 이미 홈 화면 앱(`display-mode: standalone`)으로 열렸으면 버튼을 숨깁니다.
+
+## v11 추가 기능
+- **실시간 정류장 · 도착 (`대중교통` 탭 → `내 주변 정류장` / `정류장·도착 검색`)**: 공공데이터포털 버스 API 중계 Worker(`https://quick-navi-bus.quick-navi.workers.dev`, API 키는 Worker Secret에만 있음 · 무료)를 통해
+  - `내 주변 정류장`: `/gg-stops?x=lng&y=lat`(경기) + `/stops?lat=lat&lng=lng`(TAGO)를 함께 호출해 정류소를 병합(같은 stationId·좌표는 경기 `stationId`를 남기고 TAGO `citycode`·`nodeid` 보강) → 직선거리(Haversine) 오름차순으로 **가까운 6곳**을 `정류장명 · 거리` 청록 카드로 표시.
+  - 정류장 카드 탭: 경기 `stationId`가 있으면 `/gg-arrivals?stationId=`, 없으면 TAGO `/arrivals?cityCode=&nodeId=` 호출 → 아래에 실시간 도착 목록(`81번 · 4분 뒤 (2정거장 전)` / `운행 대기 · 정보 없음`)을 펼침. 오른쪽 `새로고침` 버튼으로 재요청(Worker 캐시 25초).
+  - `정류장·도착 검색` 모드에서 키워드를 검색하면 `/gg-search?keyword=`로 경기 정류소를 찾아 카드로 보여 주고, 탭하면 실시간 도착을 표시.
+  - 실패 시 `실시간 정보를 불러오지 못했습니다 · 아래 지도 앱으로 확인`, 심야 등 운행 버스가 없으면 `현재 운행 중인 버스 없음`.
+- **항공권 예매 3종 (`대중교통` 탭 → `바로 예매 · 호출` 3번째 줄)**: `네이버 항공권`(flight.naver.com) · `스카이스캐너`(Google Play `net.skyscanner.android.main`) · `대한항공`(Google Play `com.koreanair.passenger`) — 비행기 SVG + 브랜드 컬러 배지, 누르면 검색어 자동 복사 토스트.
+- **똑똑한 규칙 음성 인식(0원 · 브라우저 내장 SpeechRecognition)**: `"수원역 버스 타러 가자"` → `대중교통` 탭·`수원역` 검색, `"강남역 차로"` → `자동차`·`강남역`, `"가까운 병원"` → `거리순`·`병원`, `"따릉이"` → `공유이동` 탭 전환만. 조사·불필요어를 걷어내고 `‘수원역’ · 대중교통 탭으로 검색했어요` 토스트를 띄웁니다.
 
 ## v10 디자인
 - 상단 청록 그라데이션(`#0AA8A1 → #007E79`) 히어로 배너: `모두의 이동` 타이틀 + `한 번에 여는 길찾기 · 예매`, 오른쪽에 도시 스카이라인·구불구불한 도로 SVG 실루엣.
@@ -17,7 +26,7 @@
   - 티맵 `tmap://route?goalname=…&goalx=…&goaly=…`
   - 네이버지도 `nmap://navigation?dlat=…&dlng=…&dname=…&appname=https%3A%2F%2Fhiddenniro.github.io%2Fquick-navi%2F` (실시간 자동차 내비 직행, 웹 폴백 `map.naver.com/p/directions/…/car`)
   - 카카오맵 `kakaomap://route?ep=…&by=car`, 구글맵 `google.com/maps/dir/?api=1&destination=…&travelmode=driving`
-- `대중교통` 탭: `대중교통 길찾기` / `정류장·도착 검색` 세그먼트, `내 주변 정류장`, 지도 3종 길찾기, `바로 예매 · 호출` 3×2(택시 카카오 T · 우버 택시 · 티맵 택시 / 고속·시외 티머니GO · KTX 코레일+ · SRT). 예매·호출 버튼을 누르면 검색어를 클립보드로 자동 복사하고 토스트를 띄운 뒤 앱을 엽니다(`누르면 검색어 복사 · 앱에 붙여넣기`).
+- `대중교통` 탭: `대중교통 길찾기` / `정류장·도착 검색` 세그먼트, `내 주변 정류장`, 지도 3종 길찾기, `바로 예매 · 호출` 3×3(택시 카카오 T · 우버 택시 · 티맵 택시 / 고속·시외 티머니GO · KTX 코레일+ · SRT / 네이버 항공권 · 스카이스캐너 · 대한항공). 예매·호출 버튼을 누르면 검색어를 클립보드로 자동 복사하고 토스트를 띄운 뒤 앱을 엽니다(`누르면 검색어 복사 · 앱에 붙여넣기`).
 - `도보` 탭: 네이버지도 `nmap://route/walk`, 카카오맵 `by=foot`, 구글맵 `travelmode=walking`.
 - `공유이동` 탭: 자전거 길찾기(네이버·카카오·구글 `by=bicycle`), 공유자전거·전동킥보드 6종(카카오 T·따릉이·지쿠·빔·스윙·일레클), 카셰어링·렌터카 6종(쏘카·그린카·투루카·롯데렌터카·SK렌터카·카모아).
 - 앱 버튼은 안드로이드 인텐트 URL(`intent://…#Intent;scheme=…;package=…;S.browser_fallback_url=…;end`) — 앱이 없으면 웹 지도/플레이스토어로 이동합니다.
