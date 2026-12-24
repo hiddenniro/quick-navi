@@ -1497,6 +1497,14 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       if (!res || !res.list || !res.list.length) throw new Error('not found');
       applyLocDist(res.list, loc);
       if (mode === 'accuracy') res.list = rankByAccuracy(res.list, q);
+      else if (mode === 'distance' && loc){
+        /* 거리순: 화면에 보이는 직선거리(Haversine) 기준 오름차순으로 정렬 */
+        res.list.sort(function(a, b){
+          var da = (a && typeof a.dist === 'number') ? a.dist : Infinity;
+          var db = (b && typeof b.dist === 'number') ? b.dist : Infinity;
+          return da - db;
+        });
+      }
       return { q: q, results: res.list, selected: 0, hasNext: !!res.hasNext, page: res.page || 1 };
     });
     pendingLookups[pkey] = p;
