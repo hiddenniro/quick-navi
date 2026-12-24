@@ -12,14 +12,14 @@
 - `대중교통` 탭
   - `대중교통 길찾기`: 네이버지도 `nmap://route/public?…`, 카카오맵 `kakaomap://route?ep=…&by=publictransit`, 구글맵 `…&travelmode=transit`
   - `정류장 찾기`: 동네·역 이름 검색 또는 `📍 내 주변 정류장`
-  - `바로 예매 · 호출`: 고속버스 티머니(`com.kscc.scxb.mbl`), 티머니GO(`kr.co.tmoney.tia`), 코레일+(`com.korail.talk`), SRT(`kr.co.srail.newapp`), 카카오 T(`com.kakao.taxi`), Uber(`com.ubercab`). 목적지 검색어가 입력돼 있으면 누를 때 검색어를 클립보드로 자동 복사(`navigator.clipboard.writeText`, 폴백 `execCommand('copy')`)하고 `‘{q}’ 복사됨 — 앱에 붙여넣기 하세요` 토스트를 2.5초 띄운 뒤 앱을 엽니다(앵커 기본 동작을 막지 않아 안드로이드 크롬의 `intent://` 이동이 차단되지 않음).
+  - `바로 예매 · 호출` (5개, 6열 그리드 1행 2열·2행 3열 대칭): 카카오 T(`com.kakao.taxi`), Uber(`com.ubercab`), 고속·시외 티머니GO(`kr.co.tmoney.tia`), 코레일+(`com.korail.talk`), SRT(`kr.co.srail.newapp`). 목적지 검색어가 입력돼 있으면 누를 때 검색어를 클립보드로 자동 복사(`navigator.clipboard.writeText`, 폴백 `execCommand('copy')`)하고 `‘{q}’ 복사됨 — 앱에 붙여넣기 하세요` 토스트를 2.5초 띄운 뒤 앱을 엽니다(앵커 기본 동작을 막지 않아 안드로이드 크롬의 `intent://` 이동이 차단되지 않음).
 - `도보` 탭: **네이버지도 · 카카오맵 · 구글맵** 도보 길찾기
   - 네이버지도 `nmap://route/walk?…`, 카카오맵 `kakaomap://route?ep=…&by=foot`, 구글맵 `…&travelmode=walking`
 - `공유이동수단` 탭
   - 앱 바로 열기(3열 그리드): 카카오 T(`com.kakao.taxi`), 따릉이(`com.dki.spb_android`), 지쿠(`io.gbike.gcooter`), 빔(`com.escooterapp`), 스윙(`com.co.swing`), 쏘카일레클(`org.nine2one.elecle`)
   - 자전거 길찾기(3열 그리드): 네이버지도 `nmap://route/bicycle?…`, 카카오맵 `kakaomap://route?ep=…&by=bicycle`, 구글맵 `…&travelmode=bicycling`
 
-모바일에서는 헤더·탭·검색창(44px)·칩·지도 앱 버튼을 슬림하게 줄여, 390×844 화면에서도 자동차 탭의 지도 앱 4개와 대중교통 탭의 길찾기 3개·예매/호출 6개, 공유이동수단 탭의 6개 업체·자전거 길찾기가 스크롤 없이 한 화면에 들어옵니다.
+모바일에서는 헤더·탭·검색창(44px)·칩·지도 앱 버튼을 슬림하게 줄여, 390×844 화면에서도 자동차 탭의 지도 앱 4개와 대중교통 탭의 길찾기 3개·예매/호출 5개, 공유이동수단 탭의 6개 업체·자전거 길찾기가 스크롤 없이 한 화면에 들어옵니다.
 
 ## 좌표가 필요한 앱
 
