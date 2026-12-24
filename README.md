@@ -6,7 +6,7 @@
 - `자동차` 탭: **티맵 · 네이버지도 · 카카오맵 · 구글맵** 자동차 길찾기
 - 상단 탭은 `0.9fr 1.05fr 0.78fr 1.27fr` 비율로 글자 길이에 맞춰 너비를 나누고 폰트 15~16px·굵기 800으로 키워 `공유이동수단`도 한 줄에 들어갑니다.
   - 티맵 `tmap://route?goalname=…&goalx=…&goaly=…`
-  - 네이버지도 `nmap://route/car?dlat=…&dlng=…&dname=…&appname=hiddenniro.github.io`
+  - 네이버지도 `nmap://navigation?dlat=…&dlng=…&dname=…&appname=https%3A%2F%2Fhiddenniro.github.io%2Fquick-navi%2F` (공식 실시간 자동차 내비게이션 직행 스킴 — 웹 폴백은 `https://map.naver.com/p/directions/-/{lng},{lat},{검색어},,-/car`)
   - 카카오맵 `kakaomap://route?ep=…&by=car`
   - 구글맵 `https://www.google.com/maps/dir/?api=1&destination=…&travelmode=driving`
 - `대중교통` 탭
@@ -23,14 +23,14 @@
 
 ## 좌표가 필요한 앱
 
-네이버지도 `nmap://route/*` 는 공식 문서상 도착지 좌표(`dlat`, `dlng`)가 필수이고, 카카오맵 `kakaomap://route` 는 도착지 좌표(`ep`)가 필수입니다(이름 파라미터 없음). 그래서 목적지를 검색하면 이름을 좌표로 바꿔 각 앱 길찾기 링크에 넣습니다.
+네이버지도 길찾기(`nmap://navigation`·`nmap://route/*`)는 공식 문서상 도착지 좌표(`dlat`, `dlng`)가 필수이고, 카카오맵 `kakaomap://route` 는 도착지 좌표(`ep`)가 필수입니다(이름 파라미터 없음). 그래서 목적지를 검색하면 이름을 좌표로 바꿔 각 앱 길찾기 링크에 넣습니다.
 
 - **1차 검색**: OpenStreetMap Nominatim `countrycodes=kr&accept-language=ko&addressdetails=1&namedetails=1` — 한국 한정·한국어 결과만 사용하고, `name` + `시/군/구·읍/면/동/리` 로 깔끔하게 조합해 보여 줍니다. 영문으로만 된 결과는 숨기고, 결과가 여러 곳이면(예: 같은 이름의 다른 동네) 최대 4개 한국어 후보 중에서 고를 수 있습니다.
 - **2차 폴백**: Nominatim 결과가 0건일 때만 Photon(`bbox=124,33,132,39`)을 쓰며, Photon의 영문 이름은 노출하지 않고 사용자가 입력한 한국어 검색어 그대로 표시합니다. 검색어와 관련 있는 한국어 결과만 통과시킵니다.
 - **찾지 못하면**: 좌표 없이 네이버·카카오·티맵의 목적지 **검색 스킴**으로 안전하게 넘어가고, 구글맵은 이름 그대로 길찾기가 열립니다. 무료 OpenStreetMap 데이터라 작은 상호·식당이 없을 수 있지만, 지도 앱 버튼을 누르면 네이버·카카오·구글 앱에서 검색어 그대로 정확히 찾습니다.
 - **내 위치 확인**: Nominatim 역지오코딩(`zoom=18&addressdetails=1&accept-language=ko`)으로 `시/군/구 + 읍/면/동/리 + 도로명·번지(+건물명)` 상세 주소를 한국어로 보여 줍니다.
 
-공유이동수단·예매 앱 버튼은 확인한 안드로이드 패키지명으로 `intent://#Intent;package=…;S.browser_fallback_url=…;end` 를 열며, 앱이 없으면 플레이스토어로 이동합니다.
+지도·공유이동수단·예매 앱 버튼은 안드로이드 인텐트 URL `intent://…#Intent;scheme=…;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=…;S.browser_fallback_url=…;end` 를 열며, 앱이 없으면 폴백 주소(지도는 웹 지도, 그 외는 플레이스토어)로 이동합니다.
 
 - 주소: https://hiddenniro.github.io/quick-navi/
 - 설치형 웹앱(manifest + 서비스워커)이라 안드로이드 크롬에서 **⋮ → 홈 화면에 추가**(또는 앱 설치)로 홈화면 아이콘처럼 쓸 수 있습니다.

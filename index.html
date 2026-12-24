@@ -465,7 +465,8 @@ body{
 (function(){
   'use strict';
 
-  var APPNAME = 'hiddenniro.github.io';
+  var WEB_URL = 'https://hiddenniro.github.io/quick-navi/';
+  var APPNAME = enc(WEB_URL); // 네이버 공식 모바일 웹 규칙: appname = 웹 페이지 URL(인코딩)
   var FAV_KEY = 'qn_favs_v1';
   var PLACE_KEY = 'qn_place_v3';
   var DEFAULT_FAVS = ['수원역', '강남역', '서울역'];
@@ -477,17 +478,22 @@ body{
   function $$(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
   function enc(s){ return encodeURIComponent(s); }
 
-  /* ---------- Android intent URL ---------- */
+  /* ---------- Android intent URL ----------
+     네이버 클라우드 공식(guide.ncloud-docs.com 「지도 앱 연동 URL Scheme」) 모바일 웹 예제 구조 그대로:
+     #Intent;scheme=…;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=…;end */
   function intent(scheme, pkg, path, fallback){
     return 'intent://' + path +
       '#Intent;scheme=' + scheme +
+      ';action=android.intent.action.VIEW' +
+      ';category=android.intent.category.BROWSABLE' +
       ';package=' + pkg +
       ';S.browser_fallback_url=' + enc(fallback) +
       ';end';
   }
 
   /* ---------- 지도 앱 딥링크 ----------
-     · 네이버지도 nmap://route/{car,walk,public} — 공식 문서상 도착지 좌표 dlat·dlng가 필수,
+     · 네이버지도 자동차는 nmap://navigation(실시간 자동차 내비게이션 직행 — 도보 탭으로 빠지지 않음),
+       도보·대중교통·자전거는 nmap://route/{walk,public,bicycle}. 공식 문서상 도착지 좌표 dlat·dlng가 필수,
        출발지(slat·slng)를 빼면 현 위치에서 출발합니다.
      · 카카오맵 kakaomap://route — 공식 문서상 도착지 좌표 ep가 필요(이름 파라미터 없음),
        sp를 빼면 현 위치에서 출발합니다. by=car | foot | publictransit.
@@ -506,7 +512,7 @@ body{
       var c = mapWithPlace(p);
       return {
         tmap: intent('tmap', 'com.skt.tmap.ku', 'route?goalname=' + qe + '&goalx=' + c.lng + '&goaly=' + c.lat, TMAP_STORE),
-        naver: intent('nmap', 'com.nhn.android.nmap', 'route/car?dlat=' + c.lat + '&dlng=' + c.lng + '&dname=' + qe + '&appname=' + APPNAME,
+        naver: intent('nmap', 'com.nhn.android.nmap', 'navigation?dlat=' + c.lat + '&dlng=' + c.lng + '&dname=' + qe + '&appname=' + APPNAME,
           'https://map.naver.com/p/directions/-/' + c.lng + ',' + c.lat + ',' + qe + ',,-/car'),
         kakao: intent('kakaomap', 'net.daum.android.map', 'route?ep=' + c.lat + ',' + c.lng + '&by=car',
           'https://map.kakao.com/link/to/' + qe + ',' + c.lat + ',' + c.lng),
@@ -1474,7 +1480,7 @@ body{
       var la = coords.lat.toFixed(6), ln = coords.lng.toFixed(6);
       /* 내 위치 핀: 네이버지도 · 카카오맵 · 구글맵 (앱 있으면 앱, 없으면 웹 지도) */
       mylocNaver.href = 'intent://place?lat=' + la + '&lng=' + ln + '&name=내+위치&appname=' + APPNAME +
-        '#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url=' +
+        '#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;S.browser_fallback_url=' +
         'https%3A%2F%2Fmap.naver.com%2Fp%2F%3Fc%3D' + ln + '%2C' + la + '%2C16%2C0%2C0%2C0%2Cdh;end';
       mylocKakao.href = 'intent://look?p=' + la + ',' + ln +
         '#Intent;scheme=kakaomap;package=net.daum.android.map;S.browser_fallback_url=' +
