@@ -287,9 +287,9 @@ body{
   background:var(--chip); padding:3px; border-radius:12px;
 }
 .seg-btn{
-  height:40px; border:0; border-radius:9px; background:transparent;
+  height:40px; border:0; border-radius:9px; background:transparent; padding:0 2px;
   color:var(--muted); font-size:14.5px; font-weight:800; font-family:inherit;
-  cursor:pointer; letter-spacing:-.01em;
+  cursor:pointer; letter-spacing:-.01em; white-space:nowrap;
 }
 .seg-btn.is-on{ background:var(--card); color:var(--text); box-shadow:var(--shadow); }
 @media (prefers-color-scheme: dark){
@@ -414,7 +414,7 @@ body{
 
     <div class="seg" role="group" aria-label="대중교통 탭 방식">
       <button id="bus-mode-route" class="seg-btn is-on" type="button" aria-pressed="true">대중교통 길찾기</button>
-      <button id="bus-mode-stop" class="seg-btn" type="button" aria-pressed="false">정류장 찾기</button>
+      <button id="bus-mode-stop" class="seg-btn" type="button" aria-pressed="false">정류장·도착 검색</button>
     </div>
 
     <button id="btn-nearby" class="nearby" type="button">📍 내 주변 정류장</button>
@@ -426,7 +426,7 @@ body{
       <a class="app google" data-bus="google" href="#"><span class="app-name">구글맵</span><span class="app-sub">대중교통 길찾기</span></a>
     </div>
 
-    <p class="note">ℹ️ ‘대중교통 길찾기’는 경로, ‘정류장 찾기’는 주변 정류장·도착 정보를 엽니다. 상호가 안 나와도 지도 앱 버튼을 누르면 앱에서 정확히 찾습니다.</p>
+    <p class="note">ℹ️ ‘대중교통 길찾기’는 경로, ‘정류장·도착 검색’은 검색한 정류장 도착 정보, ‘내 주변 정류장’은 현 위치 근처 정류장을 엽니다. 상호가 안 나와도 지도 앱 버튼을 누르면 앱에서 정확히 찾습니다.</p>
 
     <p class="sec-label">🎫 바로 예매 · 호출</p>
     <p class="note">📋 원하는 이동수단을 누르면 검색어가 복사됩니다 — 앱에서 붙여넣기 하세요.</p>
@@ -1433,7 +1433,7 @@ body{
     if (!q){
       if (tab === 'car') return { text: '목적지를 입력하고 지도 앱 버튼을 누르세요.', empty: true };
       if (tab === 'walk') return { text: '목적지를 입력하고 도보 지도 앱 버튼을 누르세요.', empty: true };
-      return { text: '목적지를 입력하고 지도 앱을 누르세요. 정류장은 ‘정류장 찾기’에서 찾습니다.', empty: true };
+      return { text: '목적지를 입력하고 지도 앱을 누르세요. 정류장은 ‘정류장·도착 검색’에서 찾습니다.', empty: true };
     }
     var pl = placeFor(q);
     if (pl){
@@ -1519,7 +1519,7 @@ body{
       setLinks(busEls, sl);
       Object.keys(busEls).forEach(function(k){
         var sub = busEls[k].querySelector('.app-sub');
-        if (sub) sub.textContent = '정류장 찾기';
+        if (sub) sub.textContent = '정류장·도착 검색';
       });
     } else {
       setLinks(busEls, q ? transitLinks(q, place) : null);
@@ -1871,7 +1871,7 @@ body{
     }).catch(function(){
       state.busMode = 'stop';
       state.busNearby = null;
-      notices.bus = '위치를 확인할 수 없어 ‘정류장 찾기’로 검색합니다. 위치 권한을 허용하면 내 주변으로 찾습니다.';
+      notices.bus = '위치를 확인할 수 없어 ‘정류장·도착 검색’으로 검색합니다. 위치 권한을 허용하면 내 주변으로 찾습니다.';
       nearbyBtn.textContent = old;
       refresh();
     }).then(function(){

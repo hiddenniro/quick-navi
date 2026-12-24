@@ -11,7 +11,7 @@
   - 구글맵 `https://www.google.com/maps/dir/?api=1&destination=…&travelmode=driving`
 - `대중교통` 탭
   - `대중교통 길찾기`: 네이버지도 `nmap://route/public?…`, 카카오맵 `kakaomap://route?ep=…&by=publictransit`, 구글맵 `…&travelmode=transit`
-  - `정류장 찾기`: 동네·역 이름 검색 또는 `📍 내 주변 정류장`
+  - `정류장·도착 검색`: 동네·역 이름 검색 또는 `📍 내 주변 정류장`(현 위치 근처 정류장)
   - `바로 예매 · 호출` (6개, 3×2 그리드 — 1행 택시·호출 3종, 2행 버스·기차 3종): 택시 카카오 T(`com.kakao.taxi`), 우버 택시 Uber(`com.ubercab`), 티맵 택시 TMAP(`com.skt.tmap.ku` — `intent://#Intent;scheme=tmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.skt.tmap.ku;S.browser_fallback_url=…;end`), 고속·시외 티머니GO(`kr.co.tmoney.tia`), KTX 코레일+(`com.korail.talk`), SRT 수서고속철도(`kr.co.srail.newapp`). 목적지 검색어가 입력돼 있으면 누를 때 검색어를 클립보드로 자동 복사(`navigator.clipboard.writeText`, 폴백 `execCommand('copy')`)하고 `‘{q}’ 복사됨 — 앱에 붙여넣기 하세요` 토스트를 2.5초 띄운 뒤 앱을 엽니다(앵커 기본 동작을 막지 않아 안드로이드 크롬의 `intent://` 이동이 차단되지 않음).
 - `도보` 탭: **네이버지도 · 카카오맵 · 구글맵** 도보 길찾기
   - 네이버지도 `nmap://route/walk?…`, 카카오맵 `kakaomap://route?ep=…&by=foot`, 구글맵 `…&travelmode=walking`
