@@ -249,6 +249,12 @@ body{
 .app.beam{ background:#6B4EFF; }
 .app.swing{ background:#0A9E8C; }
 .app.elecle{ background:#C9F24B; color:#173300; }
+.app.socar{ background:#F53D5B; }
+.app.greencar{ background:#1FA463; }
+.app.turucar{ background:#0F8B8D; }
+.app.lotterental{ background:#C8102E; }
+.app.skrental{ background:#E8570E; }
+.app.carmoa{ background:#6B46C1; }
 .app.tmoney{ background:#E8452C; }
 .app.tmoneygo{ background:#5B3FD1; }
 .app.korail{ background:#0057A8; }
@@ -445,6 +451,16 @@ body{
       <a class="app beam" data-bike-app="beam" href="#"><span class="app-name">빔</span><span class="app-sub">전동킥보드</span></a>
       <a class="app swing" data-bike-app="swing" href="#"><span class="app-name">스윙</span><span class="app-sub">전동킥보드</span></a>
       <a class="app elecle" data-bike-app="elecle" href="#"><span class="app-name">일레클</span><span class="app-sub">전기자전거</span></a>
+    </div>
+
+    <p class="sec-label">🚗 카셰어링 · 렌터카</p>
+    <div class="app-grid cols3">
+      <a class="app socar" data-car-app="socar" href="#"><span class="app-name">쏘카</span><span class="app-sub">카셰어링</span></a>
+      <a class="app greencar" data-car-app="greencar" href="#"><span class="app-name">그린카</span><span class="app-sub">G car</span></a>
+      <a class="app turucar" data-car-app="turucar" href="#"><span class="app-name">투루카</span><span class="app-sub">카셰어링·렌트</span></a>
+      <a class="app lotterental" data-car-app="lotterental" href="#"><span class="app-name">롯데렌터카</span><span class="app-sub">단기·장기 렌트</span></a>
+      <a class="app skrental" data-car-app="skrental" href="#"><span class="app-name">SK렌터카</span><span class="app-sub">단기·장기 렌트</span></a>
+      <a class="app carmoa" data-car-app="carmoa" href="#"><span class="app-name">카모아</span><span class="app-sub">렌터카 가격비교</span></a>
     </div>
 
     <p class="sec-label">🚲 자전거 길찾기 — 목적지를 입력하세요</p>
@@ -1347,12 +1363,13 @@ body{
   var candEls = { car: $('#car-cands'), walk: $('#walk-cands'), bus: $('#bus-cands'), bike: $('#bike-cands') };
   var inputs = [navQ, walkQ, bikeQ, busQ];
 
-  var navEls = {}, walkEls = {}, busEls = {}, bikeEls = {}, bikeAppEls = {}, transitAppEls = {};
+  var navEls = {}, walkEls = {}, busEls = {}, bikeEls = {}, bikeAppEls = {}, transitAppEls = {}, carAppEls = {};
   $$('[data-nav]').forEach(function(a){ navEls[a.dataset.nav] = a; });
   $$('[data-walk]').forEach(function(a){ walkEls[a.dataset.walk] = a; });
   $$('[data-bus]').forEach(function(a){ busEls[a.dataset.bus] = a; });
   $$('[data-bike]').forEach(function(a){ bikeEls[a.dataset.bike] = a; });
   $$('[data-bike-app]').forEach(function(a){ bikeAppEls[a.dataset.bikeApp] = a; });
+  $$('[data-car-app]').forEach(function(a){ carAppEls[a.dataset.carApp] = a; });
   $$('[data-transit-app]').forEach(function(a){ transitAppEls[a.dataset.transitApp] = a; });
 
   /* ---------- 상태 ---------- */
@@ -1879,6 +1896,28 @@ body{
   Object.keys(bikeAppEls).forEach(function(k){
     var info = BIKE_APPS[k];
     if (info) bikeAppEls[k].href = appIntent(info.pkg, info.scheme);
+  });
+
+  /* ---------- 카셰어링 · 렌터카 앱 바로 열기 (Google Play 스토어 패키지 직접 확인) ----------
+     intent://#Intent;[scheme=…;]action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=…;S.browser_fallback_url=…;end
+     · scheme는 공식 웹에서 확인된 앱만 넣습니다(SK렌터카 skrent, 카모아 carmore). 확인되지 않은 앱은 추측하지 않고 비웁니다. */
+  function storeIntent(pkg, scheme){
+    var store = 'https://play.google.com/store/apps/details?id=' + pkg;
+    return 'intent://#Intent;' + (scheme ? 'scheme=' + scheme + ';' : '') +
+      'action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;' +
+      'package=' + pkg + ';S.browser_fallback_url=' + enc(store) + ';end';
+  }
+  var CAR_APPS = {
+    socar: { pkg: 'socar.Socar', scheme: '' },              // 쏘카
+    greencar: { pkg: 'com.greencar', scheme: '' },          // 롯데렌터카 G car (구 그린카)
+    turucar: { pkg: 'kr.co.peaplecar', scheme: '' },        // 투루카 (피플카)
+    lotterental: { pkg: 'com.kt.main', scheme: '' },        // 롯데렌터카 (마이카/티카/마이카세이브/비즈카/차방정)
+    skrental: { pkg: 'com.skn.skrent', scheme: 'skrent' },  // SK렌터카 — 공식 웹(skcarrental.com) 앱 스킴 skrent
+    carmoa: { pkg: 'com.gogocarhome.gogocar', scheme: 'carmore' } // 카모아 — 공식 웹(carmore.kr) 앱 스킴 carmore
+  };
+  Object.keys(carAppEls).forEach(function(k){
+    var info = CAR_APPS[k];
+    if (info) carAppEls[k].href = storeIntent(info.pkg, info.scheme);
   });
 
   /* ---------- 대중교통 예매·호출 앱 바로 열기 (패키지 확인 완료) ---------- */

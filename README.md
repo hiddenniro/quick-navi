@@ -17,9 +17,10 @@
   - 네이버지도 `nmap://route/walk?…`, 카카오맵 `kakaomap://route?ep=…&by=foot`, 구글맵 `…&travelmode=walking`
 - `공유이동수단` 탭
   - 앱 바로 열기(3열 그리드): 카카오 T(`com.kakao.taxi`), 따릉이(`com.dki.spb_android`), 지쿠(`io.gbike.gcooter`), 빔(`com.escooterapp`), 스윙(`com.co.swing`), 쏘카일레클(`org.nine2one.elecle`)
+  - `🚗 카셰어링 · 렌터카` (3열 2행 그리드, Google Play 스토어 패키지 직접 확인): 쏘카(`socar.Socar`) · 그린카 G car(`com.greencar`) · 투루카(`kr.co.peaplecar`) / 롯데렌터카(`com.kt.main`) · SK렌터카(`com.skn.skrent`) · 카모아(`com.gogocarhome.gogocar`). 링크는 `intent://#Intent;[scheme=…;]action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=…;S.browser_fallback_url=<플레이스토어>;end` 형식이며, 앱 스킴은 공식 웹에서 확인된 것만 넣습니다 — SK렌터카 `skrent`(skcarrental.com), 카모아 `carmore`(carmore.kr). 나머지 4개는 스킴을 추측하지 않고 패키지와 플레이스토어 폴백만 넣습니다.
   - 자전거 길찾기(3열 그리드): 네이버지도 `nmap://route/bicycle?…`, 카카오맵 `kakaomap://route?ep=…&by=bicycle`, 구글맵 `…&travelmode=bicycling`
 
-모바일에서는 헤더·탭·검색창(44px)·칩·지도 앱 버튼을 슬림하게 줄여, 390×844 화면에서도 자동차 탭의 지도 앱 4개와 대중교통 탭의 길찾기 3개·예매/호출 6개, 공유이동수단 탭의 6개 업체·자전거 길찾기가 스크롤 없이 한 화면에 들어옵니다.
+모바일에서는 헤더·탭·검색창(44px)·칩·지도 앱 버튼을 슬림하게 줄여, 390×844 화면에서도 자동차 탭의 지도 앱 4개와 대중교통 탭의 길찾기 3개·예매/호출 6개가 스크롤 없이 한 화면에 들어옵니다. 공유이동수단 탭에는 공유자전거·전동킥보드 6개, 카셰어링·렌터카 6개, 자전거 길찾기가 있습니다.
 
 ## 좌표가 필요한 앱
 
