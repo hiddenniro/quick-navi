@@ -1,16 +1,20 @@
 {
   "name": "모두의 이동",
   "short_name": "모두의 이동",
-  "description": "목적지를 입력하고 자동차·도보·버스 탭에서 지도 앱 버튼을 누르면 지도 앱이 바로 열립니다.",
+  "description": "한 번에 여는 길찾기 · 예매 — 자동차·대중교통·도보·공유이동 탭에서 지도 앱과 예매·호출 앱을 바로 엽니다.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0c0f14",
-  "theme_color": "#1E6BFF",
-  "categories": ["navigation", "travel", "utilities"],
+  "background_color": "#009B96",
+  "theme_color": "#009B96",
+  "categories": [
+    "navigation",
+    "travel",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "icon-192.png",
