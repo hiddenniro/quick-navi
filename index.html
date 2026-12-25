@@ -263,13 +263,100 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 .tab.is-active .tab-ic{ background:linear-gradient(150deg, var(--tab-on-a), var(--tab-on-b)); color:#fff; box-shadow:0 6px 14px rgba(0,140,135,.32); }
 .tab:active .tab-ic{ transform:scale(.95); }
 /* v16: 메뉴 순서 바꾸기 — 상단 4탭 아래 오른쪽 ‘⇄ 순서’ 버튼(탭 영역을 가리지 않음), 공유이동 섹션 제목 오른쪽 ‘⇄ 순서’ 버튼 */
+/* v25: ‘⇄ 순서’ 왼쪽 빈 줄에 1탭 즐겨찾기 칩 줄을 같은 한 줄로 묶음 — 화면 세로 높이 증가 0 */
+.fav-row{ order:3; display:flex; align-items:center; gap:6px; margin:-14px 2px -2px 0; min-width:0; }
+.fav-bar{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:6px; overflow-x:auto; overflow-y:hidden; padding:1px 0; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.fav-bar::-webkit-scrollbar{ display:none; }
+.fav-chip{
+  flex:none; display:inline-flex; align-items:center; gap:4px; height:32px; padding:0 9px;
+  border-radius:999px; border:1.5px solid var(--line); background:var(--teal-soft-2); color:var(--teal-deep);
+  font-family:inherit; letter-spacing:-.02em; line-height:1; white-space:nowrap; cursor:pointer;
+  transition:background .12s ease, transform .06s ease;
+}
+.fav-chip:active{ background:var(--teal-soft); transform:scale(.97); }
+.fav-chip .fav-emoji{ font-size:12px; line-height:1; }
+.fav-chip .fav-col{ display:flex; flex-direction:column; justify-content:center; gap:1px; min-width:0; text-align:left; }
+.fav-chip .fav-name{ font-size:12.5px; font-weight:800; line-height:1.05; }
+.fav-chip .fav-appname{ font-size:10px; font-weight:800; color:var(--sub); line-height:1.05; letter-spacing:-.01em; }
+.fav-add{
+  flex:none; display:inline-flex; align-items:center; justify-content:center; gap:2px; height:32px; min-width:32px; padding:0 9px;
+  border-radius:999px; border:1.5px dashed var(--scroll); background:var(--teal-soft-2); color:var(--teal-deep);
+  font-family:inherit; font-size:12.5px; font-weight:800; letter-spacing:-.02em; line-height:1; white-space:nowrap; cursor:pointer;
+}
+.fav-add:active{ background:var(--teal-soft); }
+.fav-add .fav-add-plus{ font-size:16px; font-weight:900; line-height:1; }
+.fav-row.has-favs .fav-add-txt{ display:none; }
 .tab-order-btn{
-  align-self:flex-end; order:3; margin:-14px 2px -2px 0;
-  display:inline-flex; align-items:center; gap:4px; min-height:34px; padding:0 12px;
+  flex:none; display:inline-flex; align-items:center; gap:4px; min-height:34px; padding:0 12px; margin:0;
   border-radius:999px; border:1.5px solid var(--line); background:var(--teal-soft-2);
   color:var(--teal-deep); font-family:inherit; font-size:13.5px; font-weight:800; letter-spacing:-.02em; cursor:pointer;
 }
 .tab-order-btn:active{ background:var(--teal-soft); }
+/* v25: 1탭 즐겨찾기 추가·편집 시트 */
+.pf-sheet{ gap:10px; max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow-y:auto; }
+.pf-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.pf-close{ flex:none; width:40px; height:40px; border-radius:50%; border:1.5px solid var(--line); background:var(--teal-soft-2); color:var(--teal-deep); font-size:22px; font-weight:800; line-height:1; display:grid; place-items:center; cursor:pointer; }
+.pf-close:active{ background:var(--teal-soft); }
+.pf-sec{ display:flex; flex-direction:column; gap:7px; }
+.pf-label{ margin:0; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14px; font-weight:900; color:var(--teal-deep); letter-spacing:-.01em; line-height:1.2; }
+.pf-input{
+  width:100%; min-height:48px; padding:0 14px; border-radius:14px; border:1.5px solid var(--line);
+  background:var(--field); color:var(--text); font-family:inherit; font-size:16px; font-weight:700; letter-spacing:-.01em;
+}
+.pf-input::placeholder{ color:var(--muted); font-weight:600; font-size:14.5px; }
+.pf-input:focus{ outline:none; border-color:var(--teal); box-shadow:0 0 0 4px rgba(0,155,150,.16); }
+.pf-sheet .pf-ac{ order:0; margin:-2px 0 0; padding:4px; border-radius:16px; max-height:212px; overflow-y:auto; box-shadow:0 8px 20px rgba(0,60,60,.16); }
+.pf-chosen{ display:flex; align-items:center; gap:6px; min-height:34px; padding:6px 12px; border-radius:12px; background:var(--teal-soft); color:var(--teal-deep); font-size:13.5px; font-weight:800; line-height:1.3; word-break:keep-all; }
+.pf-chosen[hidden]{ display:none !important; }
+.pf-chosen-ic{ flex:none; font-weight:900; }
+.pf-chosen-txt{ flex:1 1 auto; min-width:0; }
+.pf-chosen-sub{ font-weight:700; color:var(--sub); font-size:12.5px; }
+.pf-dest{
+  width:100%; min-height:46px; padding:6px 12px; border-radius:14px; border:1.5px dashed var(--scroll);
+  background:var(--teal-soft-2); color:var(--teal-deep); font-family:inherit; font-size:15px; font-weight:800; letter-spacing:-.02em; cursor:pointer;
+}
+.pf-dest:active{ background:var(--teal-soft); }
+.pf-hint{ margin:2px 2px -2px; font-size:12.5px; font-weight:700; color:var(--sub); line-height:1.3; }
+.pf-modes{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; }
+.pf-apps{ display:grid; gap:6px; }
+.pf-apps.cols4{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+.pf-apps.cols3{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+.pf-mode, .pf-app-btn{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:56px; min-width:0;
+  padding:6px 2px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--text);
+  font-family:inherit; font-size:13.5px; font-weight:800; letter-spacing:-.03em; line-height:1.15; white-space:nowrap; cursor:pointer;
+  transition:border-color .12s ease, background .12s ease, transform .06s ease;
+}
+.pf-mode:active, .pf-app-btn:active{ transform:scale(.97); }
+.pf-mode-ic{ font-size:17px; line-height:1; }
+.pf-mode.is-on, .pf-app-btn.is-on{ border-color:var(--teal); background:var(--teal-soft); color:var(--teal-deep); box-shadow:0 0 0 3px rgba(0,155,150,.16); }
+.pf-apps.cols4 .pf-app-btn{ font-size:12px; letter-spacing:-.05em; }
+.pf-save{ margin-top:2px; }
+.pf-list-title{ margin-top:4px; }
+.pf-count{ flex:none; font-size:12.5px; font-weight:900; color:var(--teal-deep); background:var(--teal-soft); border-radius:999px; padding:3px 10px; white-space:nowrap; }
+.pf-list{ display:flex; flex-direction:column; gap:6px; }
+.pf-item{ display:flex; align-items:center; gap:6px; padding:6px 6px 6px 10px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); }
+.pf-item-emoji{ flex:none; width:24px; text-align:center; font-size:18px; line-height:1; }
+.pf-item-txt{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.pf-item-name{ font-size:15px; font-weight:800; letter-spacing:-.02em; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pf-item-sub{ font-size:12px; font-weight:700; color:var(--sub); line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pf-item-btn{ flex:none; width:40px; height:40px; border-radius:12px; border:1.5px solid var(--line); background:var(--sheet); color:var(--sub); font-size:16px; font-weight:800; display:grid; place-items:center; cursor:pointer; }
+.pf-item-btn:active{ background:var(--teal-soft); }
+.pf-item-edit{ width:46px; font-size:12.5px; letter-spacing:-.03em; }
+.pf-item-del{ color:var(--arr-soon); border-color:var(--arr-soon-line); }
+.pf-item.is-edit{ padding:6px; }
+.pf-rename{ flex:1 1 auto; min-width:0; height:40px; padding:0 10px; border-radius:10px; border:1.5px solid var(--teal); background:var(--field); color:var(--text); font-family:inherit; font-size:15px; font-weight:800; }
+.pf-rename-ok{ flex:none; height:40px; padding:0 12px; border-radius:10px; border:0; background:var(--teal); color:#fff; font-family:inherit; font-size:14px; font-weight:900; cursor:pointer; }
+.pf-rename-cancel{ flex:none; height:40px; padding:0 9px; border-radius:10px; border:1.5px solid var(--line); background:var(--sheet); color:var(--sub); font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; }
+.pf-empty{ margin:0; padding:10px 12px; border-radius:12px; background:var(--teal-soft-2); color:var(--muted); font-size:13.5px; font-weight:700; text-align:center; }
+.pf-empty[hidden]{ display:none !important; }
+@media (prefers-color-scheme: dark){ .pf-rename-ok{ color:#062321; } }
+@media (max-width:359px){
+  .fav-chip{ font-size:11.5px; padding:0 8px; gap:3px; }
+  .fav-chip .fav-appname{ font-size:10.5px; }
+  .fav-apps.cols4 .pf-app-btn{ font-size:11px; }
+  .pf-mode, .pf-app-btn{ font-size:12.5px; }
+}
 .sec-order-btn{
   margin-left:auto; flex:none; display:inline-flex; align-items:center; gap:4px; min-height:34px; padding:0 11px;
   border-radius:999px; border:1.5px solid var(--line); background:var(--teal-soft-2);
@@ -847,7 +934,12 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
         <span class="tab-label">공유이동</span>
       </button>
     </nav>
-    <button id="tab-order-btn" class="tab-order-btn" type="button" aria-haspopup="dialog" aria-controls="tab-order-modal"><span aria-hidden="true">⇄</span> 순서</button>
+    <!-- v25: 1탭 즐겨찾기(장소+이동수단+앱) 칩 줄 + 작은 ‘+’ — 기존 ‘⇄ 순서’ 버튼과 같은 한 줄(오른쪽) -->
+    <div id="fav-row" class="fav-row">
+      <div id="fav-bar" class="fav-bar" role="group" aria-label="1탭 즐겨찾기"></div>
+      <button id="fav-add" class="fav-add" type="button" aria-haspopup="dialog" aria-controls="fav-modal" aria-label="즐겨찾기 추가"><span class="fav-add-plus" aria-hidden="true">+</span><span class="fav-add-txt">즐겨찾기</span></button>
+      <button id="tab-order-btn" class="tab-order-btn" type="button" aria-haspopup="dialog" aria-controls="tab-order-modal"><span aria-hidden="true">⇄</span> 순서</button>
+    </div>
 
     <section class="myloc" aria-label="내 위치 확인">
       <div id="myloc-bar" class="myloc-bar">
@@ -1026,6 +1118,38 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     <p class="qf-desc"><span>자주 쓰는 앱을 눌러 고르세요 · 최대 6개</span><span id="qf-count" class="qf-count">0 / 6</span></p>
     <div id="qf-pick" class="qf-pick"></div>
     <button id="qf-done" class="install-close" type="button">완료</button>
+  </div>
+</div>
+<!-- v25: 1탭 즐겨찾기(장소+이동수단+앱) 추가·편집 시트 — 저장 localStorage qn_place_favs_v1 (최대 12개) -->
+<div id="fav-modal" class="install-modal" role="dialog" aria-modal="true" aria-labelledby="fav-modal-title" hidden>
+  <div class="install-sheet pf-sheet">
+    <div class="pf-head">
+      <p id="fav-modal-title" class="install-title">즐겨찾기 추가</p>
+      <button id="fav-close" class="pf-close" type="button" aria-label="닫기">×</button>
+    </div>
+    <div class="pf-sec">
+      <p class="pf-label"><span>1. 장소</span></p>
+      <input id="pf-q" class="pf-input" type="search" inputmode="search" enterkeyhint="search" placeholder="장소 이름 (예: 수원역, 강남역)" aria-label="즐겨찾기 장소 검색" autocomplete="off">
+      <div id="pf-ac" class="ac-drop pf-ac" role="listbox" aria-label="장소 추천" hidden></div>
+      <div id="pf-chosen" class="pf-chosen" hidden></div>
+      <button id="pf-from-dest" class="pf-dest" type="button">📍 현재 도착지 가져오기</button>
+      <p class="pf-hint">표시 이름 (짧게) — 비우면 장소 이름 그대로</p>
+      <input id="pf-label-in" class="pf-input" type="text" maxlength="12" placeholder="표시 이름 · 예: 집, 병원" aria-label="표시 이름 (짧게)" autocomplete="off">
+    </div>
+    <div class="pf-sec">
+      <p class="pf-label"><span>2. 이동수단</span></p>
+      <div id="pf-modes" class="pf-modes" role="group" aria-label="이동수단"></div>
+    </div>
+    <div class="pf-sec">
+      <p class="pf-label"><span>3. 앱</span></p>
+      <div id="pf-apps" class="pf-apps" role="group" aria-label="앱"></div>
+    </div>
+    <button id="pf-save" class="install-close pf-save" type="button">저장</button>
+    <div class="pf-sec">
+      <p class="pf-label pf-list-title"><span>저장된 즐겨찾기</span><span id="pf-count" class="pf-count">0 / 12</span></p>
+      <div id="pf-list" class="pf-list"></div>
+      <p id="pf-list-empty" class="pf-empty">아직 저장된 즐겨찾기가 없어요.</p>
+    </div>
   </div>
 </div>
 <script>
@@ -4297,6 +4421,393 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   micBtns.forEach(function(b){
     b.addEventListener('click', function(){ startVoice(b.dataset.mic || state.tab, b); });
   });
+
+  /* ---------- v25: 1탭 즐겨찾기 (장소 + 이동수단 + 앱) — ‘⇄ 순서’ 왼쪽 한 줄 ----------
+     저장: localStorage qn_place_favs_v1 — 최대 12개
+       [{ id, label, placeName, lat, lng, mode:'car'|'bus'|'walk'|'bike', app:'naver'|'tmap'|'kakao'|'google' }]
+     칩을 누르면 저장해 둔 이동수단·앱의 기존 공식 딥링크 빌더(carLinks/transitLinks/walkLinks/bikeLinks)로
+     해당 앱에 바로 직행합니다. 검증용 전역: window.favAutoOpen = { enabled, count, last, log, hook } */
+  var PLACE_FAV_KEY = 'qn_place_favs_v1';
+  var PLACE_FAV_MAX = 12;
+  var PF_MODES = [
+    { key: 'car',  label: '자동차',   emoji: '🚗' },
+    { key: 'bus',  label: '대중교통', emoji: '🚌' },
+    { key: 'walk', label: '도보',     emoji: '🚶' },
+    { key: 'bike', label: '공유이동', emoji: '🛴' }
+  ];
+  var PF_APPS = {
+    naver:  { label: '네이버지도', short: '네이버' },
+    tmap:   { label: '티맵',       short: '티맵' },
+    kakao:  { label: '카카오맵',   short: '카카오' },
+    google: { label: '구글맵',     short: '구글' }
+  };
+  var PF_APPS_CAR = ['naver', 'tmap', 'kakao', 'google'];
+  var PF_APPS_OTHER = ['naver', 'kakao', 'google'];
+  var PF_MODE_BY_KEY = {};
+  PF_MODES.forEach(function(m){ PF_MODE_BY_KEY[m.key] = m; });
+  function pfModeInfo(k){ return PF_MODE_BY_KEY[k] || PF_MODE_BY_KEY.car; }
+  function pfAppInfo(k){ return PF_APPS[k] || PF_APPS.naver; }
+
+  var favRowEl = $('#fav-row'), favBarEl = $('#fav-bar'), favAddBtn = $('#fav-add');
+  var favModal = $('#fav-modal'), favCloseBtn = $('#fav-close');
+  var pfQEl = $('#pf-q'), pfAcEl = $('#pf-ac'), pfChosenEl = $('#pf-chosen'), pfFromDestBtn = $('#pf-from-dest');
+  var pfLabelEl = $('#pf-label-in'), pfModesEl = $('#pf-modes'), pfAppsEl = $('#pf-apps');
+  var pfSaveBtn = $('#pf-save'), pfListEl = $('#pf-list'), pfListEmptyEl = $('#pf-list-empty'), pfCountEl = $('#pf-count');
+  var placeFavs = loadPlaceFavs();
+  var pfForm = { place: null, mode: 'car', app: 'naver', autoLabel: '', editId: '' };
+  var pfAc = { seq: 0, timer: null, items: [], open: false };
+  var favAutoOpen = { enabled: true, count: 0, last: '', log: [], hook: null };
+  window.favAutoOpen = favAutoOpen;
+
+  function loadPlaceFavs(){
+    try {
+      var arr = JSON.parse(localStorage.getItem(PLACE_FAV_KEY) || 'null');
+      if (!Array.isArray(arr)) return [];
+      var out = [];
+      arr.forEach(function(it){
+        if (!it || typeof it !== 'object') return;
+        var lat = Number(it.lat), lng = Number(it.lng);
+        if (!isFinite(lat) || !isFinite(lng)) return;
+        var mode = PF_MODE_BY_KEY[it.mode] ? it.mode : 'car';
+        var app = PF_APPS[it.app] ? it.app : 'naver';
+        if (app === 'tmap' && mode !== 'car') app = 'naver';
+        var placeName = String(it.placeName || it.label || '').trim();
+        var label = String(it.label || placeName).trim().slice(0, 12);
+        if (!placeName || !label) return;
+        out.push({ id: String(it.id || ('pf' + out.length + Date.now().toString(36))), label: label, placeName: placeName,
+          lat: lat, lng: lng, mode: mode, app: app });
+      });
+      return out.slice(0, PLACE_FAV_MAX);
+    } catch(e){ return []; }
+  }
+  function savePlaceFavs(){
+    try { localStorage.setItem(PLACE_FAV_KEY, JSON.stringify(placeFavs)); } catch(e){}
+  }
+
+  function placeFavUrl(it){
+    if (!it) return '';
+    var p = { lat: Number(it.lat), lng: Number(it.lng) };
+    var q = String(it.placeName || it.label || '').trim();
+    if (!q || !isFinite(p.lat) || !isFinite(p.lng)) return '';
+    var links = it.mode === 'car' ? carLinks(q, p)
+      : it.mode === 'walk' ? walkLinks(q, p)
+      : it.mode === 'bike' ? bikeLinks(q, p)
+      : transitLinks(q, p);
+    return (links && links[it.app]) || '';
+  }
+  function openPlaceFav(it){
+    var url = placeFavUrl(it);
+    if (!url) return '';
+    if (favAutoOpen.enabled){
+      favAutoOpen.count++;
+      favAutoOpen.last = url;
+      favAutoOpen.log.push({ url: url, id: it.id, label: it.label, mode: it.mode, app: it.app, at: Date.now() });
+    }
+    if (typeof favAutoOpen.hook === 'function'){
+      try { favAutoOpen.hook(url, it); } catch(e){}
+      return url;
+    }
+    try { window.location.href = url; } catch(e){}
+    return url;
+  }
+
+  function buildFavChip(it){
+    var mode = pfModeInfo(it.mode), app = pfAppInfo(it.app);
+    var b = mkEl('button', 'fav-chip');
+    b.type = 'button';
+    b.dataset.favId = it.id;
+    b.setAttribute('aria-label', it.label + ' · ' + app.label + ' ' + mode.label + ' 바로 열기');
+    var em = mkEl('span', 'fav-emoji', mode.emoji); em.setAttribute('aria-hidden', 'true');
+    b.appendChild(em);
+    var col = mkEl('span', 'fav-col');
+    col.appendChild(mkEl('span', 'fav-name', it.label));
+    col.appendChild(mkEl('span', 'fav-appname', app.short));
+    b.appendChild(col);
+    b.addEventListener('click', function(){ openPlaceFav(it); });
+    return b;
+  }
+  function paintFavAdd(){
+    if (favRowEl) favRowEl.classList.toggle('has-favs', placeFavs.length > 0);
+    if (favAddBtn) favAddBtn.setAttribute('aria-label', placeFavs.length ? '즐겨찾기 추가' : '즐겨찾기 추가 — 자주 가는 곳을 저장하세요');
+  }
+  function renderPlaceFavs(){
+    if (favBarEl){
+      favBarEl.innerHTML = '';
+      placeFavs.forEach(function(it){ favBarEl.appendChild(buildFavChip(it)); });
+    }
+    paintFavAdd();
+    renderPfList();
+  }
+
+  function renderPfList(){
+    if (!pfListEl) return;
+    pfListEl.innerHTML = '';
+    if (pfCountEl) pfCountEl.textContent = placeFavs.length + ' / ' + PLACE_FAV_MAX;
+    if (pfListEmptyEl) pfListEmptyEl.hidden = placeFavs.length > 0;
+    placeFavs.forEach(function(it){
+      var mode = pfModeInfo(it.mode), app = pfAppInfo(it.app);
+      if (pfForm.editId === it.id){
+        var row = mkEl('div', 'pf-item is-edit');
+        row.dataset.favId = it.id;
+        var inp = mkEl('input', 'pf-rename');
+        inp.type = 'text'; inp.value = it.label; inp.maxLength = 12;
+        inp.setAttribute('aria-label', it.label + ' 새 표시 이름');
+        var ok = mkEl('button', 'pf-rename-ok', '확인'); ok.type = 'button';
+        var cancel = mkEl('button', 'pf-rename-cancel', '취소'); cancel.type = 'button';
+        var applyRename = function(){
+          var v = inp.value.trim().slice(0, 12);
+          if (!v){ showToast('표시 이름을 입력해 주세요'); try { inp.focus(); } catch(e){} return; }
+          it.label = v;
+          pfForm.editId = '';
+          savePlaceFavs();
+          renderPlaceFavs();
+          showToast('이름을 ‘' + v + '’(으)로 바꿨어요');
+        };
+        ok.addEventListener('click', applyRename);
+        cancel.addEventListener('click', function(){ pfForm.editId = ''; renderPfList(); });
+        inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); applyRename(); } });
+        row.appendChild(inp); row.appendChild(ok); row.appendChild(cancel);
+        pfListEl.appendChild(row);
+        return;
+      }
+      var item = mkEl('div', 'pf-item');
+      item.dataset.favId = it.id;
+      var em = mkEl('span', 'pf-item-emoji', mode.emoji); em.setAttribute('aria-hidden', 'true');
+      item.appendChild(em);
+      var txt = mkEl('span', 'pf-item-txt');
+      txt.appendChild(mkEl('span', 'pf-item-name', it.label));
+      var subParts = [];
+      if (it.label !== it.placeName) subParts.push(it.placeName);
+      subParts.push(mode.label + ' · ' + app.label);
+      txt.appendChild(mkEl('span', 'pf-item-sub', subParts.join(' · ')));
+      item.appendChild(txt);
+      var edit = mkEl('button', 'pf-item-btn pf-item-edit', '이름'); edit.type = 'button';
+      edit.setAttribute('aria-label', it.label + ' 이름 바꾸기');
+      edit.addEventListener('click', function(){ pfForm.editId = it.id; renderPfList(); });
+      var del = mkEl('button', 'pf-item-btn pf-item-del', '✕'); del.type = 'button';
+      del.setAttribute('aria-label', it.label + ' 즐겨찾기 삭제');
+      del.addEventListener('click', function(){
+        placeFavs = placeFavs.filter(function(x){ return x.id !== it.id; });
+        if (pfForm.editId === it.id) pfForm.editId = '';
+        savePlaceFavs();
+        renderPlaceFavs();
+        showToast('‘' + it.label + '’ 즐겨찾기를 지웠어요');
+      });
+      item.appendChild(edit); item.appendChild(del);
+      pfListEl.appendChild(item);
+    });
+  }
+
+  function paintPfModes(){
+    if (pfModesEl){
+      pfModesEl.innerHTML = '';
+      PF_MODES.forEach(function(m){
+        var on = pfForm.mode === m.key;
+        var b = mkEl('button', 'pf-mode' + (on ? ' is-on' : ''));
+        b.type = 'button'; b.dataset.mode = m.key;
+        b.setAttribute('aria-pressed', String(on));
+        var ic = mkEl('span', 'pf-mode-ic', m.emoji); ic.setAttribute('aria-hidden', 'true');
+        b.appendChild(ic); b.appendChild(mkEl('span', 'pf-mode-txt', m.label));
+        b.addEventListener('click', function(){
+          pfForm.mode = m.key;
+          if (pfForm.mode !== 'car' && pfForm.app === 'tmap') pfForm.app = 'naver';
+          paintPfModes();
+        });
+        pfModesEl.appendChild(b);
+      });
+    }
+    paintPfApps();
+  }
+  function paintPfApps(){
+    if (!pfAppsEl) return;
+    var list = pfForm.mode === 'car' ? PF_APPS_CAR : PF_APPS_OTHER;
+    if (list.indexOf(pfForm.app) < 0) pfForm.app = 'naver';
+    pfAppsEl.className = 'pf-apps ' + (list.length === 4 ? 'cols4' : 'cols3');
+    pfAppsEl.innerHTML = '';
+    list.forEach(function(k){
+      var on = pfForm.app === k;
+      var b = mkEl('button', 'pf-app-btn' + (on ? ' is-on' : ''), PF_APPS[k].label);
+      b.type = 'button'; b.dataset.app = k;
+      b.setAttribute('aria-pressed', String(on));
+      b.addEventListener('click', function(){ pfForm.app = k; paintPfApps(); });
+      pfAppsEl.appendChild(b);
+    });
+  }
+  function paintPfChosen(){
+    if (!pfChosenEl) return;
+    pfChosenEl.innerHTML = '';
+    var p = pfForm.place;
+    if (!p){ pfChosenEl.hidden = true; return; }
+    pfChosenEl.hidden = false;
+    var ic = mkEl('span', 'pf-chosen-ic', '✓'); ic.setAttribute('aria-hidden', 'true');
+    pfChosenEl.appendChild(ic);
+    var tx = mkEl('span', 'pf-chosen-txt');
+    tx.appendChild(mkEl('span', 'pf-chosen-name', p.name));
+    if (p.sub){ tx.appendChild(mkEl('span', 'pf-chosen-sub', ' ' + p.sub)); }
+    pfChosenEl.appendChild(tx);
+  }
+  function pfSetPlace(name, sub, lat, lng){
+    name = String(name || '').trim();
+    lat = Number(lat); lng = Number(lng);
+    if (!name || !isFinite(lat) || !isFinite(lng)) return;
+    pfForm.place = { name: name, sub: String(sub || '').trim(), lat: lat, lng: lng };
+    if (pfQEl) pfQEl.value = name;
+    paintPfChosen();
+    if (pfLabelEl){
+      var cur = pfLabelEl.value.trim();
+      if (!cur || cur === pfForm.autoLabel){
+        pfLabelEl.value = name.slice(0, 12);
+        pfForm.autoLabel = pfLabelEl.value;
+      } else {
+        pfForm.autoLabel = '';
+      }
+    }
+  }
+
+  function pfAcClose(){
+    if (pfAc.timer){ clearTimeout(pfAc.timer); pfAc.timer = null; }
+    pfAc.seq++;
+    pfAc.open = false; pfAc.items = [];
+    if (pfAcEl){ pfAcEl.hidden = true; pfAcEl.innerHTML = ''; }
+  }
+  function pfAcOnInput(){
+    var q = normalizeQuery(pfQEl.value);
+    if (!acReady(q)){ pfAcClose(); return; }
+    if (pfAc.timer) clearTimeout(pfAc.timer);
+    var seq = ++pfAc.seq;
+    pfAc.timer = setTimeout(function(){ pfAc.timer = null; pfAcRun(q, seq); }, AC_DEBOUNCE);
+  }
+  function pfAcRun(q, seq){
+    if (seq !== pfAc.seq) return;
+    var loc = searchLoc();
+    var key = 'pf|' + q + '|' + sortMode + '|' + geoTag();
+    var hit = acCache[key];
+    if (hit && (Date.now() - hit.at) < AC_TTL){ pfAcRender(hit.list, seq); return; }
+    kakaoSdkReady().then(function(ok){
+      if (!ok) throw new Error('kakao sdk unavailable');
+      return kakaoSuggestSearch(q, loc);
+    }).then(function(res){
+      if (seq !== pfAc.seq) return;
+      var list = (res && res.list) || [];
+      if (loc) applyLocDist(list, loc);
+      if (sortMode === 'accuracy') list = rankByAccuracy(list, q);
+      acCache[key] = { at: Date.now(), list: list };
+      pfAcRender(list, seq);
+    }, function(){
+      if (seq !== pfAc.seq) return;
+      lookupPlace(q, loc).then(function(res){
+        if (seq !== pfAc.seq) return;
+        pfAcRender((res && res.results) || [], seq);
+      }, function(){ if (seq === pfAc.seq) pfAcClose(); });
+    });
+  }
+  function pfAcRender(list, seq){
+    if (seq !== pfAc.seq) return;
+    list = (list || []).filter(function(r){ return r && r.name && isFinite(Number(r.lat)) && isFinite(Number(r.lng)); }).slice(0, 6);
+    if (!list.length){ pfAcClose(); return; }
+    pfAc.items = list; pfAc.open = true;
+    pfAcEl.innerHTML = '';
+    list.forEach(function(r, idx){
+      var b = mkEl('button', 'ac-item');
+      b.type = 'button'; b.setAttribute('role', 'option');
+      var ic = mkEl('span', 'ac-ic'); ic.setAttribute('aria-hidden', 'true');
+      ic.innerHTML = '<svg class="ic"><use href="#i-pin"/></svg>';
+      var tx = mkEl('span', 'ac-txt');
+      tx.appendChild(mkEl('span', 'ac-name', r.name));
+      var addr = acShortAddr(r);
+      if (addr) tx.appendChild(mkEl('span', 'ac-sub', addr));
+      b.appendChild(ic); b.appendChild(tx);
+      var dt = fmtDist(r.dist);
+      if (dt) b.appendChild(mkEl('span', 'ac-dist', dt));
+      b.setAttribute('aria-label', [r.name, addr, dt].filter(Boolean).join(', '));
+      b.addEventListener('click', function(e){ e.preventDefault(); pfPick(idx); });
+      pfAcEl.appendChild(b);
+    });
+    pfAcEl.hidden = false;
+  }
+  function pfPick(idx){
+    var r = pfAc.items[idx];
+    if (!r) return;
+    pfSetPlace(r.name, acShortAddr(r), r.lat, r.lng);
+    pfAcClose();
+    if (pfQEl) pfQEl.blur();
+  }
+  function pfFromDest(){
+    var pl = state.place;
+    if (!state.q || !pl || pl.status !== 'ok' || !isFinite(Number(pl.lat)) || !isFinite(Number(pl.lng))){
+      if (state.q && pl && pl.status === 'pending'){ showToast('도착지 위치를 찾는 중이에요 — 잠시만 기다려 주세요'); return; }
+      if (state.q && pl && pl.status === 'far'){ showToast('도착지가 멀어요 — 후보에서 골라 주세요'); return; }
+      showToast('먼저 맨 위 검색창에서 도착지를 검색해 주세요');
+      return;
+    }
+    var r = (pl.results && typeof pl.selected === 'number' && pl.selected >= 0) ? pl.results[pl.selected] : null;
+    pfSetPlace(state.q, r ? acShortAddr(r) : '', pl.lat, pl.lng);
+    showToast('현재 도착지 ‘' + state.q + '’ 가져왔어요');
+  }
+  function pfResetForm(){
+    pfForm.place = null; pfForm.autoLabel = ''; pfForm.editId = '';
+    if (pfQEl) pfQEl.value = '';
+    if (pfLabelEl) pfLabelEl.value = '';
+    paintPfChosen();
+    pfAcClose();
+  }
+  function openFavModal(){
+    if (!favModal) return;
+    pfResetForm();
+    pfForm.mode = pfModeInfo(state.tab).key;
+    if (pfForm.mode !== 'car' && pfForm.app === 'tmap') pfForm.app = 'naver';
+    paintPfModes();
+    renderPfList();
+    favModal.hidden = false;
+  }
+  function closeFavModal(){
+    if (!favModal) return;
+    pfAcClose();
+    favModal.hidden = true;
+  }
+  function pfSave(){
+    var p = pfForm.place;
+    if (!p){ showToast('장소를 먼저 골라 주세요'); if (pfQEl){ try { pfQEl.focus(); } catch(e){} } return; }
+    if (placeFavs.length >= PLACE_FAV_MAX){ showToast('즐겨찾기는 최대 ' + PLACE_FAV_MAX + '개까지 저장할 수 있어요'); return; }
+    var label = (pfLabelEl && pfLabelEl.value.trim()) ? pfLabelEl.value.trim().slice(0, 12) : p.name.slice(0, 12);
+    var mode = pfModeInfo(pfForm.mode).key;
+    var app = pfForm.app;
+    if (mode !== 'car' && app === 'tmap') app = 'naver';
+    var item = { id: 'pf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      label: label, placeName: p.name, lat: Number(Number(p.lat).toFixed(7)), lng: Number(Number(p.lng).toFixed(7)), mode: mode, app: app };
+    placeFavs.push(item);
+    savePlaceFavs();
+    pfResetForm();
+    renderPlaceFavs();
+    showToast('‘' + label + ' · ' + pfAppInfo(app).short + '’ 즐겨찾기에 추가했어요');
+  }
+
+  if (favAddBtn) favAddBtn.addEventListener('click', openFavModal);
+  if (favCloseBtn) favCloseBtn.addEventListener('click', closeFavModal);
+  if (favModal) favModal.addEventListener('click', function(e){ if (e.target === favModal) closeFavModal(); });
+  if (pfSaveBtn) pfSaveBtn.addEventListener('click', pfSave);
+  if (pfFromDestBtn) pfFromDestBtn.addEventListener('click', pfFromDest);
+  if (pfQEl){
+    pfQEl.addEventListener('input', pfAcOnInput);
+    pfQEl.addEventListener('compositionend', pfAcOnInput);
+    pfQEl.addEventListener('keydown', function(e){
+      if (e.key === 'Enter'){ e.preventDefault(); if (!pfAc.open) pfAcOnInput(); }
+    });
+  }
+  if (pfLabelEl) pfLabelEl.addEventListener('input', function(){ if (pfLabelEl.value.trim() !== pfForm.autoLabel) pfForm.autoLabel = ''; });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && favModal && !favModal.hidden){
+      if (pfAc.open) pfAcClose(); else closeFavModal();
+    }
+  });
+  document.addEventListener('pointerdown', function(e){
+    if (!pfAc.open) return;
+    var t = e.target;
+    if (pfAcEl && pfAcEl.contains(t)) return;
+    if (pfQEl && pfQEl === t) return;
+    pfAcClose();
+  }, true);
+  renderPlaceFavs();
 
   /* ---------- init ---------- */
   renderQfav();
