@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#FFFFFF">
 <title>모두의 이동</title>
-<meta name="description" content="모두의 이동 — 한 번에 여는 무료 길찾기·실시간 버스·예매 웹앱. 네이버지도·티맵·카카오맵·구글맵, 전국 500m 주변 정류장 실시간 도착, 택시·KTX·SRT·고속버스·항공권·공유이동·1탭 즐겨찾기.">
+<meta name="description" content="모두의 이동 — 한 번에 여는 무료 길찾기·실시간 버스·예매 웹앱. 네이버지도·티맵·카카오맵·구글맵, 전국 500m 주변 정류장 실시간 도착, 택시·KTX·SRT·고속버스·항공권·공유이동·1탭 자주 가는 장소.">
 <meta name="keywords" content="모두의 이동, 길찾기, 실시간 버스, 버스 도착정보, 네이버지도, 티맵, 카카오맵, KTX 예매, SRT 예매, 고속버스, 항공권, 공유킥보드, 렌터카">
 <link rel="canonical" href="https://hiddenniro.github.io/quick-navi/">
 <meta property="og:type" content="website">
@@ -24,7 +24,7 @@
 <meta name="twitter:description" content="길찾기 · 실시간 버스 · 예매, 앱 하나로 끝! 네이버지도·티맵·카카오맵·구글맵, 주변 정류장 실시간 도착, 택시·KTX·SRT·고속버스·항공권·공유이동을 한 번에 여는 무료 웹앱.">
 <meta name="twitter:image" content="https://hiddenniro.github.io/quick-navi/og-image.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"모두의 이동","url":"https://hiddenniro.github.io/quick-navi/","description":"한 번에 여는 무료 길찾기·실시간 버스·예매 웹앱. 네이버지도·티맵·카카오맵·구글맵, 전국 500m 주변 정류장 실시간 도착, 택시·KTX·SRT·고속버스·항공권·공유이동·1탭 즐겨찾기.","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"image":"https://hiddenniro.github.io/quick-navi/og-image.png"}
+{"@context":"https://schema.org","@type":"WebApplication","name":"모두의 이동","url":"https://hiddenniro.github.io/quick-navi/","description":"한 번에 여는 무료 길찾기·실시간 버스·예매 웹앱. 네이버지도·티맵·카카오맵·구글맵, 전국 500m 주변 정류장 실시간 도착, 택시·KTX·SRT·고속버스·항공권·공유이동·1탭 자주 가는 장소.","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"image":"https://hiddenniro.github.io/quick-navi/og-image.png"}
 </script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -293,7 +293,7 @@ input:focus, input:focus-visible{ outline:none; }
 .tab.is-active .tab-ic{ background:transparent; color:var(--teal); box-shadow:none; }
 .tab:active .tab-ic{ transform:scale(.94); }
 /* v16: 메뉴 순서 바꾸기 — 상단 4탭 아래 오른쪽 ‘⇄ 순서’ 버튼(탭 영역을 가리지 않음), 공유이동 섹션 제목 오른쪽 ‘⇄ 순서’ 버튼 */
-/* v25: ‘⇄ 순서’ 왼쪽 빈 줄에 1탭 즐겨찾기 칩 줄을 같은 한 줄로 묶음 — 화면 세로 높이 증가 0 */
+/* v25: ‘⇄ 순서’ 왼쪽 빈 줄에 1탭 자주 가는 장소 칩 줄을 같은 한 줄로 묶음 — 화면 세로 높이 증가 0 */
 .fav-row{ order:3; display:flex; align-items:center; gap:6px; margin:2px 0 0; min-width:0; }
 .fav-bar{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:6px; overflow-x:auto; overflow-y:hidden; padding:1px 0; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
 .fav-bar::-webkit-scrollbar{ display:none; }
@@ -322,7 +322,7 @@ input:focus, input:focus-visible{ outline:none; }
   color:var(--muted); font-family:inherit; font-size:14px; font-weight:700; letter-spacing:-.02em; cursor:pointer;
 }
 .tab-order-btn:active{ background:var(--field); }
-/* v25: 1탭 즐겨찾기 추가·편집 시트 */
+/* v25: 1탭 자주 가는 장소 추가·편집 시트 */
 .pf-sheet{ gap:10px; max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow-y:auto; }
 .pf-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .pf-close{ flex:none; width:40px; height:40px; border-radius:50%; border:0; background:var(--field); color:var(--muted); font-size:22px; font-weight:700; line-height:1; display:grid; place-items:center; cursor:pointer; }
@@ -1097,10 +1097,10 @@ body.share-fs-lock{ overflow:hidden !important; }
         <span class="tab-label">공유이동</span>
       </button>
     </nav>
-    <!-- v25: 1탭 즐겨찾기(장소+이동수단+앱) 칩 줄 + 작은 ‘+’ — 기존 ‘⇄ 순서’ 버튼과 같은 한 줄(오른쪽) -->
+    <!-- v25: 1탭 자주 가는 장소(장소+이동수단+앱) 칩 줄 + 작은 ‘+’ — 기존 ‘⇄ 순서’ 버튼과 같은 한 줄(오른쪽) / v45: 라벨 ‘즐겨찾기’ → ‘자주 가는 장소’ -->
     <div id="fav-row" class="fav-row">
-      <div id="fav-bar" class="fav-bar" role="group" aria-label="1탭 즐겨찾기"></div>
-      <button id="fav-add" class="fav-add" type="button" aria-haspopup="dialog" aria-controls="fav-modal" aria-label="즐겨찾기 추가"><span class="fav-add-plus" aria-hidden="true">+</span><span class="fav-add-txt">즐겨찾기</span></button>
+      <div id="fav-bar" class="fav-bar" role="group" aria-label="1탭 자주 가는 장소"></div>
+      <button id="fav-add" class="fav-add" type="button" aria-haspopup="dialog" aria-controls="fav-modal" aria-label="자주 가는 장소 추가"><span class="fav-add-plus" aria-hidden="true">+</span><span class="fav-add-txt">자주 가는 장소</span></button>
       <button id="tab-order-btn" class="tab-order-btn" type="button" aria-haspopup="dialog" aria-controls="tab-order-modal"><span aria-hidden="true">⇄</span> 순서</button>
     </div>
 
@@ -1350,16 +1350,16 @@ body.share-fs-lock{ overflow:hidden !important; }
     <button id="qf-done" class="install-close" type="button">완료</button>
   </div>
 </div>
-<!-- v25: 1탭 즐겨찾기(장소+이동수단+앱) 추가·편집 시트 — 저장 localStorage qn_place_favs_v1 (최대 12개) -->
+<!-- v25: 1탭 자주 가는 장소(장소+이동수단+앱) 추가·편집 시트 — 저장 localStorage qn_place_favs_v1 (최대 12개) -->
 <div id="fav-modal" class="install-modal" role="dialog" aria-modal="true" aria-labelledby="fav-modal-title" hidden>
   <div class="install-sheet pf-sheet">
     <div class="pf-head">
-      <p id="fav-modal-title" class="install-title">즐겨찾기 추가</p>
+      <p id="fav-modal-title" class="install-title">자주 가는 장소 추가</p>
       <button id="fav-close" class="pf-close" type="button" aria-label="닫기">×</button>
     </div>
     <div class="pf-sec">
       <p class="pf-label"><span>1. 장소</span></p>
-      <input id="pf-q" class="pf-input" type="search" inputmode="search" enterkeyhint="search" placeholder="장소 이름 (예: 수원역, 강남역)" aria-label="즐겨찾기 장소 검색" autocomplete="off">
+      <input id="pf-q" class="pf-input" type="search" inputmode="search" enterkeyhint="search" placeholder="장소 이름 (예: 수원역, 강남역)" aria-label="자주 가는 장소 검색" autocomplete="off">
       <div id="pf-ac" class="ac-drop pf-ac" role="listbox" aria-label="장소 추천" hidden></div>
       <div id="pf-chosen" class="pf-chosen" hidden></div>
       <button id="pf-from-dest" class="pf-dest" type="button">📍 현재 도착지 가져오기</button>
@@ -1376,9 +1376,9 @@ body.share-fs-lock{ overflow:hidden !important; }
     </div>
     <button id="pf-save" class="install-close pf-save" type="button">저장</button>
     <div class="pf-sec">
-      <p class="pf-label pf-list-title"><span>저장된 즐겨찾기</span><span id="pf-count" class="pf-count">0 / 12</span></p>
+      <p class="pf-label pf-list-title"><span>저장된 자주 가는 장소</span><span id="pf-count" class="pf-count">0 / 12</span></p>
       <div id="pf-list" class="pf-list"></div>
-      <p id="pf-list-empty" class="pf-empty">아직 저장된 즐겨찾기가 없어요.</p>
+      <p id="pf-list-empty" class="pf-empty">아직 저장된 자주 가는 장소가 없어요.</p>
     </div>
   </div>
 </div>
@@ -5742,36 +5742,43 @@ body.share-fs-lock{ overflow:hidden !important; }
     return ROUTE_KIND_LABEL[kind] || '';
   }
 
-  /* ---------- 공유이동수단 앱 바로 열기 (패키지 확인 완료) ---------- */
+  /* ---------- 공유이동수단 앱 바로 열기 (패키지 확인 완료) ----------
+     v45: 각 앱 공식 APK의 AndroidManifest.xml VIEW+BROWSABLE intent-filter에서 확인한 scheme·host를 그대로 넣습니다(추측 0).
+     · 따릉이 com.dki.spb_android(3.2.4) Startup: `bikeseoul://action` — host `action` 필수
+     · 지쿠 io.gbike.gcooter(3.4600.0) MainActivity: scheme-only `gbike`·`gcooter`·`io.gbike.gcooter`
+     · 빔 com.escooterapp(2.68.4) MainActivity: `ridebeam://www.ridebeam.com` (App Link https://deeplink.ridebeam.com)
+     · 스윙 com.co.swing(4.8.4) SchemeActivity: scheme-only `theswing`·`swing`, 앱 내부 딥링크 `theswing://maintab`
+     · 일레클 org.nine2one.elecle(4.8.2) SplashActivity: scheme-only `elecle`
+     · 카카오 T com.kakao.taxi: scheme-only `kakaot` (기존 · 실기기 확인됨) */
   var BIKE_APPS = {
     kakaot: { pkg: 'com.kakao.taxi', scheme: 'kakaot' },
-    ttareungi: { pkg: 'com.dki.spb_android', scheme: 'bikeseoul' },
-    gcoo: { pkg: 'io.gbike.gcooter', scheme: '' },
-    beam: { pkg: 'com.escooterapp', scheme: '' },
-    swing: { pkg: 'com.co.swing', scheme: '' },
-    elecle: { pkg: 'org.nine2one.elecle', scheme: '' }
+    ttareungi: { pkg: 'com.dki.spb_android', scheme: 'bikeseoul', open: 'action' },
+    gcoo: { pkg: 'io.gbike.gcooter', scheme: 'gbike' },
+    beam: { pkg: 'com.escooterapp', scheme: 'ridebeam', open: 'www.ridebeam.com' },
+    swing: { pkg: 'com.co.swing', scheme: 'theswing', open: 'maintab' },
+    elecle: { pkg: 'org.nine2one.elecle', scheme: 'elecle' }
   };
-  function appIntent(pkg, scheme){
+  function appIntent(pkg, scheme, open){
     var store = 'https://play.google.com/store/apps/details?id=' + pkg;
-    return 'intent://#Intent;' + (scheme ? 'scheme=' + scheme + ';' : '') + 'package=' + pkg + ';S.browser_fallback_url=' + enc(store) + ';end';
+    return 'intent://' + (open || '') + '#Intent;' + (scheme ? 'scheme=' + scheme + ';' : '') + 'package=' + pkg + ';S.browser_fallback_url=' + enc(store) + ';end';
   }
   Object.keys(bikeAppEls).forEach(function(k){
     var info = BIKE_APPS[k];
-    if (info) bikeAppEls[k].href = appIntent(info.pkg, info.scheme);
+    if (info) bikeAppEls[k].href = appIntent(info.pkg, info.scheme, info.open);
   });
 
   /* ---------- 카셰어링 · 렌터카 앱 바로 열기 (Google Play 스토어 패키지 직접 확인) ----------
      intent://#Intent;[scheme=…;]action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=…;S.browser_fallback_url=…;end
      · scheme는 공식 웹에서 확인된 앱만 넣습니다(SK렌터카 skrent, 카모아 carmore). 확인되지 않은 앱은 추측하지 않고 비웁니다. */
-  function storeIntent(pkg, scheme){
+  function storeIntent(pkg, scheme, open){
     var store = 'https://play.google.com/store/apps/details?id=' + pkg;
-    return 'intent://#Intent;' + (scheme ? 'scheme=' + scheme + ';' : '') +
+    return 'intent://' + (open || '') + '#Intent;' + (scheme ? 'scheme=' + scheme + ';' : '') +
       'action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;' +
       'package=' + pkg + ';S.browser_fallback_url=' + enc(store) + ';end';
   }
   var CAR_APPS = {
     socar: { pkg: 'socar.Socar', scheme: '' },              // 쏘카
-    greencar: { pkg: 'com.greencar', scheme: '' },          // 롯데렌터카 G car (구 그린카)
+    greencar: { pkg: 'com.greencar', scheme: 'greencar', open: 'main' }, // 롯데렌터카 G car — v45: 공식 APK(13.65.35) AndroidManifest AirBridgeActivity intent-filter `scheme=greencar`(host 제한 없음) + 앱 내부 딥링크 `greencar://main` 확인
     turucar: { pkg: 'kr.co.peaplecar', scheme: '' },        // 투루카 (피플카)
     lotterental: { pkg: 'com.kt.main', scheme: '' },        // 롯데렌터카 (마이카/티카/마이카세이브/비즈카/차방정)
     skrental: { pkg: 'com.skn.skrent', scheme: 'skrent' },  // SK렌터카 — 공식 웹(skcarrental.com) 앱 스킴 skrent
@@ -5779,7 +5786,7 @@ body.share-fs-lock{ overflow:hidden !important; }
   };
   Object.keys(carAppEls).forEach(function(k){
     var info = CAR_APPS[k];
-    if (info) carAppEls[k].href = storeIntent(info.pkg, info.scheme);
+    if (info) carAppEls[k].href = storeIntent(info.pkg, info.scheme, info.open);
   });
 
   /* ---------- 대중교통 예매·호출 앱 바로 열기 (v18: 실기기에서 Play 스토어로 빠지던 링크 전면 수정) ----------
@@ -6092,7 +6099,7 @@ body.share-fs-lock{ overflow:hidden !important; }
     b.addEventListener('click', function(){ startVoice(b.dataset.mic || state.tab, b); });
   });
 
-  /* ---------- v25: 1탭 즐겨찾기 (장소 + 이동수단 + 앱) — ‘⇄ 순서’ 왼쪽 한 줄 ----------
+  /* ---------- v25: 1탭 자주 가는 장소 (장소 + 이동수단 + 앱) — ‘⇄ 순서’ 왼쪽 한 줄 ----------
      저장: localStorage qn_place_favs_v1 — 최대 12개
        [{ id, label, placeName, lat, lng, mode:'car'|'bus'|'walk'|'bike', app:'naver'|'tmap'|'kakao'|'google' }]
      칩을 누르면 저장해 둔 이동수단·앱의 기존 공식 딥링크 빌더(carLinks/transitLinks/walkLinks/bikeLinks)로
@@ -6201,7 +6208,7 @@ body.share-fs-lock{ overflow:hidden !important; }
   }
   function paintFavAdd(){
     if (favRowEl) favRowEl.classList.toggle('has-favs', placeFavs.length > 0);
-    if (favAddBtn) favAddBtn.setAttribute('aria-label', placeFavs.length ? '즐겨찾기 추가' : '즐겨찾기 추가 — 자주 가는 곳을 저장하세요');
+    if (favAddBtn) favAddBtn.setAttribute('aria-label', placeFavs.length ? '자주 가는 장소 추가' : '자주 가는 장소 추가 — 자주 가는 곳을 저장하세요');
   }
   function renderPlaceFavs(){
     if (favBarEl){
@@ -6258,13 +6265,13 @@ body.share-fs-lock{ overflow:hidden !important; }
       edit.setAttribute('aria-label', it.label + ' 이름 바꾸기');
       edit.addEventListener('click', function(){ pfForm.editId = it.id; renderPfList(); });
       var del = mkEl('button', 'pf-item-btn pf-item-del', '✕'); del.type = 'button';
-      del.setAttribute('aria-label', it.label + ' 즐겨찾기 삭제');
+      del.setAttribute('aria-label', it.label + ' 자주 가는 장소에서 삭제');
       del.addEventListener('click', function(){
         placeFavs = placeFavs.filter(function(x){ return x.id !== it.id; });
         if (pfForm.editId === it.id) pfForm.editId = '';
         savePlaceFavs();
         renderPlaceFavs();
-        showToast('‘' + it.label + '’ 즐겨찾기를 지웠어요');
+        showToast('‘' + it.label + '’ 자주 가는 장소를 지웠어요');
       });
       item.appendChild(edit); item.appendChild(del);
       pfListEl.appendChild(item);
@@ -6441,7 +6448,7 @@ body.share-fs-lock{ overflow:hidden !important; }
   function pfSave(){
     var p = pfForm.place;
     if (!p){ showToast('장소를 먼저 골라 주세요'); if (pfQEl){ try { pfQEl.focus(); } catch(e){} } return; }
-    if (placeFavs.length >= PLACE_FAV_MAX){ showToast('즐겨찾기는 최대 ' + PLACE_FAV_MAX + '개까지 저장할 수 있어요'); return; }
+    if (placeFavs.length >= PLACE_FAV_MAX){ showToast('자주 가는 장소는 최대 ' + PLACE_FAV_MAX + '개까지 저장할 수 있어요'); return; }
     var label = (pfLabelEl && pfLabelEl.value.trim()) ? pfLabelEl.value.trim().slice(0, 12) : p.name.slice(0, 12);
     var mode = pfModeInfo(pfForm.mode).key;
     var app = pfForm.app;
@@ -6452,7 +6459,7 @@ body.share-fs-lock{ overflow:hidden !important; }
     savePlaceFavs();
     pfResetForm();
     renderPlaceFavs();
-    showToast('‘' + label + ' · ' + pfAppShort(app, mode) + '’ 즐겨찾기에 추가했어요');
+    showToast('‘' + label + ' · ' + pfAppShort(app, mode) + '’ 자주 가는 장소에 추가했어요');
   }
 
   if (favAddBtn) favAddBtn.addEventListener('click', openFavModal);
@@ -6705,7 +6712,7 @@ body.share-fs-lock{ overflow:hidden !important; }
       shareSheetBody.appendChild(shareKv('남은 자전거', bikes + '대'));
       shareSheetBody.appendChild(shareKv('거치대', racks + '대' + ((racks - bikes) > 0 ? ' · 빈 자리 ' + (racks - bikes) + '개' : '')));
       if (shareSheetReserve){
-        shareSheetReserve.href = appIntent('com.dki.spb_android', 'bikeseoul');
+        shareSheetReserve.href = appIntent(BIKE_APPS.ttareungi.pkg, BIKE_APPS.ttareungi.scheme, BIKE_APPS.ttareungi.open);
         shareSheetReserve.removeAttribute('target');
         shareSheetReserve.textContent = '따릉이에서 대여';
         shareSheetReserve.hidden = false;
@@ -6716,7 +6723,7 @@ body.share-fs-lock{ overflow:hidden !important; }
       gcNote.textContent = '차고지 위치 안내 (실시간 차량·요금은 앱에서 확인)';
       shareSheetBody.appendChild(gcNote);
       if (shareSheetReserve){
-        shareSheetReserve.href = storeIntent('com.greencar', '');
+        shareSheetReserve.href = storeIntent(CAR_APPS.greencar.pkg, CAR_APPS.greencar.scheme, CAR_APPS.greencar.open);
         shareSheetReserve.removeAttribute('target');
         shareSheetReserve.textContent = '그린카 열기';
         shareSheetReserve.hidden = false;
