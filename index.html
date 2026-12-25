@@ -777,6 +777,19 @@ input:focus, input:focus-visible{ outline:none; }
 .np-meta{ font-size:13px; font-weight:600; letter-spacing:-.01em; line-height:1.25; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .np-dist{ flex:none; display:inline-flex; align-items:center; justify-content:center; min-height:26px; padding:0 9px; border-radius:999px; background:var(--teal-soft); color:var(--accent-text); font-size:13.5px; font-weight:800; letter-spacing:-.01em; line-height:1; white-space:nowrap; }
 .near-note{ margin:0; padding:16px 12px; border-radius:16px; background:var(--card); color:var(--sub); font-size:14.5px; font-weight:600; line-height:1.4; text-align:center; word-break:keep-all; }
+/* ---------- v50: TourAPI 사진 카드(썸네일 72×72 · 진행 중 축제 뱃지 · 더 보기) ---------- */
+.near-place.tour-card{ align-items:center; gap:12px; min-height:92px; padding:10px 14px 10px 10px; }
+.near-place.tour-card .np-meta{ white-space:normal; overflow:visible; text-overflow:clip; line-height:1.3; }
+.tour-thumb{ flex:none; width:72px; height:72px; border-radius:12px; overflow:hidden; background:var(--field); display:grid; place-items:center; }
+.tour-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+.tour-thumb.is-none{ color:var(--sub); }
+.tour-none-txt{ font-size:12.5px; font-weight:800; letter-spacing:-.03em; color:var(--sub); white-space:nowrap; }
+.tour-badge{ display:inline-flex; align-items:center; height:20px; padding:0 7px; margin-left:5px; border-radius:999px; font-size:11.5px; font-weight:800; letter-spacing:-.02em; line-height:1; vertical-align:middle; white-space:nowrap; }
+.tour-badge.is-ongoing{ background:#FFEDD5; color:#C2410C; }
+.tour-badge.is-soon{ background:#DBEAFE; color:#1D4ED8; }
+.tour-badge.is-done{ background:var(--field); color:var(--muted); }
+.near-more{ width:100%; min-height:46px; border:0; border-radius:14px; background:var(--card); color:var(--accent-text); font-family:inherit; font-size:15px; font-weight:800; letter-spacing:-.02em; cursor:pointer; }
+.near-more:active{ background:var(--field); }
 .pm-badge{ flex:none; width:36px; height:36px; border-radius:11px; display:grid; place-items:center; color:#fff; font-size:17px; font-weight:800; line-height:1; }
 .pm-badge.naver{ background:#03C75A; }
 .pm-badge.kakao{ background:#FEE500; color:#3B2A00; }
@@ -840,6 +853,9 @@ input:focus, input:focus-visible{ outline:none; }
   letter-spacing:-.02em; white-space:nowrap; cursor:pointer;
 }
 .live-more:active{ background:var(--field); }
+/* v50: 목록 아래 풀폭 [N곳 더 보기 ▾ / 접기 ▴] 버튼 (1.5km 20→40곳) */
+.live-more-full{ width:100%; min-height:46px; border:0; border-radius:14px; background:var(--card); color:var(--accent-text); font-family:inherit; font-size:15px; font-weight:800; letter-spacing:-.02em; cursor:pointer; }
+.live-more-full:active{ background:var(--field); }
 /* v47: 주변 정류장 ‘운행 중만’ 토글 칩 (기본 켜짐 — 실시간 도착 버스가 0대인 정류장은 숨김) */
 .live-active{
   position:relative; flex:none; display:inline-flex; align-items:center; gap:4px;
@@ -854,6 +870,18 @@ input:focus, input:focus-visible{ outline:none; }
 .live-active.is-on{ background:var(--teal-soft); border-color:transparent; color:var(--teal-deep); }
 .live-active.is-on .live-active-dot{ background:var(--teal); }
 .live-active:active{ background:var(--field); }
+/* v50: 주변 정류장 반경 조절 알약 — 누르면 200m → 500m → 1km → 1.5km 순환 (기본 500m) */
+.live-radius{
+  position:relative; flex:none; display:inline-flex; align-items:center; gap:2px;
+  height:30px; padding:0 8px; margin-left:4px; border-radius:999px;
+  border:1px solid transparent; background:var(--teal-soft); color:var(--teal-deep);
+  font-family:inherit; font-size:12.5px; font-weight:800; letter-spacing:-.02em;
+  line-height:1; white-space:nowrap; cursor:pointer;
+  transition:background .15s ease, transform .06s ease;
+}
+.live-radius::after{ content:''; position:absolute; left:-1px; right:-1px; top:-7px; bottom:-7px; }
+.live-radius .live-radius-caret{ font-size:10px; line-height:1; opacity:.8; }
+.live-radius:active{ background:var(--field); transform:scale(.96); }
 .stop-item{ display:flex; flex-direction:column; gap:6px; }
 .stop-card{
   width:100%; min-height:56px; padding:10px 12px; display:flex; align-items:center; gap:10px; text-align:left;
@@ -1087,9 +1115,11 @@ input:focus, input:focus-visible{ outline:none; }
   .bike-more{ min-height:36px; font-size:13.5px; }
   /* v47: 좁은 화면(320px)에서도 주변 정류장 헤더 한 줄 — 운행 중만·N곳 더·실시간·새로고침을 살짝 줄임 */
   .live-cap{ font-size:14px; }
+  .live-radius{ height:28px; padding:0 6px; margin-left:2px; font-size:11px; }
   .live-active{ height:28px; padding:0 6px; gap:3px; font-size:11px; }
   .live-active .live-active-dot{ width:6px; height:6px; }
   .live-more{ min-height:30px; padding:0 7px; font-size:12.5px; }
+  .live-more-full{ min-height:42px; font-size:14px; }
   .live-sync{ font-size:11.5px; padding:0 4px; gap:3px; }
   .live-refresh{ width:34px; height:34px; }
   .app-grid.cols6{ gap:4px; }
@@ -1406,14 +1436,15 @@ body.share-fs-lock{ overflow:hidden !important; }
         <button id="fav-save" class="mini" type="button" hidden>☆ 현재 검색어 저장</button>
       </div>
       <p id="nav-status" class="status is-empty" aria-live="polite"></p>
-      <!-- v48: 자동차 탭 중복 지도 버튼 4개(네이버지도·티맵·카카오내비·구글맵) 제거 → ‘내 근처 가볼 만한 곳’ 카드 리스트로 교체
-           (무료 카카오 로컬 카테고리 검색 AT4·CT1·CE7 · 카드 탭 → 자동차 길안내 직행 · 선호 앱 없으면 첫 방문 ‘어느 지도 앱으로 바로 열까요?’ 시트) -->
+      <!-- v50: ‘내 근처 가볼 만한 곳’ — TourAPI 4.0(Worker /tour) 한국관광공사 실제 사진 + 현재 시·군·구 안의 명소(12)·축제·행사(15)·문화시설(14)
+           · 필터 칩 전체 | 명소 | 축제·행사 | 문화시설 · 카드 탭 → 자동차 길안내 직행(선호 앱 없으면 첫 방문 시트) -->
       <section id="near-car" class="near-box" aria-labelledby="near-car-title">
         <p id="near-car-title" class="sec-label near-label"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>내 근처 가볼 만한 곳</span><span id="near-car-src" class="near-src" hidden>수원시청 기준</span></p>
         <div id="near-car-chips" class="near-chips" role="group" aria-label="가볼 만한 곳 분류">
           <button type="button" class="near-chip is-on" data-near-cat="all" aria-pressed="true">전체</button>
-          <button type="button" class="near-chip" data-near-cat="sight" aria-pressed="false">명소·문화</button>
-          <button type="button" class="near-chip" data-near-cat="cafe" aria-pressed="false">카페·휴식</button>
+          <button type="button" class="near-chip" data-near-cat="sight" aria-pressed="false">명소</button>
+          <button type="button" class="near-chip" data-near-cat="festival" aria-pressed="false">축제·행사</button>
+          <button type="button" class="near-chip" data-near-cat="culture" aria-pressed="false">문화시설</button>
         </div>
         <div id="near-car-list" class="near-list"></div>
       </section>
@@ -3018,7 +3049,7 @@ body.share-fs-lock{ overflow:hidden !important; }
       state.busNearby = loc;
       notices.bus = '';
       refresh();
-      if (!(busLive.mode === 'nearby' && busLive.nearKey === stopLocKey(loc))) loadNearbyStops(loc);
+      if (!(busLive.mode === 'nearby' && busLive.nearKey === stopLocKey(loc) + '|' + busRadius)) loadNearbyStops(loc);
       else renderBusLive();
     } else if (!busy.nearby && nearbyBtn){
       nearbyBtn.click();
@@ -4597,6 +4628,73 @@ body.share-fs-lock{ overflow:hidden !important; }
   }
   /* 주변 정류장(nearby) 모드에서만 적용 — 검색어 정류장 목록은 기존 그대로 */
   function busActiveFilterOn(){ return busActiveOnly && busLive.mode === 'nearby'; }
+
+  /* v50: 주변 정류장 반경 조절 — 200m · 500m · 1km · 1.5km (localStorage qn_bus_radius_v1 · 기본 500m)
+     · 업스트림(경기도 getBusStationAroundListv2 · TAGO getCrdntPrxmtSttnList)은 500m 고정이라
+       넓은 반경은 500m 오프셋 중심을 여러 곳 조회해 합치고(stationId·nodeid 중복 제거) 거리순으로 정렬한다
+     · 200m·500m: 중앙 1회 · 1km: 중앙+동서남북 500m 4곳 · 1.5km: +동서남북 1000m 4곳+대각 707m 4곳
+     · 오프셋은 TAGO /stops(일 10,000건)만 — 경기도 정류소 조회(일 1,000건)는 중앙 1회만 */
+  var BUS_RADIUS_KEY = 'qn_bus_radius_v1';
+  var BUS_RADII = [200, 500, 1000, 1500];
+  function loadBusRadius(){
+    try { var v = Number(localStorage.getItem(BUS_RADIUS_KEY)); if (BUS_RADII.indexOf(v) >= 0) return v; } catch(e){}
+    return 500;
+  }
+  var busRadius = loadBusRadius();
+  function saveBusRadius(){ try { localStorage.setItem(BUS_RADIUS_KEY, String(busRadius)); } catch(e){} }
+  function busRadiusLabel(m){ return m >= 1000 ? ((m / 1000) + 'km') : (m + 'm'); }
+  function busRadiusLimit(){ return busRadius >= 1500 ? 40 : busRadius >= 1000 ? 20 : 12; }   /* 200m·500m 12곳 · 1km 20곳 · 1.5km 40곳(처음 20곳 + [N곳 더]) */
+  function busRadiusNextLabel(){ var i = BUS_RADII.indexOf(busRadius); return busRadiusLabel(BUS_RADII[(i + 1) % BUS_RADII.length]); }
+  /* 반경별 조회 중심 좌표 — c(중앙) + 500m 오프셋(동서남북) + 1.5km만 1000m 오프셋 4곳·대각 707m 4곳 */
+  function busOffsetCenters(loc, radius){
+    var out = [{ lat: loc.lat, lng: loc.lng, c: 'c' }];
+    if (radius <= 500) return out;
+    var dLat = 1 / 111320;
+    var dLng = 1 / (111320 * Math.cos(loc.lat * Math.PI / 180));
+    function add(tag, dn, de){ out.push({ lat: loc.lat + dn * dLat, lng: loc.lng + de * dLng, c: tag }); }
+    add('n500', 500, 0); add('s500', -500, 0); add('e500', 0, 500); add('w500', 0, -500);
+    if (radius >= 1500){
+      add('n1000', 1000, 0); add('s1000', -1000, 0); add('e1000', 0, 1000); add('w1000', 0, -1000);
+      add('ne707', 500, 500); add('nw707', 500, -500); add('se707', -500, 500); add('sw707', -500, -500);
+    }
+    return out;
+  }
+  function cycleBusRadius(){
+    var i = BUS_RADII.indexOf(busRadius);
+    busRadius = BUS_RADII[(i + 1) % BUS_RADII.length];
+    saveBusRadius();
+    if (busLive.mode === 'nearby'){
+      var l = searchLoc() || state.busNearby;
+      if (l) loadNearbyStops(l);
+      else renderBusLive();
+    } else renderBusLive();
+  }
+  /* 10분 캐시 — 같은 위치·반경이면 다시 호출하지 않는다 (localStorage · 최대 6개) */
+  var BUS_NEAR_CACHE_KEY = 'qn_bus_near_cache_v1';
+  var BUS_NEAR_CACHE_TTL = 10 * 60 * 1000;
+  var busNearCache = null;
+  function busNearCacheAll(){
+    if (busNearCache) return busNearCache;
+    busNearCache = {};
+    try { var o = JSON.parse(localStorage.getItem(BUS_NEAR_CACHE_KEY) || '{}'); if (o && typeof o === 'object') busNearCache = o; } catch(e){ busNearCache = {}; }
+    return busNearCache;
+  }
+  function busNearCacheKey(loc, radius){ return stopLocKey(loc) + '|' + radius; }
+  function busNearCacheGet(loc, radius){
+    var all = busNearCacheAll(), e = all[busNearCacheKey(loc, radius)];
+    if (!e || !isFinite(e.at) || (Date.now() - e.at) > BUS_NEAR_CACHE_TTL || !Array.isArray(e.stops)) return null;
+    return e.stops;
+  }
+  function busNearCacheSet(loc, radius, stops){
+    var all = busNearCacheAll();
+    all[busNearCacheKey(loc, radius)] = { at: Date.now(), stops: stops };
+    var keys = Object.keys(all);
+    if (keys.length > 6){
+      keys.sort(function(a, b){ return (all[a].at || 0) - (all[b].at || 0); });
+      keys.slice(0, keys.length - 6).forEach(function(k){ delete all[k]; });
+    }
+    try { localStorage.setItem(BUS_NEAR_CACHE_KEY, JSON.stringify(all)); } catch(e){}
+  }
   /* 도착 정보 상태: 아직 모르면(불러오는 중·실패) 숨기지 않고 남겨 깜짝임 방지, 조회 완료 후 0대면 숨김 */
   function busStopOff(stop){
     var a = stop && busLive.arrivals[stop.key];
@@ -4715,7 +4813,7 @@ body.share-fs-lock{ overflow:hidden !important; }
   function autoNearbyStops(){
     var loc = searchLoc();
     if (!loc) return false;
-    var key = stopLocKey(loc);
+    var key = stopLocKey(loc) + '|' + busRadius;   /* v50: 위치 + 반경이 같은 때만 재사용 */
     autoNearbySubway();   /* v36: 같은 위치 기준 주변 지하철역도 함께 */
     if (busLive.mode === 'nearby' && busLive.nearKey === key &&
         (busLive.status === 'loading' || busLive.status === 'ok' || busLive.status === 'empty')) return false;
@@ -4724,7 +4822,7 @@ body.share-fs-lock{ overflow:hidden !important; }
   }
   /* 경기(/gg-stops) + TAGO(/stops) 정류소 병합: 같은 정류소(statusId·좌표 일치)는 경기 stationId를 남기고 TAGO 도시코드·노드ID를 보강
      → 직선거리(Haversine) 오름차순으로 가까운 12곳 (v22: 6 → 12) */
-  function mergeStops(ggList, tagoList, loc){
+  function mergeStops(ggList, tagoList, loc, radius, limit){
     var out = [], byId = {};
     function add(s){
       if (!s || !s.name) return;
@@ -4782,31 +4880,50 @@ body.share-fs-lock{ overflow:hidden !important; }
       }
     });
     kept.sort(function(a, b){ return a.dist - b.dist; });
-    return kept.slice(0, 12);   // v22: 6 → 12 (펼쳤을 때 최대 12곳)
+    /* v50: 고른 반경(radius) 안만 — 200m·500m는 최대 12곳, 1km·1.5km는 최대 20곳 */
+    if (radius) kept = kept.filter(function(x){ return typeof x.dist === 'number' && isFinite(x.dist) && x.dist <= radius; });
+    return kept.slice(0, limit || 12);   // v22: 6 → 12 · v50: limit 인자(12/20)
   }
-  function loadNearbyStops(loc){
+  function loadNearbyStops(loc, force){
     resetBusLive('nearby', '');
-    busLive.nearKey = stopLocKey(loc);
+    busLive.nearKey = stopLocKey(loc) + '|' + busRadius;
     var seq = busLive.seq;
     busLive.status = 'loading';
+    busLive.radius = busRadius;
     renderBusLive();
+    var cached = force ? null : busNearCacheGet(loc, busRadius);
+    if (cached){
+      busLive.stops = cached;
+      busLive.status = cached.length ? 'ok' : 'empty';
+      renderBusLive();
+      return Promise.resolve();
+    }
+    var centers = busOffsetCenters(loc, busRadius);
     var ggP = busFetchJson('/gg-stops?x=' + loc.lng.toFixed(6) + '&y=' + loc.lat.toFixed(6)).then(function(j){
       var mb = j && j.response && j.response.msgBody;
       return asArray(mb && mb.busStationAroundList);
     }, function(){ return null; });
-    var tgP = busFetchJson('/stops?lat=' + loc.lat.toFixed(6) + '&lng=' + loc.lng.toFixed(6)).then(function(j){
-      var b = j && j.response && j.response.body;
-      return asArray(b && b.items && b.items.item);
-    }, function(){ return null; });
-    return Promise.all([ggP, tgP]).then(function(r){
+    /* v50: 중앙 + 오프셋 TAGO /stops 병렬 조회 (오프셋은 경기도 정류소 조회 한도 보호를 위해 TAGO만) */
+    var tgPs = centers.map(function(c){
+      return busFetchJson('/stops?lat=' + c.lat.toFixed(6) + '&lng=' + c.lng.toFixed(6) + '&numOfRows=50').then(function(j){
+        var b = j && j.response && j.response.body;
+        return asArray(b && b.items && b.items.item);
+      }, function(){ return null; });
+    });
+    return Promise.all([ggP].concat(tgPs)).then(function(r){
       if (seq !== busLive.seq) return;
-      if (r[0] === null && r[1] === null){
+      var gg = r[0], tgLists = r.slice(1);
+      var allFailed = (gg === null);
+      var tgAll = [];
+      tgLists.forEach(function(l){ if (l === null) return; allFailed = false; if (l.length) tgAll = tgAll.concat(l); });
+      if (allFailed){
         busLive.status = 'error'; busLive.stops = [];
         renderBusLive();
         return;
       }
-      busLive.stops = mergeStops(r[0] || [], r[1] || [], loc);
+      busLive.stops = mergeStops(gg || [], tgAll, loc, busRadius, busRadiusLimit());
       busLive.status = busLive.stops.length ? 'ok' : 'empty';
+      if (busLive.stops.length) busNearCacheSet(loc, busRadius, busLive.stops);
       renderBusLive();
     });
   }
@@ -5506,14 +5623,14 @@ body.share-fs-lock{ overflow:hidden !important; }
     if (need) loadArrivals(s, true);
     else renderBusLive();
   }
-  /* v19: 첫 화면에 보여 줄 주변 정류장 수 — 200m 이내 정류장 전부(v22: 최대 12곳). 0곳이면 가장 가까운 2곳. stops는 거리 오름차순 */
+  /* v50: 고른 반경 안 정류장 — 200m·500m 최대 12곳 · 1km 20곳 · 1.5km는 처음 20곳 + [N곳 더] 펼침(최대 40곳) */
+  function nearbyBaseShown(){ return busRadius >= 1000 ? 20 : 12; }
   function nearbyShownCount(list){
     var stops = list || busFilteredStops();
-    var n = 0;
-    stops.forEach(function(s){ if (s && typeof s.dist === 'number' && isFinite(s.dist) && s.dist <= NEAR_RADIUS_M) n++; });
-    return n > 0 ? n : Math.min(NEAR_PREVIEW, stops.length);
+    if (busLive.expanded) return stops.length;
+    return Math.min(stops.length, nearbyBaseShown());
   }
-  function nearbyHiddenCount(){ var list = busFilteredStops(); return Math.max(0, list.length - nearbyShownCount(list)); }
+  function nearbyHiddenCount(){ var list = busFilteredStops(); return Math.max(0, list.length - Math.min(list.length, nearbyBaseShown())); }
   function renderBusLive(){
     if (!busLiveEl) return;
     /* v12: 길찾기(route) 모드에서도 주변 정류장 실시간 목록을 보여 줍니다 */
@@ -5533,6 +5650,18 @@ body.share-fs-lock{ overflow:hidden !important; }
       ? ('실시간 버스 · ‘' + busLive.keyword + '’ 정류장')
       : '주변 정류장';
     head.appendChild(mkEl('span', 'live-cap', capText));
+    /* v50: ‘주변 정류장’ 옆 반경 조절 알약 — 누르면 200m → 500m → 1km → 1.5km 순환 */
+    if (busLive.mode === 'nearby'){
+      var radBtn = mkEl('button', 'live-radius');
+      radBtn.type = 'button';
+      radBtn.id = 'bus-radius';
+      radBtn.setAttribute('aria-label', '주변 정류장 반경 ' + busRadiusLabel(busRadius) + ' · 누르면 ' + busRadiusNextLabel());
+      radBtn.title = '반경 ' + busRadiusLabel(busRadius) + ' · 누르면 ' + busRadiusNextLabel();
+      radBtn.appendChild(mkEl('span', 'live-radius-txt', busRadiusLabel(busRadius)));
+      radBtn.appendChild(mkEl('span', 'live-radius-caret', '▾'));
+      radBtn.addEventListener('click', function(e){ e.stopPropagation(); cycleBusRadius(); });
+      head.appendChild(radBtn);
+    }
     /* v30: 헤더 오른쪽 도구 묶음 — [운행 중만] · [N곳 더] · [● 실시간/일시정지] · [↻ 새로고침] */
     var tools = mkEl('span', 'live-tools');
     /* v47: 주변 정류장 헤더 오른쪽 ‘운행 중만’ 토글 칩(기본 켜짐) */
@@ -5547,16 +5676,6 @@ body.share-fs-lock{ overflow:hidden !important; }
       activeBtn.appendChild(mkEl('span', 'live-active-txt', '운행 중만'));
       activeBtn.addEventListener('click', function(e){ e.stopPropagation(); toggleBusActiveOnly(); });
       tools.appendChild(activeBtn);
-    }
-    if (busLive.mode === 'nearby' && busLive.status === 'ok' && nearbyHiddenCount() > 0){
-      var moreStops = mkEl('button', 'live-more', busLive.expanded ? '접기' : (nearbyHiddenCount() + '곳 더'));
-      moreStops.type = 'button';
-      moreStops.setAttribute('aria-label', busLive.expanded ? '주변 정류장 접기' : '주변 정류장 ' + nearbyHiddenCount() + '곳 더 보기');
-      moreStops.addEventListener('click', function(){
-        busLive.expanded = !busLive.expanded;
-        renderBusLive();
-      });
-      tools.appendChild(moreStops);
     }
     /* v30: 작고 은은한 자동 갱신 배지 — 평소 ● 실시간(v38: 60초마다 서버 싱크), 탭하면 일시정지 ↔ 재개 */
     var syncBtn = mkEl('button', 'live-sync' + (busSync.on ? '' : ' is-off'));
@@ -5576,7 +5695,7 @@ body.share-fs-lock{ overflow:hidden !important; }
     lrf.addEventListener('click', function(){
       busSync.lastAt = Date.now();   // v30: 수동 새로고침 → 자동 동기화 카운트다운 리셋
       if (busLive.mode === 'keyword' && busLive.keyword) loadStopsByKeyword(busLive.keyword);
-      else { var l = searchLoc() || state.busNearby; if (l) loadNearbyStops(l); }
+      else { var l = searchLoc() || state.busNearby; if (l) loadNearbyStops(l, true); }
     });
     tools.appendChild(lrf);
     head.appendChild(tools);
@@ -5633,6 +5752,15 @@ body.share-fs-lock{ overflow:hidden !important; }
       if (open) item.appendChild(buildArrivalPanel(s));
       busLiveEl.appendChild(item);
     });
+    /* v50: 접힌 정류장 펼치기(1.5km 20→40곳) — 헤더가 2줄로 넘치지 않게 목록 아래 풀폭 버튼으로 (구 헤더 [N곳 더] 알약 대체) */
+    if (busLive.mode === 'nearby' && busLive.status === 'ok' && nearbyHiddenCount() > 0){
+      var moreBtn = mkEl('button', 'live-more-full', busLive.expanded ? '접기 ▴' : (nearbyHiddenCount() + '곳 더 보기 ▾'));
+      moreBtn.type = 'button';
+      moreBtn.id = 'bus-more';
+      moreBtn.setAttribute('aria-label', busLive.expanded ? '주변 정류장 접기' : '주변 정류장 ' + nearbyHiddenCount() + '곳 더 보기');
+      moreBtn.addEventListener('click', function(){ busLive.expanded = !busLive.expanded; renderBusLive(); });
+      busLiveEl.appendChild(moreBtn);
+    }
     /* v17: 보이는 카드만 도착정보를 미리 받아 이름 옆에 종점 방면을 채웁니다 (기본 200m 이내 · 펼치면 나머지, 최대 12곳)
        v39: 앞 3곳 즉시 → 나머지는 유휴 시간에 2곳씩 순차 조회, 도착 시 카드 한 장만 부분 갱신 */
     cacheBusCountdown();
@@ -6215,7 +6343,7 @@ body.share-fs-lock{ overflow:hidden !important; }
     if (mode === 'stop'){
       if (state.q) loadStopsByKeyword(state.q);
       else if (state.busNearby){
-        var sameKey = (busLive.mode === 'nearby' && busLive.nearKey === stopLocKey(state.busNearby) &&
+        var sameKey = (busLive.mode === 'nearby' && busLive.nearKey === stopLocKey(state.busNearby) + '|' + busRadius &&
                        (busLive.status === 'loading' || busLive.status === 'ok' || busLive.status === 'empty'));
         if (!sameKey) loadNearbyStops(state.busNearby);
       }
@@ -7497,12 +7625,15 @@ body.share-fs-lock{ overflow:hidden !important; }
      - 같은 위치 키면 캐시 재사용 · 출발지/내 위치가 바뀌면 다시 조회
      ===================================================================== */
   var NEAR_FALLBACK = { lat: 37.2635, lng: 127.0286 };
-  var NEAR_CAR_RADII = { AT4: 10000, CT1: 10000, CE7: 5000 };
-  var NEAR_CAR_MAX = { all: 9, sight: 8, cafe: 8 };
+  /* v50: 자동차 탭 ‘내 근처 가볼 만한 곳’ — TourAPI 4.0(Worker /tour) · 현재 시·군·구 안의 명소(12)·축제/행사(15)·문화시설(14) */
+  var NEAR_TOUR_FIRST = 8;                  /* 처음 보여 줄 카드 수 */
+  var NEAR_TOUR_STEP = 12;                  /* ‘더 보기’ 한 번에 더 보여 줄 수 */
+  var NEAR_TOUR_TTL = 10 * 60 * 1000;       /* 10분 캐시 (Worker /tour 600초 캐시와 같은 주기) */
+  var nearTourCache = {};                   /* 'region|district' → { at, data } */
   var NEAR_PARK_MAX = 8;
   var NEAR_PARK_RADII = [3000, 6000];
   var nearState = {
-    car: { key: '', loc: null, cat: 'all', data: null, status: 'idle', seq: 0 },
+    car: { key: '', loc: null, cat: 'all', data: null, status: 'idle', seq: 0, district: '', region: '', shown: NEAR_TOUR_FIRST, errMsg: '' },
     walk: { key: '', loc: null, data: null, status: 'idle', seq: 0 }
   };
   var nearWaitTimer = 0;
@@ -7651,13 +7782,15 @@ body.share-fs-lock{ overflow:hidden !important; }
     }
     return out;
   }
+  /* v50: 고른 칩의 타입만 거리순 목록에서 추림 — 전체는 명소·축제·문화시설을 거리순으로 섞어서 */
   function nearCarItems(cat){
     var d = nearState.car.data;
     if (!d) return [];
-    var max = NEAR_CAR_MAX[cat] || NEAR_CAR_MAX.all;
-    if (cat === 'cafe') return (d.CE7 || []).slice(0, max);
-    if (cat === 'sight') return nearMix([d.AT4 || [], d.CT1 || []], max);
-    return nearMix([d.AT4 || [], d.CT1 || [], d.CE7 || []], max);
+    var arr = d.items || [];
+    if (cat === 'sight') return arr.filter(function(x){ return x.type === '12'; });
+    if (cat === 'festival') return arr.filter(function(x){ return x.type === '15'; });
+    if (cat === 'culture') return arr.filter(function(x){ return x.type === '14'; });
+    return arr;
   }
   function nearParkOk(it){
     var c = it.cat || '';
@@ -7676,6 +7809,107 @@ body.share-fs-lock{ overflow:hidden !important; }
     return nearDedupe(uniq, 60).slice(0, NEAR_PARK_MAX).map(function(it){
       it.kind = nearKind('PARK', it.cat); it.gu = nearDistrict(it.addr); return it;
     });
+  }
+
+  /* ---------- v50: TourAPI 4.0(Worker /tour) — 현재 시·군·구 안의 명소·축제·문화시설 ---------- */
+  function tourKindLabel(type){ return type === '15' ? '축제' : type === '14' ? '문화시설' : '명소'; }
+  /* 주소('경기도 용인시 처인구 …') → 구(있으면) 아니면 시·군 */
+  function tourAddrGu(addr){
+    var t = String(addr || '').split(/\s+/).filter(Boolean), i;
+    for (i = 1; i < t.length; i++){ if (/구$/.test(t[i]) && !/광역시$/.test(t[i])) return t[i]; }
+    for (i = 1; i < t.length; i++){ if (/(시|군)$/.test(t[i])) return t[i]; }
+    return '';
+  }
+  /* 카카오 역지오코딩 주소 → { region: 시도, district: 시·군·구 } — 예 '경기도 용인시 처인구 …' → 경기도 / 용인시 */
+  function tourParseDistrict(addr){
+    var t = String(addr || '').trim().split(/\s+/).filter(Boolean);
+    if (!t.length) return { region: '', district: '' };
+    var region = t[0], district = '';
+    if (/특별자치시$/.test(region)) district = region;   /* 세종특별자치시 */
+    else {
+      for (var i = 1; i < t.length; i++){
+        if (/(시|군|구)$/.test(t[i]) && !/(특별시|광역시|특별자치시)$/.test(t[i])){ district = t[i]; break; }
+      }
+    }
+    return { region: region, district: district };
+  }
+  function tourTodayYmd(){
+    var d = new Date();
+    return '' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+  }
+  /* 축제 상태 — 진행 중(ongoing) / 예정(soon) / 종료(done) / 날짜 모름('') */
+  function tourFestStatus(it){
+    if (!it || !it.start || !it.end) return '';
+    var t = tourTodayYmd();
+    if (t >= it.start && t <= it.end) return 'ongoing';
+    if (t < it.start) return 'soon';
+    return 'done';
+  }
+  function tourFestDates(it){
+    if (!it || !it.start || !it.end) return '';
+    var y1 = it.start.slice(0, 4), y2 = it.end.slice(0, 4);
+    var a = y1 + '.' + it.start.slice(4, 6) + '.' + it.start.slice(6, 8);
+    var b = y2 + '.' + it.end.slice(4, 6) + '.' + it.end.slice(6, 8);
+    if (it.start === it.end) return a;
+    if (y1 === y2) return a + '~' + it.end.slice(4, 6) + '.' + it.end.slice(6, 8);
+    return a + '~' + b;
+  }
+  /* /tour 응답 → 카드용 목록 (출발지 기준 거리 계산 + 가까운 순 정렬) */
+  function nearTourPrep(j, loc){
+    var items = (j && Array.isArray(j.items)) ? j.items : [];
+    var out = [];
+    items.forEach(function(x){
+      if (!x || !x.title) return;
+      var lat = Number(x.lat), lng = Number(x.lng);
+      if (!isFinite(lat) || !isFinite(lng)) return;
+      var d = haversine(loc.lat, loc.lng, lat, lng);
+      var type = String(x.type || '12');
+      out.push({
+        id: String(x.id || ''), type: type,
+        name: String(x.title || ''), title: String(x.title || ''),
+        kind: tourKindLabel(type), gu: tourAddrGu(x.addr),
+        addr: String(x.addr || ''), cat: '', area: '', sub: '',
+        lat: lat, lng: lng, dist: isFinite(d) ? Math.round(d) : null,
+        image: x.image || '', thumb: x.thumb || x.image || '', tel: x.tel || '',
+        start: x.start || '', end: x.end || ''
+      });
+    });
+    out.sort(function(a, b){ return (a.dist === null ? 1e9 : a.dist) - (b.dist === null ? 1e9 : b.dist); });
+    return { district: j.district || '', region: j.region || '', counts: j.counts || {}, items: out };
+  }
+  function nearBuildTourCard(it, onClick){
+    var b = mkEl('button', 'near-place tour-card');
+    b.type = 'button';
+    b.dataset.tourId = it.id; b.dataset.tourType = it.type;
+    var dt = fmtDist(it.dist);
+    var stt = it.type === '15' ? tourFestStatus(it) : '';
+    var badge = stt === 'ongoing' ? '진행 중' : stt === 'soon' ? '예정' : stt === 'done' ? '종료' : '';
+    b.setAttribute('aria-label', it.name + ' · ' + it.kind + (it.gu ? ' · ' + it.gu : '') + (badge ? ' · ' + badge : '') + (dt ? ' · ' + dt : '') + ' · 길안내');
+    var th = mkEl('span', 'tour-thumb' + (it.thumb ? '' : ' is-none'));
+    if (it.thumb){
+      var img = document.createElement('img');
+      img.src = it.thumb; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+      img.setAttribute('referrerpolicy', 'no-referrer');
+      img.addEventListener('error', function(){
+        th.classList.add('is-none'); th.innerHTML = '';
+        th.appendChild(mkEl('span', 'tour-none-txt', it.kind));
+      });
+      th.appendChild(img);
+    } else {
+      th.appendChild(mkEl('span', 'tour-none-txt', it.kind));
+    }
+    b.appendChild(th);
+    var main = mkEl('span', 'np-main');
+    var nm = mkEl('span', 'np-name', it.name);
+    if (badge) nm.appendChild(mkEl('span', 'tour-badge is-' + stt, badge));
+    main.appendChild(nm);
+    var meta = it.kind + (it.gu ? ' · ' + it.gu : '');
+    if (it.type === '15' && tourFestDates(it)) meta += ' · ' + tourFestDates(it);
+    main.appendChild(mkEl('span', 'np-meta', meta));
+    b.appendChild(main);
+    if (dt) b.appendChild(mkEl('span', 'np-dist', dt));
+    b.addEventListener('click', onClick);
+    return b;
   }
 
   function nearPaintChips(){
@@ -7708,16 +7942,38 @@ body.share-fs-lock{ overflow:hidden !important; }
   }
   function nearPaintCar(){
     var st = nearState.car, el = $('#near-car-list'), src = $('#near-car-src');
-    if (src) src.hidden = !(st.loc && st.loc.fb && st.status === 'ok');
+    if (src){
+      if (st.district && st.status !== 'error'){ src.hidden = false; src.textContent = st.district + (st.loc && st.loc.fb ? ' · 수원시청 기준' : ''); }
+      else { src.hidden = true; src.textContent = ''; }
+    }
     if (!el) return;
-    if (st.status === 'loading' || st.status === 'idle'){ nearNote(el, '주변 가볼 만한 곳을 찾는 중…'); return; }
-    if (st.status !== 'ok' || !st.data){ nearNote(el, '주변 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.'); return; }
+    if (st.status === 'loading' || st.status === 'idle'){
+      nearNote(el, st.district ? (st.district + ' 가볼 만한 곳을 찾는 중…') : '주변 가볼 만한 곳을 찾는 중…');
+      return;
+    }
+    if (st.status !== 'ok' || !st.data){
+      nearNote(el, st.errMsg || '주변 관광정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.');
+      return;
+    }
     var items = nearCarItems(st.cat);
-    if (!items.length){ nearNote(el, '근처에 가볼 만한 곳을 찾지 못했어요.'); return; }
+    if (!items.length){
+      nearNote(el, st.district + (st.cat === 'festival' ? '에 등록된 축제·행사가 없어요.'
+        : st.cat === 'culture' ? '에서 문화시설을 찾지 못했어요.'
+        : st.cat === 'sight' ? '에서 명소를 찾지 못했어요.' : '에서 가볼 만한 곳을 찾지 못했어요.'));
+      return;
+    }
+    var shown = Math.min(items.length, st.shown || NEAR_TOUR_FIRST);
     el.innerHTML = '';
-    items.forEach(function(it){
-      el.appendChild(nearBuildCard(it, function(){ nearPickItem('car', it); }));
+    items.slice(0, shown).forEach(function(it){
+      el.appendChild(nearBuildTourCard(it, function(){ nearPickItem('car', it); }));
     });
+    if (items.length > shown){
+      var more = mkEl('button', 'near-more', '더 보기 · ' + (items.length - shown) + '곳');
+      more.type = 'button';
+      more.id = 'near-car-more';
+      more.addEventListener('click', function(){ st.shown = shown + NEAR_TOUR_STEP; nearPaintCar(); });
+      el.appendChild(more);
+    }
   }
   function nearPaintWalk(){
     var st = nearState.walk, el = $('#near-walk-list'), src = $('#near-walk-src');
@@ -7733,25 +7989,49 @@ body.share-fs-lock{ overflow:hidden !important; }
     });
   }
 
+  /* v50: 자동차 탭 ‘내 근처 가볼 만한 곳’ — 현재 위치(또는 출발지)의 시·군·구를 확인 → Worker /tour(TourAPI 4.0) */
   function nearLoadCar(loc, key){
     var st = nearState.car;
     var seq = ++st.seq;
     st.key = key; st.loc = loc; st.status = 'loading'; st.data = null;
+    st.district = ''; st.region = ''; st.shown = NEAR_TOUR_FIRST; st.errMsg = '';
     nearPaintCar();
-    kakaoSdkReady().then(function(ok){
-      if (!ok) throw new Error('kakao sdk unavailable');
-      return Promise.all(['AT4', 'CT1', 'CE7'].map(function(code){
-        return nearCat(code, loc, NEAR_CAR_RADII[code]).catch(function(){ return []; });
-      }));
-    }).then(function(arr){
+    var dpP;
+    if (loc.fb){
+      dpP = Promise.resolve({ region: '경기도', district: '수원시' });   /* 위치 없음 → 수원시청 기본 좌표 */
+    } else {
+      dpP = kakaoSdkReady().then(function(ok){
+        if (!ok) throw new Error('kakao sdk unavailable');
+        return kakaoReverseGeocode(loc.lat, loc.lng);
+      }).then(function(addr){
+        var p = tourParseDistrict(addr);
+        if (!p.district) throw new Error('no district');
+        return p;
+      });
+    }
+    return dpP.then(function(dp){
       if (st.seq !== seq) return;
-      var data = { AT4: nearPrepCar(arr[0], 'AT4'), CT1: nearPrepCar(arr[1], 'CT1'), CE7: nearPrepCar(arr[2], 'CE7') };
-      if (!data.AT4.length && !data.CT1.length && !data.CE7.length){ st.status = 'error'; st.data = null; }
-      else { st.data = data; st.status = 'ok'; }
+      st.district = dp.district; st.region = dp.region;
       nearPaintCar();
-    }).catch(function(){
+      var ck = dp.region + '|' + dp.district;
+      var c = nearTourCache[ck];
+      if (c && (Date.now() - c.at) < NEAR_TOUR_TTL){
+        st.data = c.data; st.status = 'ok';
+        nearPaintCar();
+        return;
+      }
+      return busFetchJson('/tour?district=' + enc(dp.district) + '&region=' + enc(dp.region)).then(function(j){
+        if (st.seq !== seq) return;
+        if (!j || !j.ok || !Array.isArray(j.items)) throw new Error('tour bad');
+        var data = nearTourPrep(j, loc);
+        nearTourCache[ck] = { at: Date.now(), data: data };
+        st.data = data; st.status = 'ok';
+        nearPaintCar();
+      });
+    }).catch(function(err){
       if (st.seq !== seq) return;
       st.status = 'error'; st.data = null;
+      st.errMsg = (err && err.message === 'no district') ? '현재 위치의 시·군·구를 확인하지 못했어요. 잠시 후 다시 확인해 주세요.' : '';
       nearPaintCar();
     });
   }
@@ -7849,6 +8129,7 @@ body.share-fs-lock{ overflow:hidden !important; }
       var c = b.getAttribute('data-near-cat');
       if (!c || nearState.car.cat === c) return;
       nearState.car.cat = c;
+      nearState.car.shown = NEAR_TOUR_FIRST;
       nearPaintChips();
       nearPaintCar();
     });
