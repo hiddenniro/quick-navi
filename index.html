@@ -534,6 +534,8 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 }
 .routes-more:active{ background:var(--teal-soft); }
 .routes-note{ margin:0; padding:11px 12px; border-radius:14px; background:var(--teal-soft-2); border:1px solid var(--line); color:var(--muted); font-size:15px; font-weight:700; line-height:1.45; word-break:keep-all; }
+/* v14: 1차 좌표에 광역·서울 정류장이 없어 반경 재시도로 찾은 경로일 때 아주 짧은 한 줄 안내 */
+.routes-hint{ margin:-3px 4px -1px; font-size:13.5px; font-weight:700; line-height:1.4; color:var(--muted); word-break:keep-all; }
 .routes-note.is-loading{ text-align:center; }
 
 .note{ margin:0; padding:10px 12px; border-radius:14px; background:var(--teal-soft-2); color:var(--muted); font-size:14px; font-weight:600; line-height:1.5; word-break:keep-all; }
@@ -2760,7 +2762,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
      상위 3개를 먼저 보여 주고 [다른 경로 N개 더]로 펼칩니다. 낮 시간대에는 ‘새벽’ 심야 노선을 뒤로 살짝 내립니다. */
   var busRoutesEl = $('#bus-routes');
   var ROUTE_TOP = 3;
-  var busRoutes = { seq: 0, key: '', status: 'idle', all: [], expanded: false };
+  var busRoutes = { seq: 0, key: '', status: 'idle', all: [], expanded: false, hint: null }; // v14: hint = Worker _routeHint (주변 정류장 기준 재시도 경로)
 
   function round3(n){ return Number(n).toFixed(3); }
   function destLocForRoutes(){
@@ -2791,7 +2793,11 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
         if (!l) return null;
         var nm = String(l.routeNm || '').trim();
         if (!nm) return null;
-        return { routeNm: nm, fname: String(l.fname || '').trim(), tname: String(l.tname || '').trim() };
+        var fx = Number(l.fx), fy = Number(l.fy);
+        return {
+          routeNm: nm, fname: String(l.fname || '').trim(), tname: String(l.tname || '').trim(),
+          fx: isFinite(fx) ? fx : null, fy: isFinite(fy) ? fy : null
+        };
       }).filter(Boolean);
       if (!legs.length) return null;
       return { time: Number(it.time), distance: Number(it.distance), legs: legs };
@@ -2803,7 +2809,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     if (state.tab !== 'bus' || state.busMode !== 'route' || !loc || !dst){
       if (busRoutes.status !== 'idle' || busRoutes.key){
         busRoutes.seq++;
-        busRoutes.key = ''; busRoutes.status = 'idle'; busRoutes.all = []; busRoutes.expanded = false;
+        busRoutes.key = ''; busRoutes.status = 'idle'; busRoutes.all = []; busRoutes.expanded = false; busRoutes.hint = null;
       }
       renderBusRoutes();
       return;
@@ -2812,17 +2818,19 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     if (!force && busRoutes.key === key && busRoutes.status !== 'idle') return;
     busRoutes.seq++;
     var seq = busRoutes.seq;
-    busRoutes.key = key; busRoutes.status = 'loading'; busRoutes.all = []; busRoutes.expanded = false;
+    busRoutes.key = key; busRoutes.status = 'loading'; busRoutes.all = []; busRoutes.expanded = false; busRoutes.hint = null;
     renderBusRoutes();
     busFetchJson('/route?startX=' + loc.lng.toFixed(4) + '&startY=' + loc.lat.toFixed(4) + '&endX=' + dst.lng.toFixed(4) + '&endY=' + dst.lat.toFixed(4))
       .then(function(j){
         if (seq !== busRoutes.seq) return;
         var list = normalizeRouteList(j);
         busRoutes.all = routeSort(list);
+        busRoutes.hint = (j && j._routeHint && j._routeHint.shifted === true) ? j._routeHint : null;
         busRoutes.status = busRoutes.all.length ? 'ok' : 'empty';
         renderBusRoutes();
       }, function(){
         if (seq !== busRoutes.seq) return;
+        busRoutes.hint = null;
         busRoutes.status = 'error';
         renderBusRoutes();
       });
@@ -2860,6 +2868,26 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     card.appendChild(legsBox);
     return card;
   }
+  /* v14: 반경 재시도로 찾은 경로 안내 한 줄 — 1번째 경로의 첫 탑승 정류장(fx, fy)까지 현재 위치에서 직선거리 */
+  function routeHintText(){
+    var loc = searchLoc();
+    var h = busRoutes.hint;
+    if (!h || h.shifted !== true) return '';
+    var d = null;
+    var r0 = (busRoutes.all || [])[0];
+    var leg0 = r0 && r0.legs && r0.legs[0];
+    if (loc && leg0 && leg0.fx !== null && leg0.fy !== null) d = haversine(loc.lat, loc.lng, leg0.fy, leg0.fx);
+    if ((d === null || !isFinite(d)) && loc){
+      var hx = Number(h.startX), hy = Number(h.startY);
+      if (isFinite(hx) && isFinite(hy)) d = haversine(loc.lat, loc.lng, hy, hx);
+    }
+    if (d !== null && isFinite(d)){
+      d = Math.max(10, Math.round(d / 10) * 10);
+      var t = fmtDist(d);
+      if (t) return '약 ' + t + ' 떨어진 정류장 기준 경로예요';
+    }
+    return '주변 탑승 정류장 기준 경로예요';
+  }
   function renderBusRoutes(){
     if (!busRoutesEl) return;
     var loc = searchLoc(), dst = destLocForRoutes();
@@ -2880,6 +2908,10 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       return;
     }
     var all = busRoutes.all || [];
+    if (busRoutes.hint && busRoutes.hint.shifted === true){
+      var hintTxt = routeHintText();
+      if (hintTxt) busRoutesEl.appendChild(mkEl('p', 'routes-hint', hintTxt));
+    }
     var show = busRoutes.expanded ? all : all.slice(0, ROUTE_TOP);
     var cards = mkEl('div', 'route-cards');
     show.forEach(function(r){ cards.appendChild(buildRouteCard(r)); });
