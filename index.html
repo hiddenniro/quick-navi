@@ -3828,12 +3828,14 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:2px solid rg
   }
   function paintPreviewEta(el, row, at){
     el._arrRow = row; el._arrAt = at;
+    el.setAttribute('aria-live', 'off');   /* 매초 바뀌는 숫자를 화면낭독기가 되읽지 않게 */
     var sec = arrRemainSec(row, at);
     el.textContent = arrSecText(sec);
     el.className = 'stop-arr-eta ' + (sec <= BUS_SOON_SEC ? 'is-soon' : 'is-run');
   }
   function paintPanelEta(el, row, at, rowEl){
     el._arrRow = row; el._arrAt = at; el._arrRowEl = rowEl;
+    el.setAttribute('aria-live', 'off');
     var sec = arrRemainSec(row, at);
     var soon = sec <= BUS_SOON_SEC;
     el.textContent = arrSecText(sec);
@@ -4036,7 +4038,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:2px solid rg
       var subTxt = arrSubText(r, a.at);
       if (subTxt){
         var subEl = mkEl('span', 'arr-sub', subTxt);
-        if (live && r.nextSec !== null && r.nextSec !== undefined){ subEl._arrRow = r; subEl._arrAt = a.at; }
+        if (live && r.nextSec !== null && r.nextSec !== undefined){ subEl._arrRow = r; subEl._arrAt = a.at; subEl.setAttribute('aria-live', 'off'); }
         main.appendChild(subEl);
       }
       row.appendChild(main);
