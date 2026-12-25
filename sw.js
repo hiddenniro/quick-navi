@@ -1,6 +1,6 @@
 // 모두의 이동 — 오프라인에서도 페이지가 열리도록 가볍게 캐시합니다.
-var CACHE = 'quick-navi-v36';
-var ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './og-image.png', './logo-title-light.png'];
+var CACHE = 'quick-navi-v37';
+var ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './og-image.png', './logo-title-light.png', './hero-illust.webp'];
 
 self.addEventListener('install', function(e){
   e.waitUntil(
