@@ -204,9 +204,12 @@ input:focus, input:focus-visible{ outline:none; }
 #panel-bike > .bike-more{ order:12; }   /* v47: 그리드 바로 아래 슬림 토글(같은 order → DOM 순서대로 그리드 다음) */
 #panel-bike > .sec-label.lc{ order:13; }
 #panel-bike > .app-grid.bike-b{ order:14; }
-/* v42: 도보·자전거 탭 — 도보 길찾기 + 바로 열기 아래에 ‘자전거 내비’ 3버튼 */
+/* v42: 도보·자전거 탭 — 도보 길찾기 + 바로 열기 아래에 ‘자전거 내비’ 3버튼 (v48: 버튼 그리드 제거 → 근처 공원·산책로 카드) */
 #panel-walk > .sec-label.lbike{ order:11; }
 #panel-walk > .route-grid.bike-dir{ order:12; }
+/* v48: 자동차 · 도보·자전거 탭 ‘내 근처’ 카드 리스트 — 기존 지도 버튼 그리드 자리(order:9) */
+#panel-car > .near-box{ order:9; }
+#panel-walk > .near-box{ order:9; }
 
 /* ---------- 내 위치 확인 (연회색 알약 · 오른쪽 은은한 회색 ↻) ---------- */
 .myloc{ position:relative; display:flex; flex-direction:column; gap:4px; }   /* v33: position:relative — 중앙 ⇅ 플로팅 버튼의 기준 */
@@ -294,9 +297,10 @@ input:focus, input:focus-visible{ outline:none; }
 .tab.is-active .tab-ic{ background:transparent; color:var(--teal); box-shadow:none; }
 .tab:active .tab-ic{ transform:scale(.94); }
 /* v16: 메뉴 순서 바꾸기 — 공유이동 섹션 제목·자주 쓰는 메뉴 오른쪽 ‘⇄ 순서’ 버튼 */
-/* v25: 1탭 자주 가는 장소 칩 줄 / v47: 탭용 ‘⇄ 순서’ 제거 · 모두의 이동 타이틀 바로 아래(검색 바 위) 슬림 한 줄(32px · 넘치면 가로 스크롤) */
-.fav-row{ order:0; display:flex; align-items:center; gap:6px; margin:0; min-height:32px; min-width:0; }
-.fav-bar{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:6px; overflow-x:auto; overflow-y:hidden; padding:1px 0; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+/* v25: 1탭 자주 가는 장소 칩 줄 / v47: 탭용 ‘⇄ 순서’ 제거 · 모두의 이동 타이틀 바로 아래(검색 바 위) 슬림 한 줄(32px · 넘치면 가로 스크롤)
+   v48: ‘+ 자주 가는 장소’ 버튼을 저장 칩 줄 왼쪽으로 옮기고 왼쪽 정렬 — [+ 자주 가는 장소] [칩…] … [⚙(오른쪽 끝 고정)] */
+.fav-row{ order:0; display:flex; align-items:center; justify-content:flex-start; gap:6px; margin:0; min-height:32px; min-width:0; }
+.fav-bar{ flex:1 1 auto; min-width:0; display:flex; align-items:center; justify-content:flex-start; gap:6px; overflow-x:auto; overflow-y:hidden; padding:1px 0; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
 .fav-bar::-webkit-scrollbar{ display:none; }
 .fav-chip{
   flex:none; display:inline-flex; align-items:center; gap:4px; height:32px; padding:0 10px;
@@ -317,9 +321,9 @@ input:focus, input:focus-visible{ outline:none; }
 .fav-add:active{ background:var(--field); }
 .fav-add .fav-add-plus{ font-size:17px; font-weight:800; line-height:1; }
 .fav-row.has-favs .fav-add-txt{ display:none; }
-/* v47: 아주 작은 ‘⚙ 기본 지도 앱 설정’ 버튼 — 자주 가는 장소 줄 맨 오른쪽 끝 */
+/* v47: 아주 작은 ‘⚙ 기본 지도 앱 설정’ 버튼 — 자주 가는 장소 줄 맨 오른쪽 끝 (v48: margin-left:auto로 항상 오른쪽 끝 고정) */
 .fav-gear{
-  flex:0 0 auto; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0;
+  flex:0 0 auto; flex-shrink:0; margin-left:auto; display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0;
   border-radius:999px; border:1px solid var(--line); background:var(--chip); color:var(--muted);
   font-family:inherit; font-size:17px; font-weight:700; line-height:1; cursor:pointer;
   transition:background .12s ease, transform .06s ease;
@@ -734,6 +738,43 @@ input:focus, input:focus-visible{ outline:none; }
 }
 .pickmap-reset-btn.is-danger{ background:#DC2626; color:#fff; }
 .pickmap-reset-btn:active{ filter:brightness(.96); }
+/* v48: ⚙ 설정 모달 맨 아래 작은 ‘해외 길찾기 · 구글맵 열기 ↗’ 링크 1줄 (설정 모드에서만 표시) */
+.pickmap-google{
+  display:inline-flex; align-items:center; align-self:center; justify-content:center; min-height:36px; padding:0 12px;
+  border-radius:999px; color:var(--accent-text); font-size:14px; font-weight:800; letter-spacing:-.02em;
+  text-decoration:underline; text-underline-offset:2px; white-space:nowrap;
+}
+.pickmap-google:active{ background:var(--field); }
+.pickmap-google[hidden]{ display:none !important; }
+/* ---------- v48: 내 근처 가볼 만한 곳(자동차) · 내 근처 공원·산책로(도보·자전거) 카드 리스트 ----------
+   토스/미니멀 — 연회색 #F5F7FA 라운드 카드 · 그림자 0 · 장소명 + 짧은 분류·지역 + 거리 배지 */
+.near-box{ display:flex; flex-direction:column; gap:8px; min-width:0; }
+.near-box[hidden]{ display:none !important; }
+.near-box .near-label{ margin:0 4px; }
+.near-src{ margin-left:auto; flex:none; font-size:12px; font-weight:700; color:var(--muted); letter-spacing:-.02em; white-space:nowrap; }
+.near-src[hidden]{ display:none !important; }
+.near-chips{ display:flex; align-items:center; gap:6px; overflow-x:auto; overflow-y:hidden; padding:0 0 1px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.near-chips::-webkit-scrollbar{ display:none; }
+.near-chip{
+  flex:none; display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:0 14px;
+  border-radius:999px; border:1px solid var(--line); background:var(--chip); color:var(--text);
+  font-family:inherit; font-size:14px; font-weight:700; letter-spacing:-.02em; line-height:1; white-space:nowrap; cursor:pointer;
+  transition:background .12s ease, transform .06s ease;
+}
+.near-chip:active{ transform:scale(.97); }
+.near-chip.is-on, .near-chip[aria-pressed="true"]{ background:#2563EB; border-color:#2563EB; color:#FFFFFF; font-weight:800; }
+.near-list{ display:flex; flex-direction:column; gap:8px; min-width:0; }
+.near-place{
+  display:flex; align-items:center; gap:10px; width:100%; min-width:0; min-height:76px; padding:13px 14px 13px 16px;
+  border:0; border-radius:16px; background:var(--card); color:var(--text); box-shadow:none;
+  font-family:inherit; text-align:left; cursor:pointer; transition:background .12s ease, transform .06s ease;
+}
+.near-place:active{ background:var(--field); transform:scale(.99); }
+.np-main{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.np-name{ font-size:16.5px; font-weight:800; letter-spacing:-.02em; line-height:1.25; color:var(--text); word-break:keep-all; overflow-wrap:anywhere; }
+.np-meta{ font-size:13px; font-weight:600; letter-spacing:-.01em; line-height:1.25; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.np-dist{ flex:none; display:inline-flex; align-items:center; justify-content:center; min-height:26px; padding:0 9px; border-radius:999px; background:var(--teal-soft); color:var(--accent-text); font-size:13.5px; font-weight:800; letter-spacing:-.01em; line-height:1; white-space:nowrap; }
+.near-note{ margin:0; padding:16px 12px; border-radius:16px; background:var(--card); color:var(--sub); font-size:14.5px; font-weight:600; line-height:1.4; text-align:center; word-break:keep-all; }
 .pm-badge{ flex:none; width:36px; height:36px; border-radius:11px; display:grid; place-items:center; color:#fff; font-size:17px; font-weight:800; line-height:1; }
 .pm-badge.naver{ background:#03C75A; }
 .pm-badge.kakao{ background:#FEE500; color:#3B2A00; }
@@ -1243,9 +1284,10 @@ body.share-fs-lock{ overflow:hidden !important; }
   <main class="sheet">
     <!-- v47: 1탭 자주 가는 장소(장소+이동수단+앱) 칩 줄 + 작은 ‘+’ — 모두의 이동 타이틀 바로 아래·검색 바 위(모든 탭 공통 · 슬림 32px 한 줄 · 넘치면 가로 스크롤)
          · 탭용 ‘⇄ 순서’ 버튼은 제거(마지막 이용 탭 qn_last_tab_v1 고정) / v45: 라벨 ‘즐겨찾기’ → ‘자주 가는 장소’ -->
+    <!-- v48: ‘+ 자주 가는 장소’ 버튼을 저장 칩 줄 왼쪽으로 옮김 — [+ 자주 가는 장소] [칩…] [⚙] (칩 0개일 때도 + 버튼 왼쪽 · ⚙만 오른쪽 끝) -->
     <div id="fav-row" class="fav-row">
-      <div id="fav-bar" class="fav-bar" role="group" aria-label="1탭 자주 가는 장소"></div>
       <button id="fav-add" class="fav-add" type="button" aria-haspopup="dialog" aria-controls="fav-modal" aria-label="자주 가는 장소 추가"><span class="fav-add-plus" aria-hidden="true">+</span><span class="fav-add-txt">자주 가는 장소</span></button>
+      <div id="fav-bar" class="fav-bar" role="group" aria-label="1탭 자주 가는 장소"></div>
       <!-- v47: 아주 작은 설정 버튼 1개 — ‘바로 열기’ 칩 바 대신 여기서 기본 지도 앱을 언제든 변경 -->
       <button id="mapset-btn" class="fav-gear" type="button" aria-haspopup="dialog" aria-controls="pickmap-modal" aria-label="기본 지도 앱 설정" title="기본 지도 앱 설정"><span aria-hidden="true">⚙</span></button>
     </div>
@@ -1306,13 +1348,17 @@ body.share-fs-lock{ overflow:hidden !important; }
         <button id="fav-save" class="mini" type="button" hidden>☆ 현재 검색어 저장</button>
       </div>
       <p id="nav-status" class="status is-empty" aria-live="polite"></p>
-      <div class="app-grid">
-        <!-- v22: 모든 탭 지도 버튼 1번째 자리를 네이버지도로 통일 -->
-        <a class="app naver" data-nav="naver" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-n"/></svg></span><span class="app-txt"><span class="app-name">네이버지도</span><span class="app-sub">자동차 길찾기</span></span></a>
-        <a class="app tmap" data-nav="tmap" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-nav"/></svg></span><span class="app-txt"><span class="app-name">티맵</span><span class="app-sub">자동차 내비</span></span></a>
-        <a class="app kakao" data-nav="kakao" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">카카오내비</span><span class="app-sub">자동차 내비</span></span></a>
-        <a class="app google" data-nav="google" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">구글맵</span><span class="app-sub">해외 길찾기</span></span></a>
-      </div>
+      <!-- v48: 자동차 탭 중복 지도 버튼 4개(네이버지도·티맵·카카오내비·구글맵) 제거 → ‘내 근처 가볼 만한 곳’ 카드 리스트로 교체
+           (무료 카카오 로컬 카테고리 검색 AT4·CT1·CE7 · 카드 탭 → 자동차 길안내 직행 · 선호 앱 없으면 첫 방문 ‘어느 지도 앱으로 바로 열까요?’ 시트) -->
+      <section id="near-car" class="near-box" aria-labelledby="near-car-title">
+        <p id="near-car-title" class="sec-label near-label"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>내 근처 가볼 만한 곳</span><span id="near-car-src" class="near-src" hidden>수원시청 기준</span></p>
+        <div id="near-car-chips" class="near-chips" role="group" aria-label="가볼 만한 곳 분류">
+          <button type="button" class="near-chip is-on" data-near-cat="all" aria-pressed="true">전체</button>
+          <button type="button" class="near-chip" data-near-cat="sight" aria-pressed="false">명소·문화</button>
+          <button type="button" class="near-chip" data-near-cat="cafe" aria-pressed="false">카페·휴식</button>
+        </div>
+        <div id="near-car-list" class="near-list"></div>
+      </section>
     </section>
 
     <section id="panel-walk" class="panel" role="tabpanel" aria-labelledby="tab-walk" hidden>
@@ -1328,18 +1374,17 @@ body.share-fs-lock{ overflow:hidden !important; }
         <button id="walk-save" class="mini" type="button" hidden>☆ 현재 검색어 저장</button>
       </div>
       <p id="walk-status" class="status is-empty" aria-live="polite"></p>
-      <div class="route-grid">
-        <a class="app naver" data-walk="naver" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-n"/></svg></span><span class="app-txt"><span class="app-name">네이버지도</span><span class="app-sub">도보 길찾기</span></span></a>
-        <a class="app kakao" data-walk="kakao" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">카카오맵</span><span class="app-sub">도보 길찾기</span></span></a>
-        <a class="app google" data-walk="google" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">구글맵</span><span class="app-sub">해외 길찾기</span></span></a>
-      </div>
-      <!-- v42: ‘자전거 길찾기’ → ‘자전거 내비’ — 도보 탭 아래쪽으로 이동 (검색어·출발지·도착지 좌표 그대로 연동) -->
-      <p class="sec-label lbike"><svg class="ic" aria-hidden="true"><use href="#i-bike"/></svg><span>자전거 내비</span></p>
-      <div class="route-grid bike-dir" aria-label="자전거 내비">
-        <a class="app naver" data-bike-dir="naver" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-n"/></svg></span><span class="app-txt"><span class="app-name">네이버지도</span><span class="app-sub">자전거 길찾기</span></span></a>
-        <a class="app kakao" data-bike-dir="kakao" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">카카오맵</span><span class="app-sub">자전거 길찾기</span></span></a>
-        <a class="app google" data-bike-dir="google" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">구글맵</span><span class="app-sub">해외 길찾기</span></span></a>
-      </div>
+      <!-- v48: 도보 길찾기 3버튼 · 자전거 내비 3버튼 제거 → ‘내 근처 공원 · 산책로’ 카드 리스트(도보 | 자전거 칩)
+           · 도착지 검색·후보 선택·추천 카드 탭 → 선호 앱(qn_auto_open_v1.walk) 또는 첫 방문 ‘어느 지도 앱으로 바로 열까요?’ 시트로 바로 길안내
+           · 선택한 칩(도보/자전거)에 따라 walkLinks / bikeLinks 스킴을 그대로 재사용 -->
+      <section id="near-walk" class="near-box" aria-labelledby="near-walk-title">
+        <p id="near-walk-title" class="sec-label near-label"><svg class="ic" aria-hidden="true"><use href="#i-walk"/></svg><span>내 근처 공원 · 산책로</span><span id="near-walk-src" class="near-src" hidden>수원시청 기준</span></p>
+        <div id="near-walk-chips" class="near-chips" role="group" aria-label="길안내 이동수단">
+          <button type="button" class="near-chip is-on" data-walk-mode="walk" aria-pressed="true">도보</button>
+          <button type="button" class="near-chip" data-walk-mode="bike" aria-pressed="false">자전거</button>
+        </div>
+        <div id="near-walk-list" class="near-list"></div>
+      </section>
     </section>
 
     <section id="panel-bus" class="panel" role="tabpanel" aria-labelledby="tab-bus" hidden>
@@ -1358,11 +1403,7 @@ body.share-fs-lock{ overflow:hidden !important; }
       <p id="bus-status" class="status is-empty" aria-live="polite"></p>
       <div id="bus-live" class="bus-live" hidden aria-live="polite"></div>
       <div id="sub-live" class="sub-live" hidden aria-live="off"></div>
-      <div class="route-grid">
-        <a class="app naver" data-bus="naver" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-n"/></svg></span><span class="app-txt"><span class="app-name">네이버지도</span><span class="app-sub">대중교통 길찾기</span></span></a>
-        <a class="app kakao" data-bus="kakao" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">카카오맵</span><span class="app-sub">대중교통 길찾기</span></span></a>
-        <a class="app google" data-bus="google" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">구글맵</span><span class="app-sub">해외 길찾기</span></span></a>
-      </div>
+      <!-- v48: 대중교통 탭 중복 지도 버튼 3개(네이버지도·카카오맵·구글맵) 제거 — 토글·주변 정류장·지하철역·바로 예매·호출 4×2는 그대로 -->
       <p class="sec-label"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg><span>바로 예매 · 호출</span></p>
       <p class="copy-hint"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>누르면 검색어 복사 · 앱에 붙여넣기</span></p>
       <div class="app-grid cols4" aria-label="바로 예매 · 호출">
@@ -1490,6 +1531,8 @@ body.share-fs-lock{ overflow:hidden !important; }
         </span>
       </div>
     </div>
+    <!-- v48: 탭 안 구글맵 버튼 제거 대신 ⚙ 설정 모달 맨 아래 작은 ‘해외 길찾기 · 구글맵 열기 ↗’ 링크 1줄 (설정 모드에서만 표시) -->
+    <a id="pickmap-google" class="pickmap-google" href="https://www.google.com/maps/" target="_blank" rel="noopener" hidden>해외 길찾기 · 구글맵 열기 ↗</a>
   </div>
 </div>
 <div id="tab-order-modal" class="install-modal" role="dialog" aria-modal="true" aria-labelledby="tab-order-title" hidden>
@@ -2603,6 +2646,8 @@ body.share-fs-lock{ overflow:hidden !important; }
     /* v42: 공유이동 탭을 열 때만 지도를 지연 초기화(다른 탭 초기 로딩 지연 0ms) · 다른 탭으로 가면 핀 상세 시트 닫기 */
     if (which === 'bike') shareShowTab();
     else { shareCloseSheet(); shareSetFullscreen(false); }
+    /* v48: 자동차 탭 ‘내 근처 가볼 만한 곳’ · 도보·자전거 탭 ‘내 근처 공원 · 산책로’ 카드 */
+    if (which === 'car' || which === 'walk') nearEnter(which);
   }
   Object.keys(tabs).forEach(function(k){
     tabs[k].addEventListener('click', function(){ showTab(k); });
@@ -3116,6 +3161,7 @@ body.share-fs-lock{ overflow:hidden !important; }
     placePromise: null,
     busMode: 'route',   // 'route' (버스·지하철 길찾기) | 'stop' (버스정류장)
     busNearby: null,
+    walkMode: 'walk',   // v48: 도보·자전거 탭 상단 칩 — 'walk' (도보) | 'bike' (자전거) · 길안내 스킴 분기
     origin: null        // v32: null = 현재 GPS 내 위치 · { name, lat, lng, isCustom: true } = 커스텀 출발지
   };
   var notices = { car: '', walk: '', bus: '', bike: '' };
@@ -3182,7 +3228,8 @@ body.share-fs-lock{ overflow:hidden !important; }
   window.naverAutoOpen = autoJump;   // v22 호환 별칭
   function autoOpenLinksFor(tab, q, place){
     if (tab === 'car') return carLinks(q, place);
-    if (tab === 'walk') return walkLinks(q, place);
+    /* v48: 도보·자전거 탭 상단 칩이 ‘자전거’면 기존 bikeLinks 스킴(네이버 route/bicycle · 카카오 by=bicycle 등)으로 연결 */
+    if (tab === 'walk') return (state.walkMode === 'bike') ? bikeLinks(q, place) : walkLinks(q, place);
     return transitLinks(q, place);
   }
   function autoOpenAppFor(tab){
@@ -3264,6 +3311,17 @@ body.share-fs-lock{ overflow:hidden !important; }
   var pickMapModal = $('#pickmap-modal'), pickMapOptsEl = $('#pickmap-opts'), pickMapCloseBtn = $('#pickmap-close');
   var pickMapResetWrap = $('#pickmap-reset-wrap'), pickMapResetBtn = $('#pickmap-reset'), pickMapResetAsk = $('#pickmap-reset-confirm');
   var pickMapResetYes = $('#pickmap-reset-yes'), pickMapResetNo = $('#pickmap-reset-no');
+  var pickMapGoogleEl = $('#pickmap-google');
+  /* v48: ⚙ 설정 모달 맨 아래 ‘해외 길찾기 · 구글맵 열기 ↗’ — 도착지가 확정돼 있으면 그 목적지로 구글맵 길찾기, 아니면 구글맵 첫 화면 */
+  function updatePickMapGoogleLink(){
+    if (!pickMapGoogleEl) return;
+    var g = 'https://www.google.com/maps/';
+    var pl = state.q ? placeFor(state.q) : null;
+    if (pl && pl.status === 'ok'){
+      try { g = carLinks(state.q, pl).google || g; } catch(e){}
+    }
+    pickMapGoogleEl.href = g;
+  }
   var pickMapState = { pending: null, mode: '', tab: '' };
   function pickMapAppLabel(tab, app){
     if (app === 'off') return '끔';
@@ -3320,6 +3378,11 @@ body.share-fs-lock{ overflow:hidden !important; }
       pickMapResetWrap.hidden = (pickMapState.mode !== 'settings');
       if (pickMapResetBtn) pickMapResetBtn.hidden = false;
       if (pickMapResetAsk) pickMapResetAsk.hidden = true;
+    }
+    /* v48: ‘해외 길찾기 · 구글맵 열기 ↗’ 링크는 설정 모드 맨 아래에만 */
+    if (pickMapGoogleEl){
+      pickMapGoogleEl.hidden = (pickMapState.mode !== 'settings');
+      if (pickMapState.mode === 'settings') updatePickMapGoogleLink();
     }
     pickMapModal.hidden = false;
   }
@@ -4177,6 +4240,7 @@ body.share-fs-lock{ overflow:hidden !important; }
     if (state.busMode === 'stop' && !state.q) state.busNearby = searchLoc() || null;
     paintMyloc();
     refresh();
+    nearOnMove();   /* v48: 출발지가 바뀌면 근처 가볼 만한 곳·공원 목록도 새 기준 좌표·거리로 */
     if (state.tab === 'bus' && !(state.busMode === 'stop' && state.q)) autoNearbyStops();
     try { shareOnLocationChange(); } catch(e){}
   }
@@ -4258,6 +4322,7 @@ body.share-fs-lock{ overflow:hidden !important; }
       originFocused = false;
       paintMyloc();
       refresh();
+      nearOnMove();   /* v48: 스왑으로 출발지가 바뀌면 근처 목록도 새 기준 좌표로 */
       if (swapBtn) swapBtn.classList.toggle('is-flipped');
       if (state.tab === 'bus' && !(state.busMode === 'stop' && state.q)) autoNearbyStops();
       return;
@@ -4293,6 +4358,7 @@ body.share-fs-lock{ overflow:hidden !important; }
       originFocused = false;
       paintMyloc();
       refresh();
+      nearOnMove();   /* v48: 빈 출발지(자동 = 내 위치)로 바뀔 때도 갱신 */
       if (swapBtn) swapBtn.classList.toggle('is-flipped');
       return;
     }
@@ -4330,6 +4396,7 @@ body.share-fs-lock{ overflow:hidden !important; }
     originFocused = false;
     paintMyloc();
     refresh();
+    nearOnMove();   /* v48: 스왑으로 출발지가 바뀌면 근처 목록도 새 기준 좌표로 */
     if (swapBtn) swapBtn.classList.toggle('is-flipped');
     if (state.tab === 'bus' && !(state.busMode === 'stop' && state.q)) autoNearbyStops();
   }
@@ -4353,6 +4420,7 @@ body.share-fs-lock{ overflow:hidden !important; }
       showMyloc('주소 확인 중…', false, c, c.accuracy, false);
       /* v12: 위치가 잡힌 직후 대중교통 탭을 보고 있으면 주변 정류장을 자동으로 불러옵니다 */
       if (state.busNearby) state.busNearby = { lat: c.lat, lng: c.lng };
+      nearOnMove();   /* v48: 내 위치가 잡히면 근처 가볼 만한 곳·공원 목록을 실제 위치 기준으로 */
       if (state.tab === 'bus' && !(state.busMode === 'stop' && state.q)) autoNearbyStops();
       /* 내 위치를 새로 잡으면 지금 보고 있는 검색 결과도 가까운 순으로 다시 불러옵니다 */
       if (state.q && state.place && (state.place.status === 'ok' || state.place.status === 'far') && state.place.locTag !== geoTag()){
@@ -7341,6 +7409,384 @@ body.share-fs-lock{ overflow:hidden !important; }
     if (shareIsFullscreen()) shareSetFullscreen(false);
   });
 
+  /* =====================================================================
+     v48: 내 근처 가볼 만한 곳(자동차) · 내 근처 공원 · 산책로(도보·자전거) 카드 리스트
+     - 기존 앱에 연결된 무료 카카오 로컬 API만 사용(새 API 키 0개):
+       · 자동차 탭: Places().categorySearch — AT4(관광명소)·CT1(문화시설) 반경 10km / CE7(카페) 반경 5km · 거리순(SortBy.DISTANCE)
+       · 도보·자전거 탭: Places().keywordSearch — '공원' · '산책로' · '수변' 반경 3km · 거리순
+     - 기준 좌표: searchLoc() (선택한 출발지 또는 내 위치 GPS) · 위치를 전혀 알 수 없을 때만 수원시청 기본 좌표 폴백
+     - 카드 탭 → 그 좌표로 바로 길안내 직행: autoOpenJump(tab, q, place, 'nearby')
+       (선호 앱 qn_auto_open_v1[tab] 미설정이면 기존 첫 방문 ‘어느 지도 앱으로 바로 열까요?’ 시트)
+     - 자동차 칩: 전체 | 명소·문화 | 카페·휴식 · 도보·자전거 칩: 도보 | 자전거 (state.walkMode → walkLinks / bikeLinks)
+     - 같은 위치 키면 캐시 재사용 · 출발지/내 위치가 바뀌면 다시 조회
+     ===================================================================== */
+  var NEAR_FALLBACK = { lat: 37.2635, lng: 127.0286 };
+  var NEAR_CAR_RADII = { AT4: 10000, CT1: 10000, CE7: 5000 };
+  var NEAR_CAR_MAX = { all: 9, sight: 8, cafe: 8 };
+  var NEAR_PARK_MAX = 8;
+  var NEAR_PARK_RADII = [3000, 6000];
+  var nearState = {
+    car: { key: '', loc: null, cat: 'all', data: null, status: 'idle', seq: 0 },
+    walk: { key: '', loc: null, data: null, status: 'idle', seq: 0 }
+  };
+  var nearWaitTimer = 0;
+
+  function nearBaseLoc(){
+    var l = searchLoc();
+    if (l && isFinite(l.lat) && isFinite(l.lng)) return { lat: Number(l.lat), lng: Number(l.lng), fb: false };
+    return { lat: NEAR_FALLBACK.lat, lng: NEAR_FALLBACK.lng, fb: true };
+  }
+  function nearLocKey(loc){ return loc.fb ? 'fb' : (Number(loc.lat).toFixed(3) + ',' + Number(loc.lng).toFixed(3)); }
+  function nearFirstTok(name){ return String(name || '').trim().split(/\s+/)[0] || ''; }
+  function nearSegs(cat){ return String(cat || '').split('>').map(function(s){ return s.trim(); }).filter(Boolean); }
+  function nearDistrict(addr){
+    var t = String(addr || '').trim().split(/\s+/).filter(Boolean), i;
+    for (i = 0; i < t.length; i++){ if (/구$/.test(t[i])) return t[i]; }
+    for (i = 0; i < t.length; i++){ if (/시$/.test(t[i])) return t[i]; }
+    return '';
+  }
+  /* 짧은 분류 라벨 — 장소명 아래 ‘분류 · 구’ 로 표시 */
+  function nearKind(code, cat){
+    var s = nearSegs(cat), s2 = s[1] || '', s3 = s[2] || '', s4 = s[3] || '', t = s3 + ' ' + s4;
+    if (code === 'PARK'){
+      if (/하천|수변/.test(cat)) return '하천';
+      if (/공원/.test(cat)) return '공원';
+      return '산책로';
+    }
+    if (code === 'CE7' || s2 === '카페'){
+      if (/커피/.test(t)) return '커피';
+      if (/디저트|베이커리|브런치/.test(t)) return '디저트 카페';
+      if (/애견/.test(t)) return '애견카페';
+      if (/라이브/.test(t)) return '라이브카페';
+      if (/스터디/.test(t)) return '스터디카페';
+      return '카페';
+    }
+    if (code === 'CT1'){
+      if (/영화/.test(s2)) return '영화관';
+      if (/공연/.test(s3)) return '공연장';
+      if (/전시/.test(s3)) return '전시관';
+      if (/미술/.test(s3)) return '미술관';
+      if (/박물관/.test(s3 + s4)) return '박물관';
+      if (/문화원/.test(s3)) return '문화원';
+      return s3.split(',')[0] || '문화시설';
+    }
+    /* AT4 관광명소 */
+    if (s3 === '문화유적') return '문화유적';
+    if (s3 === '도보여행') return '도보길';
+    if (s3 === '테마거리') return (s4 === '먹자골목') ? '먹자골목' : (s4 === '카페거리' ? '카페거리' : '테마거리');
+    if (s3 === '동물원') return '동물원';
+    if (/^수목원/.test(s3)) return '수목원';
+    if (/^도자기/.test(s3)) return '도예·공방';
+    if (!s3 || s3 === '관광,명소') return '명소';
+    return s3.split(',')[0] || '명소';
+  }
+  function nearFromDoc(d, code){
+    var r = kakaoPlaceCand(d);
+    if (!r) return null;
+    r.addr = String((d && (d.road_address_name || d.address_name)) || '').trim();
+    r.code = code;
+    return r;
+  }
+  /* 같은 건물(가까운 거리) 또는 같은 이름 계열의 지점(500m 안 같은 첫 단어)은 중복으로 접습니다 */
+  function nearIsDup(it, list, minSep){
+    for (var i = 0; i < list.length; i++){
+      var o = list[i];
+      if (!o) continue;
+      var d = haversine(it.lat, it.lng, o.lat, o.lng);
+      if (d < minSep) return true;
+      if (d < 500 && nearFirstTok(it.name) === nearFirstTok(o.name)) return true;
+    }
+    return false;
+  }
+  function nearDedupe(list, minSep){
+    var out = [];
+    list.forEach(function(it){ if (!nearIsDup(it, out, minSep)) out.push(it); });
+    return out;
+  }
+  function nearSortDist(list){ return list.slice().sort(function(a, b){ return (a.dist === null || a.dist === undefined ? 1e9 : a.dist) - (b.dist === null || b.dist === undefined ? 1e9 : b.dist); }); }
+
+  /* 카카오 로컬 카테고리 검색(무료 · Places().categorySearch) */
+  function nearCat(code, loc, radius){
+    return new Promise(function(resolve, reject){
+      var done = false;
+      var timer = setTimeout(function(){ if (!done){ done = true; reject(new Error('kakao timeout')); } }, 7000);
+      try {
+        var svc = window.kakao.maps.services;
+        var opts = { location: new window.kakao.maps.LatLng(loc.lat, loc.lng), radius: radius, size: 15, page: 1 };
+        if (svc.SortBy && svc.SortBy.DISTANCE) opts.sort = svc.SortBy.DISTANCE;
+        new svc.Places().categorySearch(code, function(data, status){
+          if (done) return; done = true; clearTimeout(timer);
+          var S = kakaoStatus();
+          if (status === S.OK || (data && data.length && status !== S.ZERO_RESULT)){
+            resolve((data || []).map(function(d){ return nearFromDoc(d, code); }).filter(Boolean));
+          } else if (status === S.ZERO_RESULT){ resolve([]); }
+          else { reject(new Error('kakao ' + status)); }
+        }, opts);
+      } catch(e){ if (!done){ done = true; clearTimeout(timer); reject(e); } }
+    });
+  }
+  /* 카카오 로컬 키워드 검색 — 공원·산책로·수변 전용(거리순 고정 · size 15) */
+  function nearKw(q, loc, radius){
+    return new Promise(function(resolve, reject){
+      var done = false;
+      var timer = setTimeout(function(){ if (!done){ done = true; reject(new Error('kakao timeout')); } }, 7000);
+      try {
+        var svc = window.kakao.maps.services;
+        var opts = { location: new window.kakao.maps.LatLng(loc.lat, loc.lng), radius: radius, size: 15, page: 1 };
+        if (svc.SortBy && svc.SortBy.DISTANCE) opts.sort = svc.SortBy.DISTANCE;
+        new svc.Places().keywordSearch(q, function(data, status){
+          if (done) return; done = true; clearTimeout(timer);
+          var S = kakaoStatus();
+          if (status === S.OK || (data && data.length && status !== S.ZERO_RESULT)){
+            resolve((data || []).map(function(d){ return nearFromDoc(d, 'PARK'); }).filter(Boolean));
+          } else if (status === S.ZERO_RESULT){ resolve([]); }
+          else { reject(new Error('kakao ' + status)); }
+        }, opts);
+      } catch(e){ if (!done){ done = true; clearTimeout(timer); reject(e); } }
+    });
+  }
+  function nearPrepCar(list, code){
+    var minSep = (code === 'CE7') ? 60 : 100;
+    var arr = (list || []).filter(function(it){
+      if (code === 'AT4') return !/골목형상점가/.test(it.name);      /* 행정상 상점가 지정명은 ‘가볼 만한 곳’에서 제외 */
+      if (code === 'CE7') return it.cat.indexOf('음식점 > 카페') === 0;   /* 보드카페·만화카페 등 여가시설 제외 — 진짜 카페만 */
+      return true;
+    });
+    arr = nearSortDist(arr);
+    return nearDedupe(arr, minSep).map(function(it){
+      it.kind = nearKind(code, it.cat); it.gu = nearDistrict(it.addr); return it;
+    });
+  }
+  /* 전체·명소·문화: 카테고리 목록을 번갈아 섞어 한 가지가 독차지하지 않게 */
+  function nearMix(lists, max){
+    var out = [], idx = lists.map(function(){ return 0; }), guard = 0;
+    while (out.length < max && guard < 400){
+      guard++;
+      var added = false;
+      for (var i = 0; i < lists.length; i++){
+        var l = lists[i];
+        while (idx[i] < l.length){
+          var c = l[idx[i]++];
+          if (!nearIsDup(c, out, 60)){ out.push(c); added = true; break; }
+        }
+        if (out.length >= max) break;
+      }
+      if (!added) break;
+    }
+    return out;
+  }
+  function nearCarItems(cat){
+    var d = nearState.car.data;
+    if (!d) return [];
+    var max = NEAR_CAR_MAX[cat] || NEAR_CAR_MAX.all;
+    if (cat === 'cafe') return (d.CE7 || []).slice(0, max);
+    if (cat === 'sight') return nearMix([d.AT4 || [], d.CT1 || []], max);
+    return nearMix([d.AT4 || [], d.CT1 || [], d.CE7 || []], max);
+  }
+  function nearParkOk(it){
+    var c = it.cat || '';
+    if (/하천|수변/.test(c)) return true;
+    if (c.indexOf('공원') >= 0 && c.indexOf('공원시설물') < 0) return true;
+    return false;
+  }
+  function nearPrepWalk(docs){
+    var seen = {}, uniq = [];
+    (docs || []).forEach(function(it){
+      if (!it || !nearParkOk(it)) return;
+      var k = it.id || (it.name + '|' + it.lat + ',' + it.lng);
+      if (!seen[k]){ seen[k] = 1; uniq.push(it); }
+    });
+    uniq = nearSortDist(uniq);
+    return nearDedupe(uniq, 60).slice(0, NEAR_PARK_MAX).map(function(it){
+      it.kind = nearKind('PARK', it.cat); it.gu = nearDistrict(it.addr); return it;
+    });
+  }
+
+  function nearPaintChips(){
+    $$('#near-car-chips .near-chip').forEach(function(b){
+      var on = b.getAttribute('data-near-cat') === nearState.car.cat;
+      b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on));
+    });
+    $$('#near-walk-chips .near-chip').forEach(function(b){
+      var on = b.getAttribute('data-walk-mode') === state.walkMode;
+      b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function nearNote(el, text){
+    if (!el) return;
+    el.innerHTML = '';
+    el.appendChild(mkEl('p', 'near-note', text));
+  }
+  function nearBuildCard(it, onClick){
+    var b = mkEl('button', 'near-place');
+    b.type = 'button';
+    var dt = fmtDist(it.dist);
+    b.setAttribute('aria-label', it.name + ' · ' + it.kind + (it.gu ? ' · ' + it.gu : '') + (dt ? ' · ' + dt : '') + ' · 길안내');
+    var main = mkEl('span', 'np-main');
+    main.appendChild(mkEl('span', 'np-name', it.name));
+    main.appendChild(mkEl('span', 'np-meta', it.kind + (it.gu ? ' · ' + it.gu : '')));
+    b.appendChild(main);
+    if (dt) b.appendChild(mkEl('span', 'np-dist', dt));
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  function nearPaintCar(){
+    var st = nearState.car, el = $('#near-car-list'), src = $('#near-car-src');
+    if (src) src.hidden = !(st.loc && st.loc.fb && st.status === 'ok');
+    if (!el) return;
+    if (st.status === 'loading' || st.status === 'idle'){ nearNote(el, '주변 가볼 만한 곳을 찾는 중…'); return; }
+    if (st.status !== 'ok' || !st.data){ nearNote(el, '주변 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.'); return; }
+    var items = nearCarItems(st.cat);
+    if (!items.length){ nearNote(el, '근처에 가볼 만한 곳을 찾지 못했어요.'); return; }
+    el.innerHTML = '';
+    items.forEach(function(it){
+      el.appendChild(nearBuildCard(it, function(){ nearPickItem('car', it); }));
+    });
+  }
+  function nearPaintWalk(){
+    var st = nearState.walk, el = $('#near-walk-list'), src = $('#near-walk-src');
+    if (src) src.hidden = !(st.loc && st.loc.fb && st.status === 'ok');
+    if (!el) return;
+    if (st.status === 'loading' || st.status === 'idle'){ nearNote(el, '주변 공원·산책로를 찾는 중…'); return; }
+    if (st.status === 'error'){ nearNote(el, '주변 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.'); return; }
+    var items = st.data || [];
+    if (!items.length){ nearNote(el, '근처에 공원·산책로를 찾지 못했어요.'); return; }
+    el.innerHTML = '';
+    items.forEach(function(it){
+      el.appendChild(nearBuildCard(it, function(){ nearPickItem('walk', it); }));
+    });
+  }
+
+  function nearLoadCar(loc, key){
+    var st = nearState.car;
+    var seq = ++st.seq;
+    st.key = key; st.loc = loc; st.status = 'loading'; st.data = null;
+    nearPaintCar();
+    kakaoSdkReady().then(function(ok){
+      if (!ok) throw new Error('kakao sdk unavailable');
+      return Promise.all(['AT4', 'CT1', 'CE7'].map(function(code){
+        return nearCat(code, loc, NEAR_CAR_RADII[code]).catch(function(){ return []; });
+      }));
+    }).then(function(arr){
+      if (st.seq !== seq) return;
+      var data = { AT4: nearPrepCar(arr[0], 'AT4'), CT1: nearPrepCar(arr[1], 'CT1'), CE7: nearPrepCar(arr[2], 'CE7') };
+      if (!data.AT4.length && !data.CT1.length && !data.CE7.length){ st.status = 'error'; st.data = null; }
+      else { st.data = data; st.status = 'ok'; }
+      nearPaintCar();
+    }).catch(function(){
+      if (st.seq !== seq) return;
+      st.status = 'error'; st.data = null;
+      nearPaintCar();
+    });
+  }
+  function nearLoadWalk(loc, key){
+    var st = nearState.walk;
+    var seq = ++st.seq;
+    st.key = key; st.loc = loc; st.status = 'loading'; st.data = null;
+    nearPaintWalk();
+    function fetchAll(qs, radius){
+      return Promise.all(qs.map(function(q){ return nearKw(q, loc, radius).catch(function(){ return []; }); }));
+    }
+    kakaoSdkReady().then(function(ok){
+      if (!ok) throw new Error('kakao sdk unavailable');
+      return fetchAll(['공원', '산책로', '수변'], NEAR_PARK_RADII[0]).then(function(arr){
+        if (st.seq !== seq) return null;
+        var docs = [].concat.apply([], arr);
+        var list = nearPrepWalk(docs);
+        if (list.length >= 2) return { list: list, done: true };
+        /* 3km 안에 마땅한 곳이 거의 없으면 반경 6km로 한 번 더 */
+        return fetchAll(['공원', '산책로'], NEAR_PARK_RADII[1]).then(function(arr2){
+          var all = docs.concat([].concat.apply([], arr2));
+          var list2 = nearPrepWalk(all);
+          return { list: list2.length > list.length ? list2 : list, done: true };
+        });
+      });
+    }).then(function(res){
+      if (!res || st.seq !== seq) return;
+      st.data = res.list || [];
+      st.status = st.data.length ? 'ok' : 'empty';
+      nearPaintWalk();
+    }).catch(function(){
+      if (st.seq !== seq) return;
+      st.status = 'error'; st.data = null;
+      nearPaintWalk();
+    });
+  }
+  /* 탭에 들어올 때: 같은 위치면 캐시 재사용 · 아직 위치가 없으면 잠깐(0.8초) 기다렸다가 그래도 없으면 수원시청 기준 */
+  function nearEnter(kind){
+    if (kind !== 'car' && kind !== 'walk') return;
+    var loc = nearBaseLoc(), key = nearLocKey(loc), st = nearState[kind];
+    nearPaintChips();
+    if (loc.fb){
+      if (st.key === key && (st.status === 'ok' || st.status === 'loading')){
+        if (kind === 'car') nearPaintCar(); else nearPaintWalk();
+        return;
+      }
+      st.key = key; st.loc = loc; st.status = 'loading'; st.data = null;
+      if (kind === 'car') nearPaintCar(); else nearPaintWalk();
+      clearTimeout(nearWaitTimer);
+      nearWaitTimer = setTimeout(function(){
+        var l2 = nearBaseLoc();
+        if (!l2.fb){ nearEnter(kind); return; }
+        var k2 = nearLocKey(l2);
+        if (kind === 'car') nearLoadCar(l2, k2); else nearLoadWalk(l2, k2);
+      }, 800);
+      return;
+    }
+    clearTimeout(nearWaitTimer);
+    if (st.key === key && (st.status === 'ok' || st.status === 'loading' || st.status === 'empty' || st.status === 'error')){
+      if (kind === 'car') nearPaintCar(); else nearPaintWalk();
+      return;
+    }
+    if (kind === 'car') nearLoadCar(loc, key); else nearLoadWalk(loc, key);
+  }
+  /* 출발지·내 위치가 바뀌었을 때(스왑·출발지 선택·GPS 도착): 위치 키가 달라진 탭만 다시 조회 */
+  function nearOnMove(){
+    var loc = nearBaseLoc(), key = nearLocKey(loc);
+    clearTimeout(nearWaitTimer);
+    ['car', 'walk'].forEach(function(k){
+      var st = nearState[k];
+      if (st.key && st.key !== key){ st.seq++; st.key = ''; st.data = null; st.status = 'idle'; }
+    });
+    if (state.tab === 'car' || state.tab === 'walk') nearEnter(state.tab);
+  }
+  /* 카드 탭 → 그 장소 좌표로 도착지 확정 · refresh · 선호 앱(첫 방문이면 선택 시트)으로 바로 길안내 */
+  function nearPickItem(tab, it){
+    if (!it) return;
+    var name = String(it.name || '').trim();
+    if (!name) return;
+    inputs.forEach(function(inp){ if (inp.value !== name) inp.value = name; });
+    state.q = name;
+    state.placePromise = null;
+    candsExpanded = false;
+    notices = { car: '', walk: '', bus: '', bike: '' };
+    if (busLive.mode === 'keyword'){ try { resetBusLive('', ''); renderBusLive(); } catch(e){} }
+    var r = { id: it.id || '', name: name, matchName: name, area: it.area || '', label: it.label || name,
+              sub: it.sub || '', lat: it.lat, lng: it.lng, dist: it.dist, cat: it.cat || '', type: '', alias: false, importance: 0, source: 'kakao' };
+    state.place = { q: name, status: 'ok', lat: it.lat, lng: it.lng, label: r.label, results: [r], selected: 0,
+                    locTag: geoTag(), sort: sortMode, hasNext: false, page: 1, loadingMore: false, srcQ: name };
+    refresh();
+    autoOpenJump(tab, name, state.place, 'nearby');
+  }
+  $$('#near-car-chips .near-chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      var c = b.getAttribute('data-near-cat');
+      if (!c || nearState.car.cat === c) return;
+      nearState.car.cat = c;
+      nearPaintChips();
+      nearPaintCar();
+    });
+  });
+  $$('#near-walk-chips .near-chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      var m = b.getAttribute('data-walk-mode');
+      if (m !== 'walk' && m !== 'bike') return;
+      state.walkMode = m;
+      nearPaintChips();
+    });
+  });
+  window.qnNear = { state: nearState, enter: nearEnter, onMove: nearOnMove, pick: nearPickItem, items: nearCarItems };
+
   /* ---------- init ---------- */
   renderQfav();
   renderFavs();
@@ -7348,6 +7794,8 @@ body.share-fs-lock{ overflow:hidden !important; }
   var lastTab = loadLastTab();
   if (lastTab && lastTab !== 'car') showTab(lastTab);
   refresh();
+  if (state.tab === 'car') nearEnter('car');   /* v48: 첫 화면 ‘내 근처 가볼 만한 곳’ */
+  else if (state.tab === 'walk') nearEnter('walk');
   autoLocateIfGranted();
 
   if ('serviceWorker' in navigator){
