@@ -9,7 +9,7 @@
 
 ### 1. 투명 3D 아이콘 35종 — 네모 칸·배경 박스 없이 그림만 (`icons3d.webp` 스프라이트 1장)
 - 원본 시트(`downloads/icon-drafts/modu-3d-*.png`) 5장에서 아이콘 35개를 잘라 **바깥 모서리에서 flood-fill로 흰 배경을 알파 투명** 처리(안쪽 흰색 부품 — 창문·흰 차체·태극기/일본국기 흰 바탕 — 은 뚫리지 않음). 경계 2px 띠는 흰색 언블렌딩 안티앨리어싱, 바닥 그림자는 반투명 검정으로 자연스럽게.
-- 각 아이콘을 `128×128` 셀로 리사이즈해 **6×6 스프라이트 `icons3d.webp` 1장**(768×768 · HTTP 요청 1회)으로 묶고, `[data-i3]` 속성에 `background-image` + `background-size:600% 600%` · `background-position`(`--i3c`/`--i3r` 열·행)으로 배치. 개별 WebP 35장은 `icons3d/*.webp`에 그대로 보관.
+- 각 아이콘을 `128×128` 셀로 리사이즈해 **6×6 스프라이트 `icons3d.webp` 1장**(768×768 · HTTP 요청 1회)으로 묶고, `[data-i3]` 속성에 `background-image` + `background-size:600% 600%` · `background-position`(`--i3c`/`--i3r` 열·행)으로 배치. 개별 WebP 35장은 작업 폴더 `work/quick-navi/icons3d/*.webp`에 보관(레포에는 스프라이트 `icons3d.webp` 1장만 올림).
 - 적용: 상단 4탭(`tab-car·tab-bus·tab-walk·tab-share`) · `바로 예매 · 호출` 10개 · 공유자전거·전동킥보드 15개 · 카셰어링·렌터카 6개 · `★ 자주 쓰는 메뉴`·순서 모달 배지.
 - `.badge[data-i3]` / `.tab-ic[data-i3]`: `background-color:transparent`로 브랜드 색 네모 칸 제거(안에 있던 SVG는 숨김). 비활성 탭 아이콘은 `opacity:.72; filter:grayscale(.25)`로 살짝 톤다운, 활성 탭은 100% 선명.
 - **공유자전거·전동킥보드 15종 브랜드 컬러 매칭**(원본 3D 렌더의 음영·하이라이트·검은 타이어 보존, 색 부분만 HSV 변조):
