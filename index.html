@@ -177,23 +177,17 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 .panel > .sec-label{ order:11; }
 .panel > .copy-hint{ order:12; }
 #panel-bus > .app-grid.cols4{ order:13; }
-/* v12: 대중교통 탭 — 선택된 목적지 요약 바 → 실시간 버스·주변 정류장 → 길찾기·예매 순서 */
+/* v23: 대중교통 탭 — 추천 경로(#bus-routes) 제거 · 요약 바 → 내 주변 정류장 → 실시간 버스·주변 정류장 →
+   [대중교통 길찾기 | 정류장·도착 검색] 토글 → 기본 지도 앱 3버튼 → 바로 예매·호출 순서.
+   후보 목록([다른 후보])을 펼치면 .cands(order 5)가 검색창 바로 아래, 정류장은 그 아래로 이어집니다. */
 .panel > .cand-bar{ order:6; }
 #panel-bus > .cand-bar{ order:4; }
-/* v13: 추천 대중교통 환승 경로 — 슬림 요약 바 바로 아래, 내 주변 정류장 위쪽 */
-#panel-bus > .bus-routes{ order:4; }
-.sheet[data-tab="bus"][data-cands="list"] #panel-bus > .bus-routes{ display:none !important; }
-#panel-bus > .seg{ order:5; }
-#panel-bus > .nearby{ order:5; }
-#panel-bus > .bus-live{ order:5; }
-#panel-bus > #bus-status{ order:6; }
-#panel-bus > .cands{ order:7; }
-/* 후보 목록을 펼친 상태([다른 후보])에서는 후보 목록을 탭 아래로, 실시간 정류장은 그 아래로 */
-.sheet[data-tab="bus"][data-cands="list"] #panel-bus > #bus-status{ order:5; }
-.sheet[data-tab="bus"][data-cands="list"] #panel-bus > .cands{ order:6; }
-.sheet[data-tab="bus"][data-cands="list"] #panel-bus > .seg,
-.sheet[data-tab="bus"][data-cands="list"] #panel-bus > .nearby,
-.sheet[data-tab="bus"][data-cands="list"] #panel-bus > .bus-live{ order:7; }
+#panel-bus > .cands{ order:5; }
+#panel-bus > .nearby{ order:6; }
+#panel-bus > #bus-status{ order:7; }
+#panel-bus > .bus-live{ order:8; }
+#panel-bus > .seg{ order:9; }
+#panel-bus > .route-grid{ order:10; }
 /* v12: 대중교통 탭 높이 컴팩트 — 첫 화면에 주변 정류장과 길찾기 버튼이 함께 들어오도록 */
 #panel-bus > .seg{ padding:2px; }
 #panel-bus > .seg .seg-btn{ min-height:42px; }
@@ -630,36 +624,10 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 .stop-note{ margin:0; padding:2px 2px 1px; font-size:13.5px; font-weight:700; color:var(--sub); line-height:1.45; word-break:keep-all; }
 .stop-note.is-err{ color:var(--warn); }
 
-/* ---------- v13: 추천 대중교통 환승 경로 (서울시 대중교통환승경로 API · Worker /route) ---------- */
-.bus-routes{ display:flex; flex-direction:column; gap:8px; min-width:0; max-width:100%; }
-.bus-routes[hidden]{ display:none !important; }
-.routes-title{ margin:2px 4px 0; }
-.route-cards{ display:flex; flex-direction:column; gap:9px; min-width:0; max-width:100%; }
-.route-card{
-  display:flex; flex-direction:column; gap:8px; padding:11px 12px 12px; min-width:0; max-width:100%;
-  border:1.5px solid var(--line); border-radius:18px; background:var(--teal-soft-2); color:var(--text);
-  box-shadow:var(--shadow-card);
-}
-.route-top{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; row-gap:4px; }
-.route-time{ font-size:22px; font-weight:900; letter-spacing:-.02em; line-height:1.15; color:var(--text); }
-.route-timesub{ font-size:13px; font-weight:800; letter-spacing:-.01em; line-height:1.2; color:var(--teal-deep); white-space:nowrap; }
-.route-kind{ flex:none; font-size:14px; font-weight:900; line-height:1.2; padding:5px 10px; border-radius:999px; white-space:nowrap; }
-.route-kind.is-direct{ background:var(--ok-bg); color:var(--ok-fg); }
-.route-kind.is-transfer{ background:var(--mid-bg); color:var(--mid-fg); }
-.route-dist{ margin-left:auto; flex:none; font-size:13.5px; font-weight:800; color:var(--muted); white-space:nowrap; }
-.route-legs{ display:flex; flex-direction:column; gap:6px; min-width:0; max-width:100%; }
-.leg{
-  display:flex; flex-direction:column; justify-content:center; gap:4px; min-height:48px; padding:8px 10px; min-width:0; max-width:100%;
-  border-radius:13px; background:var(--sheet); border:1px solid var(--line);
-}
-.leg-head{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; row-gap:4px; min-width:0; max-width:100%; }
-.leg-route{ flex:none; font-size:15px; font-weight:900; letter-spacing:-.02em; line-height:1.25; padding:4px 10px; border-radius:999px; color:#fff; background:#0A7C77; white-space:nowrap; max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; box-sizing:border-box; }
-.leg-route.is-sub{ background:#274B9F; }
-.leg-route.is-night{ background:#5E3A99; }
-/* ---------- v16: 노선 유형별 색상 배지 (버스·지하철) · 배지 글자 대비 WCAG 4.5:1 이상 ----------
+/* ---------- v16: 노선 유형별 색상 배지 (실시간 버스 도착) · 배지 글자 대비 WCAG 4.5:1 이상 ----------
    버스 — 직행좌석·광역·급행 빨강 / 간선·좌석 파랑 / 지선·일반·농어촌 초록 / 마을 연두 / 순환 노랑(검정 글자) /
           공항 하늘 / 광역급행(M버스) 남보라 / 심야 짙은 회색 · 유형을 모를 때만 기본 청록
-   지하철 — 각 호선 공식 색, 밝은 색은 검정 글자 */
+   (v23: 추천 대중교통 경로 카드가 없어져 지하철 호선 색은 쓰지 않습니다.) */
 .rt{ --rt-bg:#0A7C77; --rt-fg:#fff; }
 .rt-red{ --rt-bg:#D92D20; --rt-fg:#fff; }
 .rt-blue{ --rt-bg:#1D4ED8; --rt-fg:#fff; }
@@ -669,75 +637,8 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 .rt-air{ --rt-bg:#0369A1; --rt-fg:#fff; }
 .rt-m{ --rt-bg:#3730A3; --rt-fg:#fff; }
 .rt-night{ --rt-bg:#1E293B; --rt-fg:#fff; }
-.rt-l1{ --rt-bg:#0052A4; --rt-fg:#fff; }
-.rt-l2{ --rt-bg:#00A84D; --rt-fg:#000; }
-.rt-l3{ --rt-bg:#EF7C1C; --rt-fg:#000; }
-.rt-l4{ --rt-bg:#00A5DE; --rt-fg:#000; }
-.rt-l5{ --rt-bg:#996CAC; --rt-fg:#000; }
-.rt-l6{ --rt-bg:#CD7C2F; --rt-fg:#000; }
-.rt-l7{ --rt-bg:#747F00; --rt-fg:#000; }
-.rt-l8{ --rt-bg:#E6186C; --rt-fg:#000; }
-.rt-l9{ --rt-bg:#BDB092; --rt-fg:#000; }
-.rt-sb{ --rt-bg:#D4003B; --rt-fg:#fff; }
-.rt-su{ --rt-bg:#F5A200; --rt-fg:#000; }
-.rt-gj{ --rt-bg:#77C4A3; --rt-fg:#000; }
-.rt-gc{ --rt-bg:#178C72; --rt-fg:#000; }
-.rt-ar{ --rt-bg:#0090D2; --rt-fg:#000; }
-.rt-ui{ --rt-bg:#B7C452; --rt-fg:#000; }
-.rt-sl{ --rt-bg:#6787E7; --rt-fg:#000; }
-.rt-sh{ --rt-bg:#8FC31F; --rt-fg:#000; }
-.rt-ev{ --rt-bg:#56AD9D; --rt-fg:#000; }
-.rt-ju{ --rt-bg:#FDA600; --rt-fg:#000; }
-.rt-gg{ --rt-bg:#A17800; --rt-fg:#000; }
-.rt-i1{ --rt-bg:#7CA8D5; --rt-fg:#000; }
-.rt-i2{ --rt-bg:#ED8B00; --rt-fg:#000; }
-.rt-gk{ --rt-bg:#3D5BAB; --rt-fg:#fff; }
-.rt-gtx{ --rt-bg:#9A4E9E; --rt-fg:#fff; }
 @media (prefers-color-scheme: dark){ .rt-night{ --rt-bg:#475569; } }
-.leg-route.rt, .arr-route.rt{ background:var(--rt-bg); color:var(--rt-fg); }
-.leg-nighttag{ flex:none; font-size:12.5px; font-weight:900; line-height:1.2; padding:3px 8px; border-radius:999px; background:#F1E8FF; color:#4B2580; white-space:nowrap; }
-@media (prefers-color-scheme: dark){ .leg-nighttag{ background:#2E2342; color:#D9C4FF; } }
-.leg-stops{ font-size:16px; font-weight:800; line-height:1.4; letter-spacing:-.02em; color:var(--text); word-break:keep-all; overflow-wrap:anywhere; }
-.leg-arrow{ color:var(--teal); font-weight:900; margin:0 3px; }
-.leg-transfer{ display:flex; align-items:center; gap:6px; padding:0 2px; font-size:13px; font-weight:800; color:var(--teal-deep); }
-.leg-transfer::before, .leg-transfer::after{ content:""; flex:1; height:1.5px; background:var(--line); }
-/* v15: 경로 카드 맨 첫 단계 — 현재 위치에서 첫 탑승 정류장까지 도보 이동 */
-.leg-walk{ display:flex; align-items:center; gap:9px; min-height:50px; padding:8px 10px; border-radius:13px; background:var(--sheet); border:1.5px dashed var(--scroll); }
-.leg-walk-ic{ flex:none; width:32px; height:32px; border-radius:50%; background:var(--teal-soft); color:var(--teal-deep); display:grid; place-items:center; }
-.leg-walk-ic .ic{ width:18px; height:18px; }
-.leg-walk-txt{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px; }
-.leg-walk-main{ font-size:16px; font-weight:800; line-height:1.35; letter-spacing:-.02em; color:var(--text); word-break:keep-all; overflow-wrap:anywhere; }
-.leg-walk-arrow{ color:var(--teal); font-weight:900; margin:0 3px; }
-.leg-walk-sub{ font-size:13.5px; font-weight:800; color:var(--teal-deep); line-height:1.3; word-break:keep-all; }
-.routes-more{
-  width:100%; min-height:48px; border-radius:999px; border:1.5px dashed var(--scroll);
-  background:var(--teal-soft-2); color:var(--teal-deep); font-family:inherit; font-size:15.5px; font-weight:800;
-  letter-spacing:-.01em; cursor:pointer;
-}
-.routes-more:active{ background:var(--teal-soft); }
-.routes-note{ margin:0; padding:11px 12px; border-radius:14px; background:var(--teal-soft-2); border:1px solid var(--line); color:var(--muted); font-size:15px; font-weight:700; line-height:1.45; word-break:keep-all; }
-/* v14: 1차 좌표에 광역·서울 정류장이 없어 반경 재시도로 찾은 경로일 때 아주 짧은 한 줄 안내 */
-.routes-hint{ margin:-3px 4px -1px; font-size:13.5px; font-weight:700; line-height:1.4; color:var(--muted); word-break:keep-all; }
-.routes-note.is-loading{ text-align:center; }
-/* v21: 추천 경로가 없을 때(empty/error) 카드 안에 지도 앱 대중교통 길찾기 미니 버튼 3개 */
-.routes-empty{
-  display:flex; flex-direction:column; gap:10px; padding:11px 12px 12px; min-width:0; max-width:100%;
-  border-radius:16px; background:var(--teal-soft-2); border:1px solid var(--line);
-}
-.routes-empty-msg{ margin:0; font-size:15px; font-weight:700; line-height:1.45; color:var(--muted); word-break:keep-all; }
-.routes-empty-apps{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:7px; min-width:0; max-width:100%; }
-.routes-empty-app{
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
-  min-width:0; min-height:64px; padding:7px 3px 6px; border-radius:14px;
-  background:var(--sheet); border:1.5px solid var(--line); color:var(--text);
-  text-decoration:none; text-align:center; box-shadow:var(--shadow-card);
-  font-size:14.5px; font-weight:800; letter-spacing:-.04em; line-height:1.15; white-space:nowrap;
-  transition:transform .07s ease, filter .15s ease;
-}
-.routes-empty-app:active{ transform:scale(.97); filter:brightness(.96); }
-.routes-empty-app .badge{ width:28px; height:28px; border-radius:9px; }
-.routes-empty-app .badge .ic{ width:17px; height:17px; }
-@media (prefers-color-scheme: dark){ .routes-empty-app{ background:var(--card); } }
+.arr-route.rt{ background:var(--rt-bg); color:var(--rt-fg); }
 
 .note{ margin:0; padding:10px 12px; border-radius:14px; background:var(--teal-soft-2); color:var(--muted); font-size:14px; font-weight:600; line-height:1.5; word-break:keep-all; }
 
@@ -1018,7 +919,6 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
         <button class="go" type="submit">검색</button>
       </form>
       <div id="bus-cands" class="cands" hidden></div>
-      <div id="bus-routes" class="bus-routes" hidden aria-live="polite"></div>
       <div class="seg" role="group" aria-label="대중교통 탭 방식">
         <button id="bus-mode-route" class="seg-btn is-on" type="button" aria-pressed="true">대중교통 길찾기</button>
         <button id="bus-mode-stop" class="seg-btn" type="button" aria-pressed="false">정류장·도착 검색</button>
@@ -2092,8 +1992,6 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     renderCands();
     /* v12: 대중교통 탭을 열면 내 위치 좌표로 주변 정류장을 자동으로 한 번 불러옵니다 (중복 호출은 autoNearbyStops가 방지) */
     if (which === 'bus' && !(state.busMode === 'stop' && state.q)) autoNearbyStops();
-    /* v13: 대중교통 탭을 열면 내 위치 + 선택한 목적지로 추천 환승 경로를 자동 조회 */
-    if (which === 'bus') syncBusRoutes();
   }
   Object.keys(tabs).forEach(function(k){
     tabs[k].addEventListener('click', function(){ showTab(k); });
@@ -2856,7 +2754,6 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 
     refreshStatuses();
     renderCands();
-    syncBusRoutes();
   }
 
   /* ---------- 목적지 위치 찾기 ---------- */
@@ -2999,10 +2896,12 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   }
 
   inputs.forEach(function(inp){
-    inp.addEventListener('input', function(e){ setQuery(inp.value); acOnInput(inp, !!e.isComposing); });
-    inp.addEventListener('compositionstart', function(){ ac.composing = true; acCancelPending(); });
-    inp.addEventListener('compositionend', function(){ ac.composing = false; acSchedule(inp); });
-    inp.addEventListener('focus', function(){ if (acLen(normalizeQuery(inp.value)) >= AC_MIN) acSchedule(inp, 60); });
+    /* v23: 안드로이드 한글 키보드(삼성·Gboard)는 완성된 글자를 쳐도 마지막 음절이 조합 중(isComposing)으로 남아
+       스페이스·포커스 이탈 전에는 compositionend가 오지 않습니다. 조합 여부로 막지 않고 입력값으로 판단합니다. */
+    inp.addEventListener('input', function(){ setQuery(inp.value); acOnInput(inp); });
+    inp.addEventListener('compositionstart', function(){ ac.composing = true; });
+    inp.addEventListener('compositionend', function(){ ac.composing = false; acOnInput(inp); });
+    inp.addEventListener('focus', function(){ if (acReady(inp.value)) acSchedule(inp, 60); });
   });
 
   /* ---------- v21: 검색어 자동완성 (카카오 키워드 검색 · 2글자 이상 · 280ms 디바운스 · size 6) ---------- */
@@ -3069,8 +2968,16 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     ac.seq++;
     acCloseAll();
   }
-  function acOnInput(inp, composing){
-    if (composing || ac.composing){ acCancelPending(); return; }
+  /* v23: 자동완성을 부를 검색어인지 판단 — 입력값 기준(조합 중이어도 완성형 글자가 2글자 이상이면 OK).
+     마지막 글자가 낱자 자모(ㄱ-ㅎ·ㅏ-ㅣ)뿐인 미완성 입력만 잠시 기다립니다(예: ‘수ㅇ’). */
+  function acReady(v){
+    var compact = noSpace(v);
+    if (compact.length < AC_MIN) return false;
+    if (/[ㄱ-ㅎㅏ-ㅣ]$/.test(compact)) return false;
+    return /[가-힣a-zA-Z0-9]{2,}/.test(compact);
+  }
+  function acOnInput(inp){
+    if (!acReady(inp.value)){ acCancelPending(); return; }
     acSchedule(inp);
   }
   function acSchedule(inp, delay){
@@ -3079,7 +2986,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     var q = normalizeQuery(inp.value);
     if (ac.timer){ clearTimeout(ac.timer); ac.timer = null; }
     var seq = ++ac.seq;
-    if (acLen(q) < AC_MIN){ acCloseAll(); return; }
+    if (!acReady(q)){ acCloseAll(); return; }
     if (ac.open && (ac.qShown !== q || ac.tab !== tab)) acCloseAll();
     var wait = (typeof delay === 'number') ? delay : AC_DEBOUNCE;
     ac.timer = setTimeout(function(){
@@ -3111,7 +3018,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   }
   function acRun(tab, inp, q, seq){
     if (seq !== ac.seq) return;
-    if (acLen(q) < AC_MIN) return;
+    if (!acReady(q)) return;
     if (normalizeQuery(inp.value) !== q) return;
     var loc = searchLoc();
     var key = acKey(q);
@@ -3381,8 +3288,6 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
         state.place = null;
         state.placePromise = null;
         startLookup(state.q);
-      } else if (state.tab === 'bus') {
-        syncBusRoutes(true);   // v13: 위치가 새로 잡히면 추천 환승 경로도 다시 조회
       }
       var coordTxt = c.lat.toFixed(4) + ', ' + c.lng.toFixed(4);
       return reverseGeocode(c.lat, c.lng).then(function(name){
@@ -4001,26 +3906,8 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     });
   });
 
-  /* ---------- v13: 추천 대중교통 환승 경로 (서울특별시 대중교통환승경로 API · Worker /route) ----------
-     내 위치(geo)와 선택된 목적지(place.status==='ok')가 둘 다 있고 ‘대중교통 길찾기’ 모드일 때만 자동 조회합니다.
-     상위 3개를 먼저 보여 주고 [다른 경로 N개 더]로 펼칩니다. 낮 시간대에는 ‘새벽’ 심야 노선을 뒤로 살짝 내립니다. */
-  var busRoutesEl = $('#bus-routes');
-  var ROUTE_TOP = 3;
-  var busRoutes = { seq: 0, key: '', status: 'idle', all: [], expanded: false, hint: null }; // v14: hint = Worker _routeHint (주변 정류장 기준 재시도 경로)
-
-  function round3(n){ return Number(n).toFixed(3); }
-  function destLocForRoutes(){
-    var pl = placeFor(state.q);
-    if (!pl || pl.status !== 'ok' || !isFinite(pl.lat) || !isFinite(pl.lng)) return null;
-    return { lat: Number(pl.lat), lng: Number(pl.lng) };
-  }
-  function routeLegNight(nm){ return /새벽|심야|^N\d/i.test(String(nm || '').trim()); }
-  function routeLegSubway(nm){
-    var n = String(nm || '').trim();
-    if (!n || /버스/.test(n)) return false;
-    return /(호선|선)$/.test(n) || /지하철|공항철도|신분당|수인분당|경의중앙|경춘|서해|에버라인|우이신설|신림선/.test(n);
-  }
-  /* ---------- v16: 노선 유형 판별 — 경기 routeTypeCd(공식 코드표)·TAGO routetp가 있으면 그대로, 서울 경로 API는 노선번호·routeId 규칙으로 추정 ----------
+  /* ---------- v16: 노선 유형 판별 — 실시간 버스 도착 목록의 버스 번호 배지(.arr-route.rt) 색상용 ----------
+     경기 routeTypeCd(공식 코드표)·TAGO routetp가 있으면 그대로, 없으면 노선번호·routeId 규칙으로 추정
      경기 routeTypeCd: 11 직행좌석 / 12 좌석 / 13 일반 / 14 광역급행(M) / 15 따복 / 16 경기순환 / 17 준공영제직행좌석 /
                        21~23 농어촌 / 30 마을 / 41~43 시외 / 51~53 공항 */
   var GG_ROUTE_KIND = {
@@ -4037,12 +3924,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     red: '직행좌석·광역버스', blue: '간선·좌석버스', green: '지선·일반버스', maeul: '마을버스', yellow: '순환버스',
     air: '공항버스', m: '광역급행 M버스', night: '심야버스'
   };
-  var SUBWAY_KIND_LABEL = {
-    l1: '1호선', l2: '2호선', l3: '3호선', l4: '4호선', l5: '5호선', l6: '6호선', l7: '7호선', l8: '8호선', l9: '9호선',
-    sb: '신분당선', su: '수인분당선', gj: '경의중앙선', gc: '경춘선', ar: '공항철도', ui: '우이신설선', sl: '신림선',
-    sh: '서해선', ev: '에버라인', ju: '의정부경전철', gg: '김포골드라인', i1: '인천1호선', i2: '인천2호선', gk: '경강선', gtx: 'GTX-A'
-  };
-  /* 서울시 경로 API에는 유형 필드가 없어 번호·routeId로 추정: 서울 routeId는 1로 시작(1001…·123…), 경기·기타는 2로 시작
+  /* 유형 필드가 없을 때 노선번호·routeId 규칙으로 추정: 서울 버스 routeId는 1로 시작(1001…·123…), 경기·기타는 2로 시작
      · 심야: N+숫자·‘새벽’·‘심야’ · M버스: M+숫자 · 마을·공항: 이름에 포함
      · 서울: 3자리 간선(파랑) · 4자리 지선(초록) · 9xxx 광역(빨강) · 2자리 순환(노랑)
      · 경기: 4자리(1xxx·3~9xxx) 광역·직행좌석(빨강) · 1~3자리 일반(초록) */
@@ -4067,264 +3949,9 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   function tagoRouteKind(tp, name, routeId){
     return TAGO_ROUTE_KIND[String(tp || '').trim()] || routeKindByName(name, routeId);
   }
-  function subwayKind(name){
-    var n = String(name || '').replace(/\s+/g, '');
-    if (/신분당/.test(n)) return 'sb';
-    if (/수인분당|분당선/.test(n)) return 'su';
-    if (/경의중앙/.test(n)) return 'gj';
-    if (/경춘/.test(n)) return 'gc';
-    if (/공항철도/.test(n)) return 'ar';
-    if (/우이신설/.test(n)) return 'ui';
-    if (/신림/.test(n)) return 'sl';
-    if (/서해/.test(n)) return 'sh';
-    if (/에버라인/.test(n)) return 'ev';
-    if (/의정부/.test(n)) return 'ju';
-    if (/김포골드/.test(n)) return 'gg';
-    if (/인천1/.test(n)) return 'i1';
-    if (/인천2/.test(n)) return 'i2';
-    if (/경강/.test(n)) return 'gk';
-    if (/GTX-?A/i.test(n)) return 'gtx';
-    var m = n.match(/^([1-9])호선/);
-    if (m) return 'l' + m[1];
-    return '';
-  }
-  function routeLegKind(leg){
-    var nm = String((leg && leg.routeNm) || '').trim();
-    if (!nm) return '';
-    if (routeLegSubway(nm)) return subwayKind(nm);
-    return routeKindByName(nm, leg && leg.routeId);
-  }
   function routeKindLabel(kind){
     if (!kind) return '';
-    return ROUTE_KIND_LABEL[kind] || SUBWAY_KIND_LABEL[kind] || '';
-  }
-  function routeIsNight(r){ return (r.legs || []).some(function(l){ return routeLegNight(l.routeNm); }); }
-  function routeSort(list){
-    var h = new Date().getHours();
-    var nightNow = (h >= 22 || h < 6);
-    /* v15: 도보 이동 시간까지 합친 총 소요시간 오름차순 → 환승 적은 순(직통 우선) → API 순서. 낮에는 심야·새벽 노선을 맨 뒤 그룹으로. */
-    function totalMin(r){
-      var t = Number(r && r.time);
-      if (!isFinite(t) || t < 0) t = 0;
-      var wi = routeWalkInfo(r);
-      return t + (wi ? wi.mins : 0);
-    }
-    if (nightNow) return list.map(function(r, i){ return { r: r, i: i }; })
-      .sort(function(a, b){
-        return totalMin(a.r) - totalMin(b.r) || ((a.r.legs || []).length - (b.r.legs || []).length) || (a.i - b.i);
-      }).map(function(x){ return x.r; });
-    return list.map(function(r, i){ return { r: r, i: i, n: routeIsNight(r) ? 1 : 0 }; })
-      .sort(function(a, b){
-        return a.n - b.n || totalMin(a.r) - totalMin(b.r) || ((a.r.legs || []).length - (b.r.legs || []).length) || (a.i - b.i);
-      })
-      .map(function(x){ return x.r; });
-  }
-  function normalizeRouteList(j){
-    var items = j && j.msgBody && j.msgBody.itemList;
-    return asArray(items).map(function(it){
-      if (!it) return null;
-      var legs = asArray(it.pathList).map(function(l){
-        if (!l) return null;
-        var nm = String(l.routeNm || '').trim();
-        if (!nm) return null;
-        var fx = Number(l.fx), fy = Number(l.fy);
-        return {
-          routeNm: nm, routeId: String(l.routeId || '').trim(), fname: String(l.fname || '').trim(), tname: String(l.tname || '').trim(),
-          fx: isFinite(fx) ? fx : null, fy: isFinite(fy) ? fy : null
-        };
-      }).filter(Boolean);
-      if (!legs.length) return null;
-      return { time: Number(it.time), distance: Number(it.distance), legs: legs };
-    }).filter(Boolean);
-  }
-  function syncBusRoutes(force){
-    if (!busRoutesEl) return;
-    var loc = searchLoc(), dst = destLocForRoutes();
-    if (state.tab !== 'bus' || state.busMode !== 'route' || !loc || !dst){
-      if (busRoutes.status !== 'idle' || busRoutes.key){
-        busRoutes.seq++;
-        busRoutes.key = ''; busRoutes.status = 'idle'; busRoutes.all = []; busRoutes.expanded = false; busRoutes.hint = null;
-      }
-      renderBusRoutes();
-      return;
-    }
-    var key = round3(loc.lat) + ',' + round3(loc.lng) + '|' + round3(dst.lat) + ',' + round3(dst.lng);
-    if (!force && busRoutes.key === key && busRoutes.status !== 'idle') return;
-    busRoutes.seq++;
-    var seq = busRoutes.seq;
-    busRoutes.key = key; busRoutes.status = 'loading'; busRoutes.all = []; busRoutes.expanded = false; busRoutes.hint = null;
-    renderBusRoutes();
-    busFetchJson('/route?startX=' + loc.lng.toFixed(4) + '&startY=' + loc.lat.toFixed(4) + '&endX=' + dst.lng.toFixed(4) + '&endY=' + dst.lat.toFixed(4))
-      .then(function(j){
-        if (seq !== busRoutes.seq) return;
-        var list = normalizeRouteList(j);
-        busRoutes.hint = (j && j._routeHint && j._routeHint.shifted === true) ? j._routeHint : null;
-        busRoutes.all = routeSort(list);
-        busRoutes.status = busRoutes.all.length ? 'ok' : 'empty';
-        renderBusRoutes();
-      }, function(){
-        if (seq !== busRoutes.seq) return;
-        busRoutes.hint = null;
-        busRoutes.status = 'error';
-        renderBusRoutes();
-      });
-  }
-  /* v15: 현재 위치 → 첫 탑승 정류장 도보 이동 스텝 — 반경 재시도 경로(hint.shifted)이거나 첫 탑승 정류장이 250m 이상 떨어져 있을 때 */
-  function routeWalkInfo(r){
-    var loc = searchLoc();
-    if (!loc) return null;
-    var leg0 = r && r.legs && r.legs[0];
-    var shifted = !!(busRoutes.hint && busRoutes.hint.shifted === true);
-    var d = null;
-    if (leg0 && leg0.fx !== null && leg0.fy !== null){
-      var d0 = haversine(loc.lat, loc.lng, leg0.fy, leg0.fx);
-      if (isFinite(d0)) d = d0;
-    }
-    if ((d === null || !isFinite(d)) && shifted && busRoutes.hint){
-      var hx = Number(busRoutes.hint.startX), hy = Number(busRoutes.hint.startY);
-      if (isFinite(hx) && isFinite(hy)){
-        var d1 = haversine(loc.lat, loc.lng, hy, hx);
-        if (isFinite(d1)) d = d1;
-      }
-    }
-    if (d === null || !isFinite(d)) return null;
-    if (!shifted && d < 250) return null;
-    var dist = Math.max(10, Math.round(d / 10) * 10);
-    var mins = Math.max(1, Math.round(d / 67));
-    return { dist: dist, mins: mins, stop: (leg0 && leg0.fname) || '탑승 정류장' };
-  }
-  function buildRouteCard(r){
-    var card = mkEl('div', 'route-card');
-    var top = mkEl('div', 'route-top');
-    var time = Number(r.time);
-    var busMin = (isFinite(time) && time > 0) ? Math.round(time) : 0;
-    var wi = routeWalkInfo(r);
-    /* v15: 도보 스텝이 있으면 대표 시간은 도보+이동을 합친 ‘총 N분’ */
-    if (wi && busMin > 0){
-      top.appendChild(mkEl('span', 'route-time', '총 ' + (wi.mins + busMin) + '분'));
-      top.appendChild(mkEl('span', 'route-timesub', '도보 ' + wi.mins + '분 + 이동 ' + busMin + '분'));
-    } else if (wi){
-      top.appendChild(mkEl('span', 'route-time', '도보 ' + wi.mins + '분'));
-    } else if (busMin > 0){
-      top.appendChild(mkEl('span', 'route-time', busMin + '분'));
-    }
-    var nLegs = r.legs.length;
-    top.appendChild(mkEl('span', 'route-kind ' + (nLegs <= 1 ? 'is-direct' : 'is-transfer'), nLegs <= 1 ? '직통' : ('환승 ' + (nLegs - 1) + '회')));
-    var distTxt = fmtDist(r.distance);
-    if (distTxt){
-      var dd = mkEl('span', 'route-dist', '이동 ' + distTxt);
-      dd.setAttribute('aria-label', '버스·지하철 이동 거리 ' + distTxt);
-      top.appendChild(dd);
-    }
-    card.appendChild(top);
-    var legsBox = mkEl('div', 'route-legs');
-    if (wi){
-      var walk = mkEl('div', 'leg-walk');
-      walk.appendChild(iconSpan('leg-walk-ic', '#i-walk'));
-      var wtxt = mkEl('div', 'leg-walk-txt');
-      var wmain = mkEl('div', 'leg-walk-main');
-      wmain.appendChild(mkEl('span', '', '현재 위치'));
-      wmain.appendChild(mkEl('span', 'leg-walk-arrow', '→'));
-      wmain.appendChild(mkEl('span', '', wi.stop));
-      wtxt.appendChild(wmain);
-      wtxt.appendChild(mkEl('div', 'leg-walk-sub', '약 ' + fmtDist(wi.dist) + ' · 도보 약 ' + wi.mins + '분'));
-      walk.appendChild(wtxt);
-      legsBox.appendChild(walk);
-      legsBox.appendChild(mkEl('div', 'leg-transfer', '탑승'));
-    }
-    r.legs.forEach(function(leg, idx){
-      if (idx > 0) legsBox.appendChild(mkEl('div', 'leg-transfer', '환승'));
-      var row = mkEl('div', 'leg');
-      var head = mkEl('div', 'leg-head');
-      var night = routeLegNight(leg.routeNm);
-      var kind = routeLegKind(leg);
-      var badge = mkEl('span', 'leg-route' + (routeLegSubway(leg.routeNm) ? ' is-sub' : '') + (night ? ' is-night' : '') + (kind ? ' rt rt-' + kind : ''), leg.routeNm);
-      var kindTxt = routeKindLabel(kind);
-      if (kindTxt) badge.title = kindTxt;
-      head.appendChild(badge);
-      if (night) head.appendChild(mkEl('span', 'leg-nighttag', '심야'));
-      row.appendChild(head);
-      var stops = mkEl('div', 'leg-stops');
-      stops.appendChild(mkEl('span', 'leg-from', leg.fname || '출발'));
-      stops.appendChild(mkEl('span', 'leg-arrow', '→'));
-      stops.appendChild(mkEl('span', 'leg-to', leg.tname || '도착'));
-      row.appendChild(stops);
-      legsBox.appendChild(row);
-    });
-    card.appendChild(legsBox);
-    return card;
-  }
-  /* v14: 반경 재시도로 찾은 경로 안내 한 줄 — 거리는 카드 안 첫 도보 스텝에 자세히 나오므로 문구만 짧게 */
-  function routeHintText(){
-    var loc = searchLoc();
-    var h = busRoutes.hint;
-    if (!h || h.shifted !== true) return '';
-    var d = null;
-    var r0 = (busRoutes.all || [])[0];
-    var leg0 = r0 && r0.legs && r0.legs[0];
-    if (loc && leg0 && leg0.fx !== null && leg0.fy !== null) d = haversine(loc.lat, loc.lng, leg0.fy, leg0.fx);
-    if ((d === null || !isFinite(d)) && loc){
-      var hx = Number(h.startX), hy = Number(h.startY);
-      if (isFinite(hx) && isFinite(hy)) d = haversine(loc.lat, loc.lng, hy, hx);
-    }
-    if (d !== null && isFinite(d)) return '가까운 탑승 정류장까지 이동 후 탑승해요';
-    return '주변 탑승 정류장 기준 경로예요';
-  }
-  function renderBusRoutes(){
-    if (!busRoutesEl) return;
-    var loc = searchLoc(), dst = destLocForRoutes();
-    var visible = (state.tab === 'bus' && state.busMode === 'route' && !!loc && !!dst && busRoutes.status !== 'idle');
-    if (!visible){ busRoutesEl.hidden = true; busRoutesEl.innerHTML = ''; return; }
-    busRoutesEl.hidden = false;
-    busRoutesEl.innerHTML = '';
-    var title = mkEl('p', 'sec-label routes-title');
-    title.appendChild(iconSpan('', '#i-bus'));
-    title.appendChild(mkEl('span', '', '추천 대중교통 경로'));
-    busRoutesEl.appendChild(title);
-    if (busRoutes.status === 'loading'){
-      busRoutesEl.appendChild(mkEl('p', 'routes-note is-loading', '추천 경로 찾는 중…'));
-      return;
-    }
-    if (busRoutes.status === 'error' || busRoutes.status === 'empty'){
-      /* v21: 경로가 비었을 때(empty/error) 이 카드 안에서 바로 지도 앱 대중교통 길찾기를 열 수 있게
-         기존 대중교통 탭 지도 버튼과 같은 transitLinks(목적지·좌표 그대로) 링크를 재사용합니다(티맵 제외). */
-      var plEmpty = placeFor(state.q);
-      var links = transitLinks(state.q || '', (plEmpty && plEmpty.status === 'ok') ? plEmpty : null);
-      var box = mkEl('div', 'routes-empty');
-      box.appendChild(mkEl('p', 'routes-empty-msg', '경로를 찾지 못했어요. 지도 앱에서 바로 확인해 보세요.'));
-      var row = mkEl('div', 'routes-empty-apps');
-      [['naver', '네이버지도', '#i-n'], ['kakao', '카카오맵', '#i-pin'], ['google', '구글맵', '#i-pin']].forEach(function(it){
-        var a = document.createElement('a');
-        a.className = 'routes-empty-app ' + it[0];
-        a.href = links[it[0]] || '#';
-        a.setAttribute('aria-label', it[1] + ' 대중교통 길찾기');
-        var bd = mkEl('span', 'badge');
-        bd.setAttribute('aria-hidden', 'true');
-        bd.appendChild(iconSpan('', it[2]));
-        a.appendChild(bd);
-        a.appendChild(mkEl('span', 'routes-empty-app-name', it[1]));
-        row.appendChild(a);
-      });
-      box.appendChild(row);
-      busRoutesEl.appendChild(box);
-      return;
-    }
-    var all = busRoutes.all || [];
-    if (busRoutes.hint && busRoutes.hint.shifted === true){
-      var hintTxt = routeHintText();
-      if (hintTxt) busRoutesEl.appendChild(mkEl('p', 'routes-hint', hintTxt));
-    }
-    var show = busRoutes.expanded ? all : all.slice(0, ROUTE_TOP);
-    var cards = mkEl('div', 'route-cards');
-    show.forEach(function(r){ cards.appendChild(buildRouteCard(r)); });
-    busRoutesEl.appendChild(cards);
-    if (all.length > ROUTE_TOP){
-      var more = mkEl('button', 'routes-more', busRoutes.expanded ? '접기' : ('다른 경로 ' + (all.length - ROUTE_TOP) + '개 더'));
-      more.type = 'button';
-      more.setAttribute('aria-label', busRoutes.expanded ? '다른 경로 접기' : '다른 경로 ' + (all.length - ROUTE_TOP) + '개 더 보기');
-      more.addEventListener('click', function(){ busRoutes.expanded = !busRoutes.expanded; renderBusRoutes(); });
-      busRoutesEl.appendChild(more);
-    }
+    return ROUTE_KIND_LABEL[kind] || '';
   }
 
   /* ---------- 공유이동수단 앱 바로 열기 (패키지 확인 완료) ---------- */
