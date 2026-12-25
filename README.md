@@ -1,9 +1,12 @@
 # 모두의 이동
 
-목적지를 입력하고 **자동차 · 대중교통 · 도보 · 공유이동** 탭에서 버튼을 누르면 설치된 지도·교통 앱이 바로 열리는 모바일용 웹앱입니다. (v28 — **1안 토스스타일 화이트 미니멀** (순백 캔버스 · 연회색 평면 면 `#F3F5F8`/`#F5F7FA` · 그라데이션·그림자 제거 · `#2563EB` 절제 액센트 · 평평한 밑줄 4탭 · 플랫 다크 `#0F1115`), 이전 v27 — 2안 오션블루 테마, 이전 v26 — SEO·카톡 공유 카드(`og-image.png`)·`robots.txt`·`sitemap.xml`, 이전 v25 — 1탭 즐겨찾기, `quick-navi-v25`)
+목적지를 입력하고 **자동차 · 대중교통 · 도보 · 공유이동** 탭에서 버튼을 누르면 설치된 지도·교통 앱이 바로 열리는 모바일용 웹앱입니다. (v29 — `★ 자주 쓰는 메뉴` 순서 모달 이름 빈칸·`aria-label="undefined"` 수정, `sitemap.xml` 추가, `quick-navi-v29` · 이전 v28 — **1안 토스스타일 화이트 미니멀** (순백 캔버스 · 연회색 평면 면 `#F3F5F8`/`#F5F7FA` · 그라데이션·그림자 제거 · `#2563EB` 절제 액센트 · 평평한 밑줄 4탭 · 플랫 다크 `#0F1115`), 이전 v27 — 2안 오션블루 테마, 이전 v26 — SEO·카톡 공유 카드(`og-image.png`)·`robots.txt`·`sitemap.xml`, 이전 v25 — 1탭 즐겨찾기, `quick-navi-v25`)
 
 - 주소: https://hiddenniro.github.io/quick-navi/
-- 설치형 웹앱(manifest + 서비스워커, `sw.js` 캐시 `quick-navi-v28`). 상단 헤더 오른쪽 **앱 설치** 버튼: Android Chrome 은 `beforeinstallprompt` → 네이티브 1-탭 설치 창, 그 외(iOS 등)는 `공유(□↑) → 홈 화면에 추가` / `⋮ → 홈 화면에 추가` 안내 시트. 이미 홈 화면 앱(`display-mode: standalone`)으로 열렸으면 버튼을 숨깁니다.
+- 설치형 웹앱(manifest + 서비스워커, `sw.js` 캐시 `quick-navi-v29`). 상단 헤더 오른쪽 **앱 설치** 버튼: Android Chrome 은 `beforeinstallprompt` → 네이티브 1-탭 설치 창, 그 외(iOS 등)는 `공유(□↑) → 홈 화면에 추가` / `⋮ → 홈 화면에 추가` 안내 시트. 이미 홈 화면 앱(`display-mode: standalone`)으로 열렸으면 버튼을 숨깁니다.
+
+## v29 변경 (버그 2건만 수정 — 디자인·다른 로직 0줄)
+- `★ 자주 쓰는 메뉴`의 `⇄ 순서` 모달 이름 빈칸·`aria-label="undefined N번째"` 수정: `buildOrderItem`·`setOrderSel`이 `label` 없으면 `name`으로 fallback(`QF_ITEMS`는 `name`만 보유). `sitemap.xml` 신규 추가(URL 1건, `lastmod 2026-12-25`) · `sw.js` 캐시 `quick-navi-v29`.
 
 ## v28 변경 (1안 토스스타일 화이트 미니멀 — CSS 변수·스타일만, 기능 로직 무변경)
 - **상단 헤더(`.hero`)**: 유색 그라데이션 배너·도시 실루엣·곡선 도로 SVG·부제(`.hero-sub`) 제거 → 순백(`#FFFFFF`) 바탕, 왼쪽 **`모두의 이동`** 다크 굵은 글씨(`#111827`, 22px/800), 오른쪽 작은 토스 블루 알약 **`앱 설치`**(`#2563EB` + 흰 글씨). 본문 시트의 겹침(`margin-top:-18px`·라운드 28px·그림자)도 제거해 헤더와 한 장의 흰 캔버스로 이어짐.

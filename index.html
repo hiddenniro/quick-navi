@@ -2226,7 +2226,8 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:2px solid rg
       el.setAttribute('aria-selected', String(idx === i));
       var pos = el.querySelector('.order-pos');
       if (pos) pos.textContent = (idx + 1) + '번째';
-      el.setAttribute('aria-label', (ORDER_SETS[orderState.set].items[el.dataset.key] || {}).label + ' ' + (idx + 1) + '번째');
+      var it = ORDER_SETS[orderState.set].items[el.dataset.key] || {};
+      el.setAttribute('aria-label', (it.label || it.name || '') + ' ' + (idx + 1) + '번째');
     });
     if (orderMoveLeft) orderMoveLeft.disabled = i <= 0;
     if (orderMoveRight) orderMoveRight.disabled = i >= orderState.list.length - 1;
@@ -2309,12 +2310,13 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:2px solid rg
     } else {
       b.appendChild(iconSpan('order-ic', info.icon));
     }
-    b.appendChild(mkEl('span', 'order-name', info.label));
+    var nm = info.label || info.name || '';
+    b.appendChild(mkEl('span', 'order-name', nm));
     b.appendChild(mkEl('span', 'order-pos', (i + 1) + '번째'));
     b.type = 'button';
     b.dataset.key = k;
     b.setAttribute('role', 'option');
-    b.setAttribute('aria-label', info.label + ' ' + (i + 1) + '번째');
+    b.setAttribute('aria-label', nm + ' ' + (i + 1) + '번째');
     attachOrderDrag(b);
     return b;
   }
