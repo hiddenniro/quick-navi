@@ -812,6 +812,15 @@ input:focus, input:focus-visible{ outline:none; }
 }
 .sub-link.is-naver{ background:var(--teal-soft); border-color:transparent; color:var(--accent-text); }
 .sub-link:active{ background:var(--field); }
+/* v43: 실시간 미지원 지하철역 접기/펼치기 버튼 (주변 정류장 [N곳 더]와 같은 결) */
+.sub-more{
+  width:100%; min-height:46px; padding:0 14px; border-radius:999px; border:1px solid var(--line);
+  background:var(--chip); color:var(--text); font-family:inherit; font-size:15px; font-weight:800;
+  letter-spacing:-.02em; white-space:nowrap; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  transition:background .15s ease, transform .06s ease;
+}
+.sub-more:active{ background:var(--field); transform:scale(.99); }
 
 /* ---------- v16: 노선 유형별 색상 배지 (실시간 버스 도착) · 배지 글자 대비 WCAG 4.5:1 이상 ----------
    버스 — 직행좌석·광역·급행 빨강 / 간선·좌석 파랑 / 지선·일반·농어촌 초록 / 마을 연두 / 순환 노랑(검정 글자) /
@@ -5041,7 +5050,9 @@ input:focus, input:focus-visible{ outline:none; }
      · 카카오 로컬 SW8(지하철역) 카테고리 검색: 반경 3km → 없으면 5km · 거리순 → 가까운 최대 3곳
      · 같은 역명이 호선별로 따로 오면(수원역 1호선 / 수원역 수인분당선) 역명 기준 1개 카드로 병합 + 호선 배지 여러 개
      · 역 카드 탭 → Worker /subway?station={역명} (끝의 ‘역’ 자동 정규화 · 25초 캐시) → 상행·내선 / 하행·외선 묶음 최대 6편
-     · v30과 동일: 1초 프론트 카운트다운(추가 API 0회) + 열려 있을 때만 v38: 60초마다 조용히 재동기화 · aria-live=off */
+     · v30과 동일: 1초 프론트 카운트다운(추가 API 0회) + 열려 있을 때만 v38: 60초마다 조용히 재동기화 · aria-live=off
+     · v43: 실시간 도착 정보가 없는 역(에버라인 등 /subway 미지원 노선만 있는 역)은 기본 화면에 가장 가까운 1곳만
+       보이고, 아래 [실시간 미지원 역 N곳 더 보기 ▾] 버튼으로 펼침 ↔ [접기 ▴]. 실시간 지원 역은 기존 그대로 모두 표시 */
   var subLiveEl = $('#sub-live');
   var SUB_SYNC_MS = 60000;   /* v38: 30초 → 60초 (무료 한도 보호 · 1초 카운트다운은 그대로) */
   var SUB_FRESH_MS = 55000;
@@ -5082,7 +5093,7 @@ input:focus, input:focus-visible{ outline:none; }
   };
   var SUB_NAME_KEYS = Object.keys(SUB_LINE_BY_NAME).sort(function(a, b){ return b.length - a.length; });
   var SUB_DEFAULT_LINE = { label:'지하철', bg:'#334155', fg:'#fff' };
-  var subLive = { seq:0, locKey:'', status:'idle', stations:[], openKey:'', arrivals:{}, lastAt:0 };
+  var subLive = { seq:0, locKey:'', status:'idle', stations:[], openKey:'', arrivals:{}, lastAt:0, subExpanded:false };   /* v43: subExpanded = 미지원 역 펼침 */
   var subSync = { on:true };
 
   function subLineInfo(code){
@@ -5167,6 +5178,7 @@ input:focus, input:focus-visible{ outline:none; }
     subLive.openKey = '';
     subLive.arrivals = {};
     subLive.lastAt = Date.now();
+    subLive.subExpanded = false;
   }
   function loadNearbySubway(loc){
     if (!subLiveEl || !loc) return;
@@ -5332,6 +5344,27 @@ input:focus, input:focus-visible{ outline:none; }
   }
   function subHasEverline(st){ return !!st && (st.lines || []).indexOf('ever') !== -1; }
   function subEverlineOnly(st){ return subHasEverline(st) && st.lines.every(function(c){ return c === 'ever'; }); }
+  /* v43: 실시간 도착 정보가 없는 역 — 에버라인 등 /subway 미지원 노선만 있는 역(또는 조회 결과 미지원·빈 응답인 역) */
+  function subStationUnsupported(st){
+    if (!st) return false;
+    if (subEverlineOnly(st)) return true;
+    var a = subLive.arrivals[st.key];
+    return !!(a && (a.status === 'unsupported' || a.status === 'empty'));
+  }
+  function toggleSubMore(){
+    subLive.subExpanded = !subLive.subExpanded;
+    if (!subLive.subExpanded && subLive.openKey){
+      /* 접으면 숨겨지는 미지원 역(가장 가까운 1곳이 아닌 역)은 패널도 닫아 둡니다 */
+      var firstKey = '';
+      (subLive.stations || []).forEach(function(s){ if (!firstKey && subStationUnsupported(s)) firstKey = s.key; });
+      if (firstKey !== subLive.openKey){
+        var openSt = null;
+        (subLive.stations || []).forEach(function(s){ if (s.key === subLive.openKey) openSt = s; });
+        if (openSt && subStationUnsupported(openSt)) subLive.openKey = '';
+      }
+    }
+    renderSubLive();
+  }
   function subKakaoMapLink(st){
     if (typeof st.lat === 'number' && isFinite(st.lat) && typeof st.lng === 'number' && isFinite(st.lng)){
       return 'https://map.kakao.com/link/map/' + enc(st.name) + ',' + st.lat + ',' + st.lng;
@@ -5516,7 +5549,18 @@ input:focus, input:focus-visible{ outline:none; }
       subLiveEl.appendChild(mkEl('p', 'stop-note', '주변 3km 안에 지하철역이 없어요 · 아래 지도 앱으로 확인'));
       return;
     }
-    (subLive.stations || []).forEach(function(st){
+    var subStations = subLive.stations || [];
+    /* v43: 실시간 미지원 역은 기본 화면에 가장 가까운 1곳만 보이고, 나머지는 아래 펼치기 버튼으로 */
+    var unsupportedCount = 0, firstUnsupportedKey = '';
+    subStations.forEach(function(st){
+      if (!subStationUnsupported(st)) return;
+      unsupportedCount++;
+      if (!firstUnsupportedKey) firstUnsupportedKey = st.key;
+    });
+    var hiddenUnsupported = 0;
+    subStations.forEach(function(st){
+      var isUn = subStationUnsupported(st);
+      if (isUn && !subLive.subExpanded && st.key !== firstUnsupportedKey && st.key !== subLive.openKey){ hiddenUnsupported++; return; }
       var item = mkEl('div', 'sub-item');
       var open = subLive.openKey === st.key;
       var card = mkEl('div', 'stop-card sub-card' + (open ? ' is-open' : ''));
@@ -5543,6 +5587,14 @@ input:focus, input:focus-visible{ outline:none; }
       if (open) item.appendChild(buildSubPanel(st));
       subLiveEl.appendChild(item);
     });
+    if (unsupportedCount > 1){
+      var moreSub = mkEl('button', 'sub-more', subLive.subExpanded ? '접기 ▴' : ('실시간 미지원 역 ' + hiddenUnsupported + '곳 더 보기 ▾'));
+      moreSub.type = 'button';
+      moreSub.setAttribute('aria-expanded', String(!!subLive.subExpanded));
+      moreSub.setAttribute('aria-label', subLive.subExpanded ? '실시간 미지원 지하철역 접기' : ('실시간 미지원 지하철역 ' + hiddenUnsupported + '곳 더 보기'));
+      moreSub.addEventListener('click', function(e){ e.stopPropagation(); toggleSubMore(); });
+      subLiveEl.appendChild(moreSub);
+    }
     cacheSubCountdown();
   }
 
