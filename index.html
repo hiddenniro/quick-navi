@@ -212,29 +212,37 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 #panel-bike > .app-grid.bike-b{ order:14; }
 
 /* ---------- 내 위치 확인 (출발지 줄) ---------- */
-.myloc{ display:flex; flex-direction:column; gap:8px; }
-.myloc-btn{
-  width:100%; min-height:52px; padding:10px 12px 10px 16px;
-  display:flex; align-items:center; gap:10px;
-  border:1.5px solid var(--line); border-radius:999px;
-  background:var(--field); color:var(--text);
-  font-size:16px; font-weight:800; letter-spacing:-.02em; text-align:left;
-  cursor:pointer; box-shadow:var(--shadow-card);
-  transition:border-color .15s ease, box-shadow .15s ease, transform .06s ease;
+/* v20: ‘내 위치 확인’ 바와 ‘현재 위치’ 결과 상자를 하나로 통합 — 위치 전엔 ‘📍 내 위치 확인’,
+   위치 잡힌 뒤엔 같은 바 안에 도로명 주소(+건물명)만 (지번·‘현재 위치:’ 접두사 제거, 최대 2줄 말줌) + 오른쪽 ↻ 새로고침 */
+.myloc{ display:flex; flex-direction:column; gap:4px; }
+.myloc-bar{
+  display:flex; align-items:center; gap:6px; min-height:52px; padding:0 8px 0 0;
+  border:1.5px solid var(--line); border-radius:26px;
+  background:var(--field); box-shadow:var(--shadow-card);
 }
-.myloc-btn:active{ transform:scale(.99); }
-.myloc-btn:disabled{ opacity:.72; cursor:default; }
+.myloc-main{
+  flex:1 1 auto; min-width:0; min-height:48px; padding:8px 4px 8px 15px;
+  display:flex; align-items:center; gap:10px; border:0; border-radius:26px;
+  background:transparent; color:var(--text); font-family:inherit;
+  font-size:16px; font-weight:800; letter-spacing:-.02em; text-align:left; cursor:pointer;
+}
+.myloc-main:active{ background:var(--teal-soft); }
+.myloc-main:disabled{ opacity:.72; cursor:default; }
 .myloc-ic{ flex:none; width:24px; height:24px; color:var(--teal); display:grid; place-items:center; }
 .myloc-ic .ic{ width:22px; height:22px; }
-.myloc-go{ margin-left:auto; flex:none; width:36px; height:36px; border-radius:50%; background:var(--teal-soft); color:var(--teal-deep); display:grid; place-items:center; }
+.myloc-label{ flex:1 1 auto; min-width:0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; line-height:1.3; word-break:keep-all; overflow-wrap:anywhere; }
+.myloc-bar.is-addr .myloc-label{ font-size:14.5px; font-weight:800; letter-spacing:-.025em; line-height:1.32; }
+.myloc-bar.is-error .myloc-label{ color:var(--muted); font-weight:700; font-size:14px; }
+.myloc-go{
+  margin-left:auto; flex:none; width:38px; height:38px; border-radius:50%; border:0; padding:0;
+  background:var(--teal-soft); color:var(--teal-deep); display:grid; place-items:center; cursor:pointer;
+  transition:transform .06s ease, background .15s ease;
+}
 .myloc-go .ic{ width:20px; height:20px; }
-.myloc-box{ display:flex; flex-direction:column; gap:8px; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px 14px; }
-.myloc-box[hidden]{ display:none !important; }
-.myloc-text{ margin:0; font-size:15px; font-weight:800; line-height:1.42; word-break:keep-all; }
-.myloc-box.is-error .myloc-text{ color:var(--muted); font-weight:700; font-size:14.5px; }
-/* v13: 내 위치 결과 상자는 현재 위치 주소만 (배지·다시 잡기·지도 미니 버튼 제거, 오차가 아주 클 때만 작은 경고) */
-.myloc-box{ gap:4px; padding:11px 14px; }
-.myloc-hint{ margin:0; font-size:13px; font-weight:700; line-height:1.4; color:var(--poor-fg); word-break:keep-all; }
+.myloc-go:active{ transform:scale(.94); background:var(--teal-soft); }
+.myloc-go:disabled{ opacity:.6; cursor:default; }
+.myloc-go.is-busy .ic{ animation:qnspin .9s linear infinite; }
+.myloc-hint{ margin:0 6px; font-size:13px; font-weight:700; line-height:1.4; color:var(--poor-fg); word-break:keep-all; }
 .myloc-hint[hidden]{ display:none !important; }
 
 /* ---------- 둥근 원형 아이콘 탭 4개 ---------- */
@@ -560,7 +568,6 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 .stop-walk-go{ position:relative; display:inline-flex; align-items:center; justify-content:center; height:24px; min-height:24px; padding:0 5px; border-radius:8px; border:1.5px solid var(--line); background:var(--field); color:var(--teal-deep); font-size:11px; font-weight:800; letter-spacing:-.05em; text-decoration:none; line-height:1; white-space:nowrap; }
 .stop-walk-go::after{ content:''; position:absolute; left:-1px; right:-1px; top:-7px; bottom:-7px; }
 .stop-walk-go.is-naver{ border-color:#03C75A; }
-.stop-walk-go.is-kakao{ border-color:#E6C200; }
 .stop-walk-go:active{ background:var(--teal-soft); }
 .stop-live-cap{ font-size:13.5px; font-weight:800; color:var(--muted); letter-spacing:-.01em; }
 .stop-refresh{
@@ -887,15 +894,16 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     <button id="tab-order-btn" class="tab-order-btn" type="button" aria-haspopup="dialog" aria-controls="tab-order-modal"><span aria-hidden="true">⇄</span> 순서</button>
 
     <section class="myloc" aria-label="내 위치 확인">
-      <button id="btn-myloc" class="myloc-btn" type="button" aria-controls="myloc-box" aria-expanded="false">
-        <span class="myloc-ic" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span>
-        <span class="myloc-label">내 위치 확인</span>
-        <span class="myloc-go" aria-hidden="true"><svg class="ic"><use href="#i-target"/></svg></span>
-      </button>
-      <div id="myloc-box" class="myloc-box" hidden>
-        <p id="myloc-text" class="myloc-text" aria-live="polite"></p>
-        <p id="myloc-hint" class="myloc-hint" hidden></p>
+      <div id="myloc-bar" class="myloc-bar">
+        <button id="btn-myloc" class="myloc-main" type="button" aria-label="내 위치 확인">
+          <span class="myloc-ic" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span>
+          <span id="myloc-label" class="myloc-label" aria-live="polite">내 위치 확인</span>
+        </button>
+        <button id="btn-myloc-refresh" class="myloc-go" type="button" aria-label="내 위치 새로고침" title="새로고침">
+          <svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>
+        </button>
       </div>
+      <p id="myloc-hint" class="myloc-hint" hidden></p>
     </section>
 
     <div id="sortbar" class="sortbar" role="group" aria-label="후보 정렬 방식" hidden>
@@ -1592,9 +1600,8 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     var main = '';
     if (road) main = road + (rb ? ' (' + rb + ')' : '');
     else if (jibun) main = jibun + (jb ? ' (' + jb + ')' : '');
-    var extra = '';
-    if (road && jibun && jibun !== road) extra = '지번 ' + jibun + (jb && jb !== rb ? ' (' + jb + ')' : '');
-    return extra ? main + ' · ' + extra : main;
+    var extra = '';   /* v20: 지번 주소는 표시하지 않음 — 도로명 주소(+건물명)만 */
+    return main;
   }
   function kakaoReverseGeocode(lat, lng){
     return new Promise(function(resolve, reject){
@@ -2467,7 +2474,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   var busForm = $('#bus-form'), busQ = $('#bus-q'), busStatus = $('#bus-status'), nearbyBtn = $('#btn-nearby');
   var busModeRoute = $('#bus-mode-route'), busModeStop = $('#bus-mode-stop');
   var bikeForm = $('#bike-form'), bikeQ = $('#bike-q'), bikeStatus = $('#bike-status');
-  var mylocBtn = $('#btn-myloc'), mylocBox = $('#myloc-box'), mylocText = $('#myloc-text'), mylocHint = $('#myloc-hint');
+  var mylocBtn = $('#btn-myloc'), mylocBar = $('#myloc-bar'), mylocLabel = $('#myloc-label'), mylocRefresh = $('#btn-myloc-refresh'), mylocHint = $('#myloc-hint');
   var toastEl = $('#toast');
   var sortbarEl = $('#sortbar'), sortAccBtn = $('#sort-acc'), sortDistBtn = $('#sort-dist');
   var sortMode = SORT_DEFAULT;
@@ -2993,32 +3000,33 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   });
 
   /* ---------- 📍 내 위치 확인 (상단 공통) ---------- */
-  /* v13: 결과 상자는 현재 위치 주소만 심플하게 — 배지·다시 잡기·지도 미니 버튼은 걷어냄(재측정은 위 ‘내 위치 확인’ 바를 누르면 그대로 동작) */
-  function showMyloc(text, isError, coords, accuracy){
-    mylocBox.hidden = false;
-    mylocBox.classList.toggle('is-error', !!isError);
-    mylocText.textContent = text;
-    mylocBtn.setAttribute('aria-expanded', 'true');
+  /* v20: ‘내 위치 확인’ 바 하나로 통합 — 위치 전엔 ‘📍 내 위치 확인’, 후엔 같은 바에 도로명 주소(지번 제거)만 + 오른쪽 ‘↻’ 재측정 버튼 */
+  function showMyloc(text, isError, coords, accuracy, isAddr){
+    if (mylocBar){
+      mylocBar.classList.toggle('is-error', !!isError);
+      mylocBar.classList.toggle('is-addr', !!isAddr);
+    }
+    if (mylocLabel) mylocLabel.textContent = text;
     var ai = (!isError && coords) ? accInfo(accuracy) : null;
-    mylocBox.classList.toggle('is-poor', !!(ai && ai.poor));
-    if (ai && ai.poor){
-      mylocHint.hidden = false;
-      mylocHint.textContent = '위치 오차가 커요 — 창가나 실외에서 ‘내 위치 확인’을 한 번 더 눌러 주세요.';
-    } else {
-      mylocHint.hidden = true;
-      mylocHint.textContent = '';
+    if (mylocBar) mylocBar.classList.toggle('is-poor', !!(ai && ai.poor));
+    if (mylocHint){
+      if (ai && ai.poor){
+        mylocHint.hidden = false;
+        mylocHint.textContent = '위치 오차가 커요 — 창가나 실외에서 ↻을 한 번 더 눌러 주세요.';
+      } else {
+        mylocHint.hidden = true;
+        mylocHint.textContent = '';
+      }
     }
   }
   function locateMe(){
     if (busy.myloc) return;
     busy.myloc = true;
-    mylocBtn.disabled = true;
-    var mylocLabelEl = mylocBtn.querySelector('.myloc-label');
-    var oldLabel = mylocLabelEl.textContent;
-    mylocLabelEl.textContent = '위치 수신 중…';
+    if (mylocBtn) mylocBtn.disabled = true;
+    if (mylocRefresh){ mylocRefresh.disabled = true; mylocRefresh.classList.add('is-busy'); }
+    showMyloc('위치 수신 중…', false, null, null, false);
     getPreciseGeo().then(function(c){
-      var coords = c.lat.toFixed(4) + ', ' + c.lng.toFixed(4);
-      showMyloc('📍 현재 위치: ' + coords + ' (주소 확인 중…)', false, c, c.accuracy);
+      showMyloc('주소 확인 중…', false, c, c.accuracy, false);
       /* v12: 위치가 잡힌 직후 대중교통 탭을 보고 있으면 주변 정류장을 자동으로 불러옵니다 */
       if (state.busNearby) state.busNearby = { lat: c.lat, lng: c.lng };
       if (state.tab === 'bus' && !(state.busMode === 'stop' && state.q)) autoNearbyStops();
@@ -3030,23 +3038,27 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       } else if (state.tab === 'bus') {
         syncBusRoutes(true);   // v13: 위치가 새로 잡히면 추천 환승 경로도 다시 조회
       }
+      var coordTxt = c.lat.toFixed(4) + ', ' + c.lng.toFixed(4);
       return reverseGeocode(c.lat, c.lng).then(function(name){
-        if (name) showMyloc('📍 현재 위치: ' + name, false, c, c.accuracy);
-      }, function(){});
+        showMyloc(name || coordTxt, false, c, c.accuracy, !!name);
+      }, function(){
+        showMyloc(coordTxt, false, c, c.accuracy, false);
+      });
     }).catch(function(err){
       var code = err && err.code;
-      var msg = code === 1 ? '📍 위치 권한이 꺼져 있어요. 크롬 설정에서 허용해 주세요.'
-        : code === 3 ? '📍 위치 확인이 오래 걸려요. 잠시 후 다시 눌러 주세요.'
-        : code === 2 ? '📍 지금 위치를 찾을 수 없어요. 잠시 후 다시 눌러 주세요.'
-        : '📍 이 브라우저에서는 위치를 확인할 수 없어요.';
-      showMyloc(msg, true, null, null);
+      var msg = code === 1 ? '위치 권한이 꺼져 있어요. 크롬 설정에서 허용해 주세요.'
+        : code === 3 ? '위치 확인이 오래 걸려요. 잠시 후 다시 눌러 주세요.'
+        : code === 2 ? '지금 위치를 찾을 수 없어요. 잠시 후 다시 눌러 주세요.'
+        : '이 브라우저에서는 위치를 확인할 수 없어요.';
+      showMyloc(msg, true, null, null, false);
     }).then(function(){
       busy.myloc = false;
-      mylocBtn.disabled = false;
-      mylocLabelEl.textContent = oldLabel;
+      if (mylocBtn) mylocBtn.disabled = false;
+      if (mylocRefresh){ mylocRefresh.disabled = false; mylocRefresh.classList.remove('is-busy'); }
     });
   }
-  mylocBtn.addEventListener('click', locateMe);
+  if (mylocBtn) mylocBtn.addEventListener('click', locateMe);
+  if (mylocRefresh) mylocRefresh.addEventListener('click', locateMe);
 
   /* ---------- v11: 실시간 정류장·도착 (공공데이터 중계 Worker · API 키 없음 · 무료) ---------- */
   var busLiveEl = $('#bus-live');
@@ -3372,8 +3384,8 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     });
     return wrap;
   }
-  /* v20: 정류장 카드 오른쪽 열 — 위 거리 배지, 아래 초소형 도보 버튼 2개(네이버·카카오)
-     · 정류장 실제 좌표로 nmap://route/walk · kakaomap://route?by=foot (v19 walkLinks 그대로)
+  /* v20(최종): 정류장 카드 오른쪽 열 — 위 거리 배지, 아래 초소형 ‘도보이동’ 버튼 1개(네이버지도 도보 길찾기)
+     · 정류장 실제 좌표로 nmap://route/walk (v19 walkLinks 그대로)
      · 버튼 클릭·키 입력은 카드 펼침과 분리(stopPropagation) */
   function buildStopSide(stop){
     var side = mkEl('span', 'stop-side');
@@ -3381,17 +3393,15 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     if (typeof stop.lat !== 'number' || !isFinite(stop.lat) || typeof stop.lng !== 'number' || !isFinite(stop.lng)) return side;
     var wl = walkLinks(stop.name, { lat: stop.lat, lng: stop.lng });
     var row = mkEl('span', 'stop-walk-mini');
-    [['naver', '네이버'], ['kakao', '카카오']].forEach(function(pair){
-      var a = document.createElement('a');
-      a.className = 'stop-walk-go is-' + pair[0];
-      a.href = (wl && wl[pair[0]]) || '#';
-      a.textContent = pair[1];
-      a.title = '도보 길안내 · ' + pair[1] + '지도';
-      a.setAttribute('aria-label', stop.name + '까지 ' + pair[1] + '지도 도보 안내');
-      a.addEventListener('click', function(e){ e.stopPropagation(); });
-      a.addEventListener('keydown', function(e){ e.stopPropagation(); });
-      row.appendChild(a);
-    });
+    var a = document.createElement('a');
+    a.className = 'stop-walk-go is-naver';
+    a.href = (wl && wl.naver) || '#';
+    a.textContent = '도보이동';
+    a.title = '네이버지도로 도보 길안내';
+    a.setAttribute('aria-label', stop.name + '까지 네이버지도 도보 길안내');
+    a.addEventListener('click', function(e){ e.stopPropagation(); });
+    a.addEventListener('keydown', function(e){ e.stopPropagation(); });
+    row.appendChild(a);
     side.appendChild(row);
     return side;
   }
