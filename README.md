@@ -1,9 +1,15 @@
 # 모두의 이동
 
-목적지를 입력하고 **자동차 · 대중교통 · 도보 · 공유이동** 탭에서 버튼을 누르면 설치된 지도·교통 앱이 바로 열리는 모바일용 웹앱입니다. (v25 — `⇄ 순서` 왼쪽 한 줄에 **1탭 즐겨찾기(장소 + 이동수단 + 앱)**, `+` 모달에서 장소 검색·현재 도착지 가져오기·이동수단·앱 선택, 칩 한 번에 저장한 앱 직행, `quick-navi-v25`)
+목적지를 입력하고 **자동차 · 대중교통 · 도보 · 공유이동** 탭에서 버튼을 누르면 설치된 지도·교통 앱이 바로 열리는 모바일용 웹앱입니다. (v26 — SEO·카톡 공유 카드(`og-image.png`)·`robots.txt`·`sitemap.xml` 추가, 이전 v25 — `⇄ 순서` 왼쪽 한 줄에 **1탭 즐겨찾기(장소 + 이동수단 + 앱)**, `+` 모달에서 장소 검색·현재 도착지 가져오기·이동수단·앱 선택, 칩 한 번에 저장한 앱 직행, `quick-navi-v25`)
 
 - 주소: https://hiddenniro.github.io/quick-navi/
-- 설치형 웹앱(manifest + 서비스워커, `sw.js` 캐시 `quick-navi-v25`). 히어로 배너 오른쪽 위 **앱 설치** 버튼: Android Chrome 은 `beforeinstallprompt` → 네이티브 1-탭 설치 창, 그 외(iOS 등)는 `공유(□↑) → 홈 화면에 추가` / `⋮ → 홈 화면에 추가` 안내 시트. 이미 홈 화면 앱(`display-mode: standalone`)으로 열렸으면 버튼을 숨깁니다.
+- 설치형 웹앱(manifest + 서비스워커, `sw.js` 캐시 `quick-navi-v26`). 히어로 배너 오른쪽 위 **앱 설치** 버튼: Android Chrome 은 `beforeinstallprompt` → 네이티브 1-탭 설치 창, 그 외(iOS 등)는 `공유(□↑) → 홈 화면에 추가` / `⋮ → 홈 화면에 추가` 안내 시트. 이미 홈 화면 앱(`display-mode: standalone`)으로 열렸으면 버튼을 숨깁니다.
+
+## v26 변경 (SEO · 카톡/SNS 공유 미리보기 카드)
+- `og-image.png` (1200×630): 청록→파랑 그라데이션 + 앱 아이콘 + `모두의 이동` + `길찾기 · 실시간 버스 · 예매, 앱 하나로 끝!`
+- `index.html` `<head>`: `description`·`keywords` 새 문구, `canonical`, Open Graph(`og:title`·`og:description`·`og:url`·`og:image`·`og:image:width/height/alt`·`og:locale=ko_KR`·`og:site_name`), Twitter Card(`summary_large_image`), JSON-LD `WebApplication`(무료 `price 0 KRW`) 추가. 화면·기능 코드 변경 0.
+- `robots.txt` (`Allow: /`, `Sitemap: https://hiddenniro.github.io/quick-navi/sitemap.xml`), `sitemap.xml` (URL 1건, `lastmod 2026-12-25`).
+- `sw.js` 캐시 `quick-navi-v26`, `ASSETS`에 `./og-image.png` 추가. v25 기능 회귀 없음.
 
 ## v25 변경 (1탭 즐겨찾기 — 장소 + 이동수단 + 앱)
 - **`⇄ 순서` 왼쪽 빈 줄에 즐겨찾기 칩 줄** — `#tab-order-btn`을 `#fav-row`(flex 한 줄)로 묶어 왼쪽에 가로 스크롤 칩(`#fav-bar`), 그 옆에 작은 `+`(`#fav-add`), 오른쪽에 기존 `⇄ 순서` 그대로. 세로 높이는 v24와 동일(같은 34px 줄, 화면 높이 증가 0).
