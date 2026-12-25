@@ -8,8 +8,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#009B96",
-  "theme_color": "#009B96",
+  "background_color": "#F4F7FC",
+  "theme_color": "#1259E0",
   "categories": [
     "navigation",
     "travel",
