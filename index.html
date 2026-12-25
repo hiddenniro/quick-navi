@@ -56,7 +56,7 @@
   --mid-bg:#FFF1CE; --mid-fg:#7C5209;
   --poor-bg:#FFE4D2; --poor-fg:#A03E0B;
   --arr-soon:#D92D20; --arr-soon-bg:#FEF1EF; --arr-soon-line:#F6C0BA;
-  --arr-run:#006D77;
+  --arr-run:#D92D20;
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -92,7 +92,7 @@
     --mid-bg:#3C2E0F; --mid-fg:#FFD27A;
     --poor-bg:#3F2012; --poor-fg:#FFAE84;
     --arr-soon:#F87171; --arr-soon-bg:#2E1718; --arr-soon-line:#6B2B2B;
-    --arr-run:#5EEAD4;
+    --arr-run:#F87171;
   }
 }
 *{ box-sizing:border-box; }
@@ -255,6 +255,55 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 .tab.is-active{ background:var(--teal-soft-2); color:var(--teal-deep); font-weight:900; }
 .tab.is-active .tab-ic{ background:linear-gradient(150deg, var(--tab-on-a), var(--tab-on-b)); color:#fff; box-shadow:0 6px 14px rgba(0,140,135,.32); }
 .tab:active .tab-ic{ transform:scale(.95); }
+/* v16: 메뉴 순서 바꾸기 — 상단 4탭 아래 오른쪽 ‘⇄ 순서’ 버튼(탭 영역을 가리지 않음), 공유이동 섹션 제목 오른쪽 ‘⇄ 순서’ 버튼 */
+.tab-order-btn{
+  align-self:flex-end; order:3; margin:-14px 2px -2px 0;
+  display:inline-flex; align-items:center; gap:4px; min-height:34px; padding:0 12px;
+  border-radius:999px; border:1.5px solid var(--line); background:var(--teal-soft-2);
+  color:var(--teal-deep); font-family:inherit; font-size:13.5px; font-weight:800; letter-spacing:-.02em; cursor:pointer;
+}
+.tab-order-btn:active{ background:var(--teal-soft); }
+.sec-order-btn{
+  margin-left:auto; flex:none; display:inline-flex; align-items:center; gap:4px; min-height:34px; padding:0 11px;
+  border-radius:999px; border:1.5px solid var(--line); background:var(--teal-soft-2);
+  color:var(--teal-deep); font-family:inherit; font-size:13px; font-weight:800; letter-spacing:-.02em; cursor:pointer;
+}
+.sec-order-btn:active{ background:var(--teal-soft); }
+/* 공통 순서 바꾸기 시트 — 가로 미리보기 + ◀ ▶ 버튼 + 드래그(Pointer Events) */
+.tab-order-sheet{ gap:12px; max-height:calc(100vh - 32px); overflow-y:auto; }
+.tab-order-desc{ margin:-2px 0 0; font-size:14.5px; font-weight:700; line-height:1.4; color:var(--sub); word-break:keep-all; }
+.order-list{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; touch-action:none; }
+.order-list.cols3{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+.order-item{
+  position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; padding:9px 2px 7px; min-width:0;
+  border-radius:16px; border:2px solid var(--line); background:var(--teal-soft-2); color:var(--muted);
+  font-family:inherit; font-size:13.5px; font-weight:800; letter-spacing:-.03em; cursor:grab;
+  touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+  transition:transform .1s ease, box-shadow .12s ease, border-color .12s ease, opacity .12s ease;
+}
+.order-item.is-sel{ border-color:var(--teal); background:var(--teal-soft); color:var(--teal-deep); box-shadow:0 0 0 3px rgba(0,155,150,.18); }
+.order-item.is-drag{ opacity:.9; transform:scale(1.07); box-shadow:0 10px 22px rgba(0,60,60,.3); z-index:3; cursor:grabbing; border-style:dashed; }
+.order-list.is-dragging .order-item:not(.is-drag){ opacity:.7; }
+.order-item .order-ic{ width:40px; height:40px; border-radius:50%; background:var(--teal-soft); color:var(--tab-icon); display:grid; place-items:center; flex:none; }
+.order-item.is-sel .order-ic{ background:linear-gradient(150deg, var(--tab-on-a), var(--tab-on-b)); color:#fff; }
+.order-item .order-ic .ic{ width:22px; height:22px; }
+.order-item .badge{ width:34px; height:34px; border-radius:10px; }
+.order-item .badge .ic{ width:19px; height:19px; }
+.order-name{ white-space:nowrap; line-height:1.2; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+.order-pos{ font-size:11.5px; font-weight:800; color:var(--muted); line-height:1.1; }
+.order-item.is-sel .order-pos{ color:var(--teal-deep); }
+.tab-order-moves{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.tab-order-move{
+  min-height:54px; border-radius:16px; border:1.5px solid var(--teal); background:var(--teal-soft-2);
+  color:var(--teal-deep); font-family:inherit; font-size:16px; font-weight:900; letter-spacing:-.02em; cursor:pointer; white-space:nowrap;
+}
+.tab-order-move:disabled{ opacity:.36; cursor:default; }
+.tab-order-move:active:not(:disabled){ background:var(--teal-soft); }
+.tab-order-reset{
+  width:100%; min-height:46px; border-radius:14px; border:1.5px dashed var(--scroll); background:var(--teal-soft-2);
+  color:var(--teal-deep); font-family:inherit; font-size:15px; font-weight:800; cursor:pointer;
+}
+.tab-order-reset:active{ background:var(--teal-soft); }
 
 /* ---------- 도착지 검색창 (둥근 pill) ---------- */
 .search-form{
@@ -492,9 +541,10 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   display:flex; align-items:center; gap:9px; padding:7px 10px; border-radius:12px;
   background:var(--sheet); border:1px solid var(--line); min-height:44px;
 }
-.arr-route{ flex:none; font-size:16px; font-weight:900; color:var(--teal-deep); letter-spacing:-.02em; white-space:nowrap; }
+/* v16: 버스 번호를 노선 유형 색상 pill 배지로 (색은 아래 .rt-* 에서) */
+.arr-route{ flex:none; min-width:58px; max-width:48%; padding:4px 10px; border-radius:10px; text-align:center; font-size:15.5px; font-weight:900; line-height:1.25; color:#fff; background:#0A7C77; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .arr-main{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
-/* v15: 운행 중 버스 글자색 강조 — 5분 이하 빨강(연한 배경), 6분 이상 진한 청록, 운행 대기 회색 */
+/* v15·v16: 운행 중 버스 글자색 강조 — 5분 이하 빨강(연한 빨강 배경 상자), 6분 이상도 빨강 글자, 운행 대기 회색 */
 .arr-eta{ font-size:15px; font-weight:800; color:var(--text); line-height:1.3; letter-spacing:-.01em; word-break:keep-all; }
 .arr-eta.is-wait{ color:var(--muted); font-weight:700; font-size:14px; }
 .arr-row.is-soon{ background:var(--arr-soon-bg); border-color:var(--arr-soon-line); }
@@ -530,6 +580,45 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 .leg-route{ flex:none; font-size:15px; font-weight:900; letter-spacing:-.02em; line-height:1.25; padding:4px 10px; border-radius:999px; color:#fff; background:#0A7C77; white-space:nowrap; }
 .leg-route.is-sub{ background:#274B9F; }
 .leg-route.is-night{ background:#5E3A99; }
+/* ---------- v16: 노선 유형별 색상 배지 (버스·지하철) · 배지 글자 대비 WCAG 4.5:1 이상 ----------
+   버스 — 직행좌석·광역·급행 빨강 / 간선·좌석 파랑 / 지선·일반·농어촌 초록 / 마을 연두 / 순환 노랑(검정 글자) /
+          공항 하늘 / 광역급행(M버스) 남보라 / 심야 짙은 회색 · 유형을 모를 때만 기본 청록
+   지하철 — 각 호선 공식 색, 밝은 색은 검정 글자 */
+.rt{ --rt-bg:#0A7C77; --rt-fg:#fff; }
+.rt-red{ --rt-bg:#D92D20; --rt-fg:#fff; }
+.rt-blue{ --rt-bg:#1D4ED8; --rt-fg:#fff; }
+.rt-green{ --rt-bg:#15803D; --rt-fg:#fff; }
+.rt-maeul{ --rt-bg:#4D7C0F; --rt-fg:#fff; }
+.rt-yellow{ --rt-bg:#EAB308; --rt-fg:#000; }
+.rt-air{ --rt-bg:#0369A1; --rt-fg:#fff; }
+.rt-m{ --rt-bg:#3730A3; --rt-fg:#fff; }
+.rt-night{ --rt-bg:#1E293B; --rt-fg:#fff; }
+.rt-l1{ --rt-bg:#0052A4; --rt-fg:#fff; }
+.rt-l2{ --rt-bg:#00A84D; --rt-fg:#000; }
+.rt-l3{ --rt-bg:#EF7C1C; --rt-fg:#000; }
+.rt-l4{ --rt-bg:#00A5DE; --rt-fg:#000; }
+.rt-l5{ --rt-bg:#996CAC; --rt-fg:#000; }
+.rt-l6{ --rt-bg:#CD7C2F; --rt-fg:#000; }
+.rt-l7{ --rt-bg:#747F00; --rt-fg:#000; }
+.rt-l8{ --rt-bg:#E6186C; --rt-fg:#000; }
+.rt-l9{ --rt-bg:#BDB092; --rt-fg:#000; }
+.rt-sb{ --rt-bg:#D4003B; --rt-fg:#fff; }
+.rt-su{ --rt-bg:#F5A200; --rt-fg:#000; }
+.rt-gj{ --rt-bg:#77C4A3; --rt-fg:#000; }
+.rt-gc{ --rt-bg:#178C72; --rt-fg:#000; }
+.rt-ar{ --rt-bg:#0090D2; --rt-fg:#000; }
+.rt-ui{ --rt-bg:#B7C452; --rt-fg:#000; }
+.rt-sl{ --rt-bg:#6787E7; --rt-fg:#000; }
+.rt-sh{ --rt-bg:#8FC31F; --rt-fg:#000; }
+.rt-ev{ --rt-bg:#56AD9D; --rt-fg:#000; }
+.rt-ju{ --rt-bg:#FDA600; --rt-fg:#000; }
+.rt-gg{ --rt-bg:#A17800; --rt-fg:#000; }
+.rt-i1{ --rt-bg:#7CA8D5; --rt-fg:#000; }
+.rt-i2{ --rt-bg:#ED8B00; --rt-fg:#000; }
+.rt-gk{ --rt-bg:#3D5BAB; --rt-fg:#fff; }
+.rt-gtx{ --rt-bg:#9A4E9E; --rt-fg:#fff; }
+@media (prefers-color-scheme: dark){ .rt-night{ --rt-bg:#475569; } }
+.leg-route.rt, .arr-route.rt{ background:var(--rt-bg); color:var(--rt-fg); }
 .leg-nighttag{ flex:none; font-size:12.5px; font-weight:900; line-height:1.2; padding:3px 8px; border-radius:999px; background:#F1E8FF; color:#4B2580; white-space:nowrap; }
 @media (prefers-color-scheme: dark){ .leg-nighttag{ background:#2E2342; color:#D9C4FF; } }
 .leg-stops{ font-size:16px; font-weight:800; line-height:1.4; letter-spacing:-.02em; color:var(--text); word-break:keep-all; overflow-wrap:anywhere; }
@@ -668,6 +757,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
         <span class="tab-label">공유이동</span>
       </button>
     </nav>
+    <button id="tab-order-btn" class="tab-order-btn" type="button" aria-haspopup="dialog" aria-controls="tab-order-modal"><span aria-hidden="true">⇄</span> 순서</button>
 
     <section class="myloc" aria-label="내 위치 확인">
       <button id="btn-myloc" class="myloc-btn" type="button" aria-controls="myloc-box" aria-expanded="false">
@@ -784,7 +874,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
         <a class="app kakao" data-bike="kakao" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">카카오맵</span><span class="app-sub">자전거 길찾기</span></span></a>
         <a class="app google" data-bike="google" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">구글맵</span><span class="app-sub">자전거 길찾기</span></span></a>
       </div>
-      <p class="sec-label lb"><svg class="ic" aria-hidden="true"><use href="#i-scooter"/></svg><span>공유자전거 · 전동킥보드</span></p>
+      <p class="sec-label lb"><svg class="ic" aria-hidden="true"><use href="#i-scooter"/></svg><span>공유자전거 · 전동킥보드</span><button id="bike-order-btn" class="sec-order-btn" type="button" aria-haspopup="dialog" aria-controls="tab-order-modal"><span aria-hidden="true">⇄</span> 순서</button></p>
       <div class="app-grid cols3 bike-a">
         <a class="app kakao" data-bike-app="kakaot" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">카카오 T</span><span class="app-sub">바이크·택시</span></span></a>
         <a class="app ddareungi" data-bike-app="ttareungi" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">따릉이</span><span class="app-sub">서울 공공자전거</span></span></a>
@@ -793,7 +883,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
         <a class="app swing" data-bike-app="swing" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">스윙</span><span class="app-sub">전동킥보드</span></span></a>
         <a class="app elecle" data-bike-app="elecle" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">일레클</span><span class="app-sub">전기자전거</span></span></a>
       </div>
-      <p class="sec-label lc"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span>카셰어링 · 렌터카</span></p>
+      <p class="sec-label lc"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span>카셰어링 · 렌터카</span><button id="rent-order-btn" class="sec-order-btn" type="button" aria-haspopup="dialog" aria-controls="tab-order-modal"><span aria-hidden="true">⇄</span> 순서</button></p>
       <div class="app-grid cols3 bike-b">
         <a class="app socar" data-car-app="socar" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-car"/></svg></span><span class="app-txt"><span class="app-name">쏘카</span><span class="app-sub">카셰어링</span></span></a>
         <a class="app greencar" data-car-app="greencar" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-car"/></svg></span><span class="app-txt"><span class="app-name">그린카</span><span class="app-sub">G car</span></span></a>
@@ -812,6 +902,19 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     <p id="install-title" class="install-title">홈 화면에 추가</p>
     <p id="install-desc" class="install-desc"></p>
     <button id="install-close" class="install-close" type="button">닫기</button>
+  </div>
+</div>
+<div id="tab-order-modal" class="install-modal" role="dialog" aria-modal="true" aria-labelledby="tab-order-title" hidden>
+  <div class="install-sheet tab-order-sheet">
+    <p id="tab-order-title" class="install-title">메뉴 순서 바꾸기</p>
+    <p class="tab-order-desc">끌어서 옮기거나, 메뉴를 누른 뒤 ◀ ▶ 로 좌우 순서를 바꿔요.</p>
+    <div id="tab-order-list" class="tab-order-list" role="listbox" aria-label="상단 메뉴 순서"></div>
+    <div class="tab-order-moves">
+      <button id="tab-order-left" class="tab-order-move" type="button">◀ 왼쪽으로</button>
+      <button id="tab-order-right" class="tab-order-move" type="button">오른쪽으로 ▶</button>
+    </div>
+    <button id="tab-order-reset" class="tab-order-reset" type="button">기본 순서</button>
+    <button id="tab-order-done" class="install-close" type="button">완료</button>
   </div>
 </div>
 <script>
@@ -1696,6 +1799,222 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     tabs[k].addEventListener('click', function(){ showTab(k); });
   });
 
+  /* ---------- v16: 메뉴 순서 바꾸기 — 상단 4탭(qn_tab_order_v1) · 공유자전거·킥보드(qn_bike_order_v1) · 카셰어링·렌터카(qn_rent_order_v1)
+     공통 시트에서 ◀ ▶ 버튼 또는 드래그(Pointer Events · 터치·마우스)로 순서를 바꾸고, 바꿀 때마다 localStorage에 저장 + 화면에 바로 반영 ---------- */
+  var ORDER_SETS = {
+    tabs: {
+      title: '상단 메뉴 순서 바꾸기', label: '상단 메뉴 순서', key: 'qn_tab_order_v1', cols: 4,
+      def: ['car', 'bus', 'walk', 'bike'],
+      items: {
+        car: { label: '자동차', icon: '#i-car' }, bus: { label: '대중교통', icon: '#i-bus' },
+        walk: { label: '도보', icon: '#i-walk' }, bike: { label: '공유이동', icon: '#i-scooter' }
+      }
+    },
+    bike: {
+      title: '공유자전거·킥보드 순서 바꾸기', label: '공유자전거·전동킥보드 순서', key: 'qn_bike_order_v1', cols: 3,
+      def: ['kakaot', 'ttareungi', 'gcoo', 'beam', 'swing', 'elecle'],
+      grid: '.app-grid.bike-a', attr: 'data-bike-app',
+      items: {
+        kakaot: { label: '카카오 T' }, ttareungi: { label: '따릉이' }, gcoo: { label: '지쿠' },
+        beam: { label: '빔' }, swing: { label: '스윙' }, elecle: { label: '일레클' }
+      }
+    },
+    rent: {
+      title: '카셰어링·렌터카 순서 바꾸기', label: '카셰어링·렌터카 순서', key: 'qn_rent_order_v1', cols: 3,
+      def: ['socar', 'greencar', 'turucar', 'lotterental', 'skrental', 'carmoa'],
+      grid: '.app-grid.bike-b', attr: 'data-car-app',
+      items: {
+        socar: { label: '쏘카' }, greencar: { label: '그린카' }, turucar: { label: '투루카' },
+        lotterental: { label: '롯데렌터카' }, skrental: { label: 'SK렌터카' }, carmoa: { label: '카모아' }
+      }
+    }
+  };
+  function loadOrder(set){
+    var cfg = ORDER_SETS[set];
+    try {
+      var arr = JSON.parse(localStorage.getItem(cfg.key) || 'null');
+      if (Array.isArray(arr)){
+        var clean = [];
+        arr.forEach(function(k){ if (cfg.items[k] && clean.indexOf(k) < 0) clean.push(k); });
+        cfg.def.forEach(function(k){ if (clean.indexOf(k) < 0) clean.push(k); });
+        if (clean.length === cfg.def.length) return clean;
+      }
+    } catch(e){}
+    return cfg.def.slice();
+  }
+  function saveOrder(set, list){
+    try { localStorage.setItem(ORDER_SETS[set].key, JSON.stringify(list)); } catch(e){}
+  }
+  function applyOrder(set, list){
+    var cfg = ORDER_SETS[set];
+    if (set === 'tabs'){
+      var nav = document.querySelector('.tabs');
+      if (nav) list.forEach(function(k){ if (tabs[k]) nav.appendChild(tabs[k]); });
+      return;
+    }
+    var grid = document.querySelector(cfg.grid);
+    if (!grid) return;
+    list.forEach(function(k){
+      var el = grid.querySelector('[' + cfg.attr + '="' + k + '"]');
+      if (el) grid.appendChild(el);
+    });
+  }
+  var orderState = { set: 'tabs', sel: 0, list: [] };
+  var orderModal = $('#tab-order-modal'), orderListEl = $('#tab-order-list');
+  var orderTitleEl = $('#tab-order-title'), orderMoveLeft = $('#tab-order-left'), orderMoveRight = $('#tab-order-right');
+  var orderResetBtn = $('#tab-order-reset'), orderDoneBtn = $('#tab-order-done');
+  /* 저장된 순서를 첫 화면에 적용 (기본은 기존 순서 그대로) */
+  Object.keys(ORDER_SETS).forEach(function(set){ applyOrder(set, loadOrder(set)); });
+
+  function setOrderSel(i){
+    orderState.sel = i;
+    if (!orderListEl) return;
+    Array.prototype.forEach.call(orderListEl.children, function(el, idx){
+      el.classList.toggle('is-sel', idx === i);
+      el.setAttribute('aria-selected', String(idx === i));
+      var pos = el.querySelector('.order-pos');
+      if (pos) pos.textContent = (idx + 1) + '번째';
+      el.setAttribute('aria-label', (ORDER_SETS[orderState.set].items[el.dataset.key] || {}).label + ' ' + (idx + 1) + '번째');
+    });
+    if (orderMoveLeft) orderMoveLeft.disabled = i <= 0;
+    if (orderMoveRight) orderMoveRight.disabled = i >= orderState.list.length - 1;
+  }
+  function attachOrderDrag(el){
+    var drag = { id: null, x0: 0, y0: 0, moved: false };
+    /* 드래그 중 DOM에서 항목을 insertBefore로 옮기면 요소의 pointer capture가 풀리므로 window에서 pointermove/up을 받는다 */
+    function onMove(e){
+      if (drag.id !== e.pointerId) return;
+      var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (!drag.moved){
+        if (Math.sqrt(dx * dx + dy * dy) < 7) return;
+        drag.moved = true;
+        el.classList.add('is-drag');
+        if (orderListEl) orderListEl.classList.add('is-dragging');
+        var idx = Array.prototype.indexOf.call(orderListEl.children, el);
+        if (idx >= 0) setOrderSel(idx);
+      }
+      if (e.cancelable) e.preventDefault();
+      var target = null;
+      Array.prototype.forEach.call(orderListEl.children, function(it){
+        if (it === el) return;
+        var r = it.getBoundingClientRect();
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) target = it;
+      });
+      if (target){
+        var tr = target.getBoundingClientRect();
+        var ref = (e.clientX > tr.left + tr.width / 2) ? target.nextSibling : target;
+        if (ref !== el && ref !== el.nextSibling) orderListEl.insertBefore(el, ref);
+        setOrderSel(Array.prototype.indexOf.call(orderListEl.children, el));
+      }
+    }
+    function onEnd(e){
+      if (drag.id !== e.pointerId) return;
+      drag.id = null;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      if (drag.moved){
+        el.classList.remove('is-drag');
+        if (orderListEl) orderListEl.classList.remove('is-dragging');
+        var key = el.dataset.key;
+        orderState.list = Array.prototype.map.call(orderListEl.children, function(c){ return c.dataset.key; });
+        saveOrder(orderState.set, orderState.list);
+        applyOrder(orderState.set, orderState.list);
+        renderOrder();
+        var ni = orderState.list.indexOf(key);
+        if (ni >= 0) setOrderSel(ni);
+      } else {
+        var idx = Array.prototype.indexOf.call(orderListEl.children, el);
+        if (idx >= 0) setOrderSel(idx);
+      }
+    }
+    el.addEventListener('pointerdown', function(e){
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      drag.id = e.pointerId; drag.x0 = e.clientX; drag.y0 = e.clientY; drag.moved = false;
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onEnd);
+      window.addEventListener('pointercancel', onEnd);
+    });
+    el.addEventListener('click', function(){
+      if (drag.moved){ drag.moved = false; return; }
+      var idx = Array.prototype.indexOf.call(orderListEl.children, el);
+      if (idx >= 0) setOrderSel(idx);
+    });
+  }
+  function buildOrderItem(set, k, i){
+    var cfg = ORDER_SETS[set], info = cfg.items[k];
+    var b = mkEl('button', 'order-item' + (cfg.cols === 4 ? ' order-tab' : ' order-app'));
+    if (cfg.attr){
+      var src = document.querySelector(cfg.grid + ' [' + cfg.attr + '="' + k + '"]');
+      if (src){
+        Array.prototype.forEach.call(src.classList, function(c){ if (c !== 'app') b.classList.add(c); });
+        var badge = mkEl('span', 'badge');
+        badge.setAttribute('aria-hidden', 'true');
+        var useEl = src.querySelector('.badge svg use');
+        badge.innerHTML = '<svg class="ic"><use href="' + (useEl ? useEl.getAttribute('href') : '#i-car') + '"/></svg>';
+        b.appendChild(badge);
+      }
+    } else {
+      b.appendChild(iconSpan('order-ic', info.icon));
+    }
+    b.appendChild(mkEl('span', 'order-name', info.label));
+    b.appendChild(mkEl('span', 'order-pos', (i + 1) + '번째'));
+    b.type = 'button';
+    b.dataset.key = k;
+    b.setAttribute('role', 'option');
+    b.setAttribute('aria-label', info.label + ' ' + (i + 1) + '번째');
+    attachOrderDrag(b);
+    return b;
+  }
+  function renderOrder(){
+    if (!orderListEl) return;
+    var cfg = ORDER_SETS[orderState.set];
+    orderListEl.className = 'order-list' + (cfg.cols === 3 ? ' cols3' : ' cols4');
+    orderListEl.setAttribute('aria-label', cfg.label);
+    orderListEl.innerHTML = '';
+    orderState.list.forEach(function(k, i){ orderListEl.appendChild(buildOrderItem(orderState.set, k, i)); });
+    if (orderTitleEl) orderTitleEl.textContent = cfg.title;
+    orderState.sel = 0;
+    setOrderSel(0);
+  }
+  function openOrder(set){
+    orderState.set = set;
+    orderState.list = loadOrder(set);
+    orderState.sel = 0;
+    renderOrder();
+    if (orderModal) orderModal.hidden = false;
+  }
+  function closeOrder(){ if (orderModal) orderModal.hidden = true; }
+  function moveOrder(dir){
+    var i = orderState.sel, j = i + dir;
+    if (j < 0 || j >= orderState.list.length) return;
+    var tmp = orderState.list[i]; orderState.list[i] = orderState.list[j]; orderState.list[j] = tmp;
+    saveOrder(orderState.set, orderState.list);
+    applyOrder(orderState.set, orderState.list);
+    var items = orderListEl.children;
+    if (items[i] && items[j]) orderListEl.insertBefore(items[Math.max(i, j)], items[Math.min(i, j)]);
+    setOrderSel(j);
+  }
+  if (orderMoveLeft) orderMoveLeft.addEventListener('click', function(){ moveOrder(-1); });
+  if (orderMoveRight) orderMoveRight.addEventListener('click', function(){ moveOrder(1); });
+  if (orderResetBtn) orderResetBtn.addEventListener('click', function(){
+    var cfg = ORDER_SETS[orderState.set];
+    orderState.list = cfg.def.slice();
+    orderState.sel = 0;
+    saveOrder(orderState.set, orderState.list);
+    applyOrder(orderState.set, orderState.list);
+    renderOrder();
+  });
+  if (orderDoneBtn) orderDoneBtn.addEventListener('click', closeOrder);
+  if (orderModal) orderModal.addEventListener('click', function(e){ if (e.target === orderModal) closeOrder(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && orderModal && !orderModal.hidden) closeOrder();
+  });
+  var tabOrderBtnEl = $('#tab-order-btn'), bikeOrderBtnEl = $('#bike-order-btn'), rentOrderBtnEl = $('#rent-order-btn');
+  if (tabOrderBtnEl) tabOrderBtnEl.addEventListener('click', function(){ openOrder('tabs'); });
+  if (bikeOrderBtnEl) bikeOrderBtnEl.addEventListener('click', function(){ openOrder('bike'); });
+  if (rentOrderBtnEl) rentOrderBtnEl.addEventListener('click', function(){ openOrder('rent'); });
+
   /* ---------- 자주 가는 곳 (localStorage on this device only) ---------- */
   var chipsEls = [$('#fav-chips'), $('#walk-chips')];
   var saveBtn = $('#fav-save');
@@ -2520,6 +2839,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     var loc2 = String((it && it.locationNo2) || '').trim();
     return {
       route: route,
+      kind: ggRouteKind(it && it.routeTypeCd, route, it && it.routeId),
       eta: live1 ? Math.max(0, Math.round(n1)) : null,
       loc: live1 ? String((it && it.locationNo1) || '').trim() : '',
       next: live2 ? ('다음 ' + Math.max(0, Math.round(n2)) + '분 뒤' + (loc2 ? ' (' + loc2 + '정거장 전)' : '')) : '',
@@ -2535,6 +2855,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     var live = secRaw !== '' && isFinite(sec) && sec >= 0;
     return {
       route: route,
+      kind: tagoRouteKind(it && it.routetp, route, it && it.routeid),
       eta: live ? Math.ceil(sec / 60) : null,
       loc: live ? String(it.arrprevstationcnt !== undefined && it.arrprevstationcnt !== null ? it.arrprevstationcnt : '').trim() : '',
       next: '',
@@ -2629,7 +2950,10 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       var live = r.eta !== null && r.eta !== undefined;
       var soon = live && r.eta <= 5;
       var row = mkEl('div', 'arr-row' + (live ? (soon ? ' is-soon' : ' is-run') : ''));
-      row.appendChild(mkEl('span', 'arr-route', routeLabel(r.route)));
+      var rbadge = mkEl('span', 'arr-route' + (r.kind ? ' rt rt-' + r.kind : ''), routeLabel(r.route));
+      var rkl = routeKindLabel(r.kind);
+      if (rkl) rbadge.title = rkl;
+      row.appendChild(rbadge);
       var main = mkEl('div', 'arr-main');
       main.appendChild(mkEl('span', 'arr-eta' + (live ? (soon ? ' is-soon' : ' is-run') : ' is-wait'), etaText(r)));
       var subParts = [];
@@ -2804,6 +3128,84 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     if (!n || /버스/.test(n)) return false;
     return /(호선|선)$/.test(n) || /지하철|공항철도|신분당|수인분당|경의중앙|경춘|서해|에버라인|우이신설|신림선/.test(n);
   }
+  /* ---------- v16: 노선 유형 판별 — 경기 routeTypeCd(공식 코드표)·TAGO routetp가 있으면 그대로, 서울 경로 API는 노선번호·routeId 규칙으로 추정 ----------
+     경기 routeTypeCd: 11 직행좌석 / 12 좌석 / 13 일반 / 14 광역급행(M) / 15 따복 / 16 경기순환 / 17 준공영제직행좌석 /
+                       21~23 농어촌 / 30 마을 / 41~43 시외 / 51~53 공항 */
+  var GG_ROUTE_KIND = {
+    '11': 'red', '12': 'blue', '13': 'green', '14': 'm', '15': 'green', '16': 'yellow', '17': 'red',
+    '21': 'green', '22': 'green', '23': 'green', '30': 'maeul',
+    '41': 'red', '42': 'blue', '43': 'green', '51': 'air', '52': 'air', '53': 'air'
+  };
+  var TAGO_ROUTE_KIND = {
+    '간선버스': 'blue', '지선버스': 'green', '광역버스': 'red', '직행좌석버스': 'red', '직행좌석': 'red',
+    '좌석버스': 'blue', '일반버스': 'green', '마을버스': 'maeul', '순환버스': 'yellow', '급행버스': 'red',
+    '광역급행버스': 'm', '공항버스': 'air', '심야버스': 'night', '농어촌버스': 'green', '시외버스': 'blue'
+  };
+  var ROUTE_KIND_LABEL = {
+    red: '직행좌석·광역버스', blue: '간선·좌석버스', green: '지선·일반버스', maeul: '마을버스', yellow: '순환버스',
+    air: '공항버스', m: '광역급행 M버스', night: '심야버스'
+  };
+  var SUBWAY_KIND_LABEL = {
+    l1: '1호선', l2: '2호선', l3: '3호선', l4: '4호선', l5: '5호선', l6: '6호선', l7: '7호선', l8: '8호선', l9: '9호선',
+    sb: '신분당선', su: '수인분당선', gj: '경의중앙선', gc: '경춘선', ar: '공항철도', ui: '우이신설선', sl: '신림선',
+    sh: '서해선', ev: '에버라인', ju: '의정부경전철', gg: '김포골드라인', i1: '인천1호선', i2: '인천2호선', gk: '경강선', gtx: 'GTX-A'
+  };
+  /* 서울시 경로 API에는 유형 필드가 없어 번호·routeId로 추정: 서울 routeId는 1로 시작(1001…·123…), 경기·기타는 2로 시작
+     · 심야: N+숫자·‘새벽’·‘심야’ · M버스: M+숫자 · 마을·공항: 이름에 포함
+     · 서울: 3자리 간선(파랑) · 4자리 지선(초록) · 9xxx 광역(빨강) · 2자리 순환(노랑)
+     · 경기: 4자리(1xxx·3~9xxx) 광역·직행좌석(빨강) · 1~3자리 일반(초록) */
+  function routeKindByName(name, routeId){
+    var s = String(name || '').trim();
+    if (!s) return '';
+    if (/^N\d/i.test(s) || /새벽|심야/.test(s)) return 'night';
+    if (/^M\d/i.test(s)) return 'm';
+    if (/마을/.test(s)) return 'maeul';
+    if (/공항/.test(s)) return 'air';
+    var m = s.match(/\d+/);
+    if (!m) return '';
+    var num = m[0];
+    var seoul = /^1/.test(String(routeId || ''));
+    if (num.length >= 4) return (seoul && !/^9/.test(num)) ? 'green' : 'red';
+    if (num.length === 3) return seoul ? 'blue' : 'green';
+    return seoul ? 'yellow' : 'green';
+  }
+  function ggRouteKind(cd, name, routeId){
+    return GG_ROUTE_KIND[String(cd === undefined || cd === null ? '' : cd).trim()] || routeKindByName(name, routeId);
+  }
+  function tagoRouteKind(tp, name, routeId){
+    return TAGO_ROUTE_KIND[String(tp || '').trim()] || routeKindByName(name, routeId);
+  }
+  function subwayKind(name){
+    var n = String(name || '').replace(/\s+/g, '');
+    if (/신분당/.test(n)) return 'sb';
+    if (/수인분당|분당선/.test(n)) return 'su';
+    if (/경의중앙/.test(n)) return 'gj';
+    if (/경춘/.test(n)) return 'gc';
+    if (/공항철도/.test(n)) return 'ar';
+    if (/우이신설/.test(n)) return 'ui';
+    if (/신림/.test(n)) return 'sl';
+    if (/서해/.test(n)) return 'sh';
+    if (/에버라인/.test(n)) return 'ev';
+    if (/의정부/.test(n)) return 'ju';
+    if (/김포골드/.test(n)) return 'gg';
+    if (/인천1/.test(n)) return 'i1';
+    if (/인천2/.test(n)) return 'i2';
+    if (/경강/.test(n)) return 'gk';
+    if (/GTX-?A/i.test(n)) return 'gtx';
+    var m = n.match(/^([1-9])호선/);
+    if (m) return 'l' + m[1];
+    return '';
+  }
+  function routeLegKind(leg){
+    var nm = String((leg && leg.routeNm) || '').trim();
+    if (!nm) return '';
+    if (routeLegSubway(nm)) return subwayKind(nm);
+    return routeKindByName(nm, leg && leg.routeId);
+  }
+  function routeKindLabel(kind){
+    if (!kind) return '';
+    return ROUTE_KIND_LABEL[kind] || SUBWAY_KIND_LABEL[kind] || '';
+  }
   function routeIsNight(r){ return (r.legs || []).some(function(l){ return routeLegNight(l.routeNm); }); }
   function routeSort(list){
     var h = new Date().getHours();
@@ -2835,7 +3237,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
         if (!nm) return null;
         var fx = Number(l.fx), fy = Number(l.fy);
         return {
-          routeNm: nm, fname: String(l.fname || '').trim(), tname: String(l.tname || '').trim(),
+          routeNm: nm, routeId: String(l.routeId || '').trim(), fname: String(l.fname || '').trim(), tname: String(l.tname || '').trim(),
           fx: isFinite(fx) ? fx : null, fy: isFinite(fy) ? fy : null
         };
       }).filter(Boolean);
@@ -2943,7 +3345,11 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       var row = mkEl('div', 'leg');
       var head = mkEl('div', 'leg-head');
       var night = routeLegNight(leg.routeNm);
-      head.appendChild(mkEl('span', 'leg-route' + (routeLegSubway(leg.routeNm) ? ' is-sub' : '') + (night ? ' is-night' : ''), leg.routeNm));
+      var kind = routeLegKind(leg);
+      var badge = mkEl('span', 'leg-route' + (routeLegSubway(leg.routeNm) ? ' is-sub' : '') + (night ? ' is-night' : '') + (kind ? ' rt rt-' + kind : ''), leg.routeNm);
+      var kindTxt = routeKindLabel(kind);
+      if (kindTxt) badge.title = kindTxt;
+      head.appendChild(badge);
       if (night) head.appendChild(mkEl('span', 'leg-nighttag', '심야'));
       row.appendChild(head);
       var stops = mkEl('div', 'leg-stops');
