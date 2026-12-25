@@ -617,6 +617,36 @@ input:focus, input:focus-visible{ outline:none; }
 .koreanair .badge{ background:#0A4DA2; color:#fff; }
 .app-grid.cols4 .app-name{ letter-spacing:-.055em; }
 
+/* ---------- v41: ‘바로 열기’ 기본 앱 — 지도 앱 버튼 바로 아래 슬림 한 줄 ----------
+   자동차(기본 끔) · 대중교통(기본 네이버) · 도보(기본 네이버) · 공유이동은 자동 넘김 없음(바 자체가 없음) */
+.panel > .autoopen{ order:10; }
+#panel-bus > .autoopen{ order:12; }
+#panel-bus > .sec-label{ order:13; }
+#panel-bus > .copy-hint{ order:14; }
+#panel-bus > .app-grid.cols4{ order:15; }
+.autoopen{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:-4px 2px 0; min-height:34px; }
+.autoopen[hidden]{ display:none !important; }
+.autoopen-cap{ font-size:14px; font-weight:700; color:var(--muted); letter-spacing:-.01em; white-space:nowrap; }
+.autoopen-seg{ display:inline-flex; align-items:center; gap:2px; background:var(--field); border-radius:999px; padding:3px; }
+.ao-btn{
+  border:0; background:transparent; color:var(--muted); font-size:14px; font-weight:700; letter-spacing:-.02em;
+  line-height:1.2; padding:7px 12px; min-height:32px; border-radius:999px; cursor:pointer; white-space:nowrap;
+  transition:background .15s ease, color .15s ease;
+}
+.ao-btn.is-on{ background:#2563EB; color:#FFFFFF; font-weight:800; }
+@media (max-width:359px){
+  .autoopen-cap{ font-size:13.5px; }
+  .ao-btn{ font-size:13.5px; padding:7px 10px; }
+}
+/* v41(2): 공유이동(share) 탭에서는 검색 영역(출발지 바·⇅·도착지 검색창·음성/검색 버튼·후보·정렬)을 숨겨 앱 목록이 위로 올라옵니다.
+   다른 탭(자동차·대중교통·도보)으로 돌아오면 showTab이 sheet.dataset.tab을 바꾸는 즉시 그대로 표시됩니다(JS·상태 변경 0). */
+.sheet[data-tab="bike"] > .myloc,
+.sheet[data-tab="bike"] > .sortbar,
+.sheet[data-tab="bike"] #bike-form,
+.sheet[data-tab="bike"] #bike-cands,
+.sheet[data-tab="bike"] #bike-status,
+.sheet[data-tab="bike"] #panel-bike > .cand-bar{ display:none !important; }
+
 /* ---------- 섹션 라벨 · 복사 안내 ---------- */
 .sec-label{ margin:4px 4px -2px; display:flex; align-items:center; gap:8px; font-size:16px; font-weight:800; color:var(--text); letter-spacing:-.02em; word-break:keep-all; }
 .sec-label .ic{ width:19px; height:19px; color:var(--muted); }
@@ -1024,6 +1054,16 @@ input:focus, input:focus-visible{ outline:none; }
         <a class="app kakao" data-nav="kakao" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">카카오내비</span><span class="app-sub">자동차 내비</span></span></a>
         <a class="app google" data-nav="google" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">구글맵</span><span class="app-sub">해외 길찾기</span></span></a>
       </div>
+      <!-- v41: ‘바로 열기’ 기본 앱 — 자동차 기본값 끔(off) · 선택한 앱은 검색·엔터·자동완성 확정 시 자동 열림 -->
+      <div class="autoopen" id="autoopen-car" data-ao-tab="car" role="group" aria-label="자동차 바로 열기 기본 앱">
+        <span class="autoopen-cap">바로 열기</span>
+        <span class="autoopen-seg">
+          <button class="ao-btn is-on" type="button" data-ao-app="off" aria-pressed="true" aria-label="끔 — 자동으로 열지 않음">끔</button>
+          <button class="ao-btn" type="button" data-ao-app="naver" aria-pressed="false" aria-label="네이버지도로 바로 열기">네이버</button>
+          <button class="ao-btn" type="button" data-ao-app="tmap" aria-pressed="false" aria-label="티맵으로 바로 열기">티맵</button>
+          <button class="ao-btn" type="button" data-ao-app="kakao" aria-pressed="false" aria-label="카카오내비로 바로 열기">카카오</button>
+        </span>
+      </div>
     </section>
 
     <section id="panel-walk" class="panel" role="tabpanel" aria-labelledby="tab-walk" hidden>
@@ -1043,6 +1083,15 @@ input:focus, input:focus-visible{ outline:none; }
         <a class="app naver" data-walk="naver" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-n"/></svg></span><span class="app-txt"><span class="app-name">네이버지도</span><span class="app-sub">도보 길찾기</span></span></a>
         <a class="app kakao" data-walk="kakao" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">카카오맵</span><span class="app-sub">도보 길찾기</span></span></a>
         <a class="app google" data-walk="google" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">구글맵</span><span class="app-sub">해외 길찾기</span></span></a>
+      </div>
+      <!-- v41: ‘바로 열기’ 기본 앱 — 도보 기본값 네이버(naver) -->
+      <div class="autoopen" id="autoopen-walk" data-ao-tab="walk" role="group" aria-label="도보 바로 열기 기본 앱">
+        <span class="autoopen-cap">바로 열기</span>
+        <span class="autoopen-seg">
+          <button class="ao-btn" type="button" data-ao-app="off" aria-pressed="false" aria-label="끔 — 자동으로 열지 않음">끔</button>
+          <button class="ao-btn is-on" type="button" data-ao-app="naver" aria-pressed="true" aria-label="네이버지도로 바로 열기">네이버</button>
+          <button class="ao-btn" type="button" data-ao-app="kakao" aria-pressed="false" aria-label="카카오맵으로 바로 열기">카카오</button>
+        </span>
       </div>
     </section>
 
@@ -1066,6 +1115,15 @@ input:focus, input:focus-visible{ outline:none; }
         <a class="app naver" data-bus="naver" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-n"/></svg></span><span class="app-txt"><span class="app-name">네이버지도</span><span class="app-sub">대중교통 길찾기</span></span></a>
         <a class="app kakao" data-bus="kakao" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">카카오맵</span><span class="app-sub">대중교통 길찾기</span></span></a>
         <a class="app google" data-bus="google" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">구글맵</span><span class="app-sub">해외 길찾기</span></span></a>
+      </div>
+      <!-- v41: ‘바로 열기’ 기본 앱 — 대중교통 기본값 네이버(naver) · 정류장·도착지 정류장 검색 모드에서는 숨김·자동 열기 제외 -->
+      <div class="autoopen" id="autoopen-bus" data-ao-tab="bus" role="group" aria-label="대중교통 바로 열기 기본 앱">
+        <span class="autoopen-cap">바로 열기</span>
+        <span class="autoopen-seg">
+          <button class="ao-btn" type="button" data-ao-app="off" aria-pressed="false" aria-label="끔 — 자동으로 열지 않음">끔</button>
+          <button class="ao-btn is-on" type="button" data-ao-app="naver" aria-pressed="true" aria-label="네이버지도로 바로 열기">네이버</button>
+          <button class="ao-btn" type="button" data-ao-app="kakao" aria-pressed="false" aria-label="카카오맵으로 바로 열기">카카오</button>
+        </span>
       </div>
       <p class="sec-label"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg><span>바로 예매 · 호출</span></p>
       <p class="copy-hint"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>누르면 검색어 복사 · 앱에 붙여넣기</span></p>
@@ -2225,7 +2283,7 @@ input:focus, input:focus-visible{ outline:none; }
       tabs[k].setAttribute('aria-selected', String(on));
     });
     state.tab = which;
-    naverJump.token++;   // v22: 탭을 바꾸면 대기 중인 검색 직행은 취소
+    autoJump.token++;   // v22: 탭을 바꾸면 대기 중인 검색 직행은 취소
     try { localStorage.setItem(LAST_TAB_KEY, which); } catch(e){}
     if (sheetEl) sheetEl.dataset.tab = which;
     renderCands();
@@ -2751,35 +2809,112 @@ input:focus, input:focus-visible{ outline:none; }
     });
   }
 
-  /* ---------- v22: 도착지 확정 직후 네이버지도 앱 길찾기로 직행 ----------
+  /* ---------- v41: ‘바로 열기’ 기본 앱 (탭별 독립 · localStorage qn_auto_open_v1) ----------
+     사용자 지시([#36664] 바로 연결할 기본 앱 직접 고르기 · [#36676] 대중교통·도보만 네이버로 바로 가게):
+     · 자동차(car): 끔(기본) | 네이버 | 티맵 | 카카오
+     · 대중교통(bus): 네이버(기본) | 끔 | 카카오   · 도보(walk): 네이버(기본) | 끔 | 카카오
+     · 공유이동(bike): 자동 넘김 없음 — ‘바로 열기’ 바 자체가 없고 어떤 경우에도 자동 이동 0건
+     · 대중교통 ‘정류장·도착지 정류장 검색’ 모드(bus stop)에서는 설정과 관계없이 자동 열기 항상 제외
+     · 출발지 자동완성/수정(origin)은 목적지 확정이 아니므로 절대 자동 열지 않음(acPick의 origin 분기에서 return) */
+  var AUTO_OPEN_KEY = 'qn_auto_open_v1';
+  var AUTO_OPEN_TABS = ['car', 'bus', 'walk'];
+  var AUTO_OPEN_DEFS = {
+    car:  { def: 'off',   apps: ['off', 'naver', 'tmap', 'kakao'] },
+    bus:  { def: 'naver', apps: ['off', 'naver', 'kakao'] },
+    walk: { def: 'naver', apps: ['off', 'naver', 'kakao'] }
+  };
+  function loadAutoOpen(){
+    var out = { car: AUTO_OPEN_DEFS.car.def, bus: AUTO_OPEN_DEFS.bus.def, walk: AUTO_OPEN_DEFS.walk.def };
+    try {
+      var raw = JSON.parse(localStorage.getItem(AUTO_OPEN_KEY) || 'null');
+      if (raw && typeof raw === 'object'){
+        AUTO_OPEN_TABS.forEach(function(t){
+          var v = raw[t];
+          if (typeof v === 'string' && AUTO_OPEN_DEFS[t].apps.indexOf(v) !== -1) out[t] = v;
+        });
+      }
+    } catch(e){}
+    return out;
+  }
+  var autoOpen = loadAutoOpen();
+  function saveAutoOpen(){
+    try { localStorage.setItem(AUTO_OPEN_KEY, JSON.stringify({ car: autoOpen.car, bus: autoOpen.bus, walk: autoOpen.walk })); } catch(e){}
+  }
+
+  /* ---------- v22: 도착지 확정 직후 지도 앱 길찾기로 직행 (v41: ‘바로 열기’ 설정을 따름) ----------
      · 자동완성 항목 선택 · 후보 선택 · 검색 제출(좌표 확정 직후) 때만 사용자 액션 1회당 1번 이동합니다.
      · 새로고침·탭 전환·위치 재측정 등에서는 절대 자동으로 열리지 않습니다.
-     · 대중교통 ‘정류장·도착지 정류장 검색’ 모드(bus stop)에서는 튕기지 않습니다.
-     · 검증용 전역: window.naverAutoOpen = { enabled, count, last, log, hook }
-       (hook 함수를 넣으면 실제 이동 대신 그 함수를 url과 함께 호출) */
-  var naverJump = { enabled: true, count: 0, last: '', log: [], hook: null, token: 0 };
-  window.naverAutoOpen = naverJump;
-  function naverLinksFor(tab, q, place){
+     · 대중교통 ‘정류장·도착지 정류장 검색’ 모드(bus stop)·공유이동(bike)·기본값 끔(off)은 이동하지 않습니다.
+     · 고른 앱의 실제 버튼 링크를 그대로 씁니다(자동차 카카오 = 카카오내비 kakaonavi-sdk intent).
+     · 검증용 전역: window.qnAutoOpen = { enabled, count, last, log, hook, settings, app }
+       (hook 함수를 넣으면 실제 이동 대신 그 함수를 url·tab·q·source·app과 함께 호출 · v22 호환 별칭 window.naverAutoOpen) */
+  var autoJump = { enabled: true, count: 0, last: '', log: [], hook: null, token: 0, app: '', settings: autoOpen };
+  window.qnAutoOpen = autoJump;
+  window.naverAutoOpen = autoJump;   // v22 호환 별칭
+  function autoOpenLinksFor(tab, q, place){
     if (tab === 'car') return carLinks(q, place);
     if (tab === 'walk') return walkLinks(q, place);
-    if (tab === 'bike') return bikeLinks(q, place);
     return transitLinks(q, place);
   }
-  function naverAutoJump(tab, q, place, source){
-    if (!naverJump.enabled || !q || !place || place.status !== 'ok') return '';
-    var links = naverLinksFor(tab, q, place);
-    var url = (links && links.naver) || '';
+  function autoOpenAppFor(tab){
+    return (AUTO_OPEN_TABS.indexOf(tab) !== -1) ? (autoOpen[tab] || 'off') : 'off';
+  }
+  function autoOpenJump(tab, q, place, source){
+    if (!autoJump.enabled || !q || !place || place.status !== 'ok') return '';
+    if (AUTO_OPEN_TABS.indexOf(tab) === -1) return '';                // 공유이동(bike) 등: 자동 넘김 없음
+    if (tab === 'bus' && state.busMode === 'stop') return '';         // 정류장 검색 모드: 항상 제외
+    var app = autoOpenAppFor(tab);
+    if (!app || app === 'off') return '';                             // 끔: 후보·거리만 보여 주고 직접 탭
+    var links = autoOpenLinksFor(tab, q, place);
+    var url = (links && links[app]) || '';
     if (!url) return '';
-    naverJump.count++;
-    naverJump.last = url;
-    naverJump.log.push({ url: url, tab: tab, q: q, source: source, at: Date.now() });
-    if (typeof naverJump.hook === 'function'){
-      try { naverJump.hook(url, tab, q, source); } catch(e){}
+    autoJump.count++;
+    autoJump.last = url;
+    autoJump.app = app;
+    autoJump.log.push({ url: url, app: app, tab: tab, q: q, source: source, at: Date.now() });
+    if (typeof autoJump.hook === 'function'){
+      try { autoJump.hook(url, tab, q, source, app); } catch(e){}
       return url;
     }
     try { window.location.href = url; } catch(e){}
     return url;
   }
+
+  /* ---------- v41: ‘바로 열기’ 칩 바 — 선택 상태 반영(선택한 칩만 파란색)·저장 ---------- */
+  var autoOpenBars = {};
+  AUTO_OPEN_TABS.forEach(function(t){ autoOpenBars[t] = document.getElementById('autoopen-' + t); });
+  function paintAutoOpen(){
+    AUTO_OPEN_TABS.forEach(function(t){
+      var bar = autoOpenBars[t];
+      if (!bar) return;
+      var btns = bar.querySelectorAll('.ao-btn');
+      for (var i = 0; i < btns.length; i++){
+        var on = btns[i].getAttribute('data-ao-app') === autoOpen[t];
+        btns[i].classList.toggle('is-on', on);
+        btns[i].setAttribute('aria-pressed', String(on));
+      }
+    });
+    if (autoOpenBars.bus) autoOpenBars.bus.hidden = (state.busMode === 'stop');
+  }
+  function setAutoOpenApp(tab, app){
+    if (!AUTO_OPEN_DEFS[tab] || AUTO_OPEN_DEFS[tab].apps.indexOf(app) === -1) return;
+    if (autoOpen[tab] === app){ paintAutoOpen(); return; }
+    autoOpen[tab] = app;
+    saveAutoOpen();
+    autoJump.token++;   // 설정을 바꾸는 순간 대기 중인 자동 열기는 취소
+    paintAutoOpen();
+  }
+  AUTO_OPEN_TABS.forEach(function(t){
+    var bar = autoOpenBars[t];
+    if (!bar) return;
+    var btns = bar.querySelectorAll('.ao-btn');
+    for (var i = 0; i < btns.length; i++){
+      (function(btn){
+        btn.addEventListener('click', function(){ setAutoOpenApp(t, btn.getAttribute('data-ao-app')); });
+      })(btns[i]);
+    }
+  });
+  paintAutoOpen();
   function setSaveState(btn, q){
     if (btn.parentNode && btn.parentNode.classList && btn.parentNode.classList.contains('tools')) btn.parentNode.hidden = !q;
     if (!q){ btn.hidden = true; return; }
@@ -2998,6 +3133,7 @@ input:focus, input:focus-visible{ outline:none; }
     busModeRoute.setAttribute('aria-pressed', String(state.busMode === 'route'));
     busModeStop.setAttribute('aria-pressed', String(state.busMode === 'stop'));
 
+    paintAutoOpen();   // v41: ‘바로 열기’ 칩 선택 상태 · 정류장 검색 모드에서 대중교통 바 숨김
     refreshStatuses();
     renderCands();
   }
@@ -3037,8 +3173,8 @@ input:focus, input:focus-visible{ outline:none; }
     candsExpanded = false;
     useResults(qq, pl.results, idx, pl.locTag, meta);
     refresh();
-    /* v22: 후보 목록에서 도착지를 고르면 바로 네이버지도 앱 길찾기로 직행 (정류장 검색 모드는 제외) */
-    if (!(state.tab === 'bus' && state.busMode === 'stop')) naverAutoJump(state.tab, state.q, placeFor(state.q), 'candidate');
+    /* v41: 후보를 고르면 ‘바로 열기’ 설정 앱으로 직행 (끔·정류장 검색·공유이동은 autoOpenJump가 제외) */
+    autoOpenJump(state.tab, state.q, placeFor(state.q), 'candidate');
   }
   function candKey(r){
     if (!r) return '';
@@ -3347,8 +3483,8 @@ input:focus, input:focus-visible{ outline:none; }
     if (inp) inp.blur();
     refresh();
     if (tab === 'bus' && state.busMode === 'stop'){ loadStopsByKeyword(newQ); return; }
-    /* v22: 자동완성에서 도착지를 고르면 좌표가 이미 확정돼 있으므로 바로 네이버지도 앱 길찾기로 직행 */
-    naverAutoJump(tab, state.q, placeFor(state.q), 'autocomplete');
+    /* v41: 자동완성에서 도착지를 고르면 좌표가 이미 확정돼 있으므로 ‘바로 열기’ 설정 앱으로 직행 (끔·공유이동은 제외) */
+    autoOpenJump(tab, state.q, placeFor(state.q), 'autocomplete');
   }
   document.addEventListener('pointerdown', function(e){
     if (!ac.open) return;
@@ -3376,14 +3512,14 @@ input:focus, input:focus-visible{ outline:none; }
     inp.blur();
     var p = startLookup(q);
     if (tab === 'bus' && state.busMode === 'stop') return;   // 정류장 검색 모드는 제자리에서 정류장 목록 표시
-    /* v22: 검색을 누르면 좌표 조회가 끝나는 즉시 네이버지도 앱 길찾기로 직행 — 사용자 액션 1회당 1번 */
-    var token = ++naverJump.token;
+    /* v41: 검색을 누르면 좌표 조회가 끝나는 즉시 ‘바로 열기’ 설정 앱으로 직행 — 사용자 액션 1회당 1번 */
+    var token = ++autoJump.token;
     function afterLookup(){
-      if (token !== naverJump.token) return;          // 그새 다른 검색·탭 전환이 있었으면 취소
+      if (token !== autoJump.token) return;           // 그새 다른 검색·탭 전환이 있었으면 취소
       if (state.tab !== tab || state.q !== q) return;
       var pl = placeFor(q);
       if (!pl || pl.status !== 'ok') return;          // 15km+ 멀어요·못 찾음은 후보를 고를 때 이동
-      naverAutoJump(tab, q, pl, 'submit');
+      autoOpenJump(tab, q, pl, 'submit');
     }
     var now = placeFor(q);
     if (now && now.status === 'ok'){ afterLookup(); return; }
