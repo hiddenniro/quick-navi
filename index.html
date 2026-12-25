@@ -127,7 +127,9 @@ body{
   font-size:16px; -webkit-tap-highlight-color:transparent;
 }
 button{ font-family:inherit; }
-button:focus-visible, a:focus-visible, input:focus-visible{ outline:2px solid rgba(37,99,235,.55); outline-offset:2px; }
+button:focus-visible, a:focus-visible{ outline:2px solid rgba(37,99,235,.55); outline-offset:2px; }
+/* v31: 둥근 입력란 안쪽에 뜨던 브라우저 기본 사각 아웃라인 제거 — 바깥 알약/입력란의 라운드 포커스 링만 사용 */
+input:focus, input:focus-visible{ outline:none; }
 .sprite{ position:absolute; width:0; height:0; overflow:hidden; }
 .ic{ width:1em; height:1em; display:block; fill:currentColor; flex:none; }
 
@@ -319,7 +321,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:2px solid rg
   background:var(--field); color:var(--text); font-family:inherit; font-size:16px; font-weight:600; letter-spacing:-.01em;
 }
 .pf-input::placeholder{ color:var(--muted); font-weight:500; font-size:15px; }
-.pf-input:focus{ outline:none; box-shadow:inset 0 0 0 1.5px var(--teal); }
+.pf-input:focus, .pf-input:focus-visible{ outline:none; box-shadow:inset 0 0 0 1.5px var(--teal); }
 .pf-sheet .pf-ac{ order:0; margin:-2px 0 0; padding:4px; border-radius:16px; max-height:212px; overflow-y:auto; box-shadow:0 8px 22px rgba(17,24,39,.12); }
 .pf-chosen{ display:flex; align-items:center; gap:6px; min-height:34px; padding:6px 12px; border-radius:12px; background:var(--teal-soft); color:var(--accent-text); font-size:13.5px; font-weight:700; line-height:1.3; word-break:keep-all; }
 .pf-chosen[hidden]{ display:none !important; }
@@ -424,13 +426,15 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:2px solid rg
   box-shadow:none;
   transition:background .15s ease, box-shadow .15s ease;
 }
-.search-form:focus-within{ box-shadow:inset 0 0 0 1.5px var(--teal); }
+.search-form:focus-within{ box-shadow:0 0 0 2px rgba(37,99,235,.28); }
+@media (prefers-color-scheme: dark){ .search-form:focus-within{ box-shadow:0 0 0 2px rgba(96,165,250,.35); } }
 .search-ic{ flex:none; width:24px; height:24px; color:var(--muted); display:grid; place-items:center; }
 .search-ic .ic{ width:21px; height:21px; }
 .field{
   flex:1; min-width:0; height:46px; border:0; background:transparent; color:var(--text);
   padding:0 2px; font-size:17px; font-weight:600; font-family:inherit; outline:none; letter-spacing:-.01em;
 }
+.field:focus, .field:focus-visible{ outline:none; box-shadow:none; }
 .field::placeholder{ color:var(--muted); font-weight:500; font-size:15px; }
 .field::-webkit-search-cancel-button{ -webkit-appearance:none; appearance:none; }
 .go{
