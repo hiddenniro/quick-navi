@@ -5744,32 +5744,37 @@ body.share-fs-lock{ overflow:hidden !important; }
 
   /* ---------- 공유이동수단 앱 바로 열기 (패키지 확인 완료) ----------
      v45: 각 앱 공식 APK의 AndroidManifest.xml VIEW+BROWSABLE intent-filter에서 확인한 scheme·host를 그대로 넣습니다(추측 0).
-     · 따릉이 com.dki.spb_android(3.2.4) Startup: `bikeseoul://action` — host `action` 필수
-     · 지쿠 io.gbike.gcooter(3.4600.0) MainActivity: scheme-only `gbike`·`gcooter`·`io.gbike.gcooter`
+     실기기에서 확실했던 두 형식만 씁니다 —
+       · host가 있는 URI(공식 딥링크·App Link) → deep:true → storeIntent(action=VIEW;category=BROWSABLE;package=…)
+       · host가 없는 scheme-only 앱 → appIntent(scheme;package — 카카오 T 실기기 확인 형식)
+     · 카카오 T com.kakao.taxi: scheme-only `kakaot` — 기존 그대로(실기기 확인)
+     · 따릉이 com.dki.spb_android(3.2.4) Startup: `bikeseoul://action` (host action 필수)
+     · 지쿠 io.gbike.gcooter(3.4600.0) MainActivity: App Link `https://open.gbike.io` (autoVerify · assetlinks 200 · 서명 1C:1B:2B… 일치)
      · 빔 com.escooterapp(2.68.4) MainActivity: `ridebeam://www.ridebeam.com` (App Link https://deeplink.ridebeam.com)
-     · 스윙 com.co.swing(4.8.4) SchemeActivity: scheme-only `theswing`·`swing`, 앱 내부 딥링크 `theswing://maintab`
-     · 일레클 org.nine2one.elecle(4.8.2) SplashActivity: scheme-only `elecle`
-     · 카카오 T com.kakao.taxi: scheme-only `kakaot` (기존 · 실기기 확인됨) */
+     · 스윙 com.co.swing(4.8.4) SchemeActivity: 앱 내부 딥링크 `theswing://maintab` (scheme-only `theswing`)
+     · 일레클 org.nine2one.elecle(4.8.2) SplashActivity: App Link `https://socarelecle.airbridge.io` (autoVerify · assetlinks 200) */
   var BIKE_APPS = {
     kakaot: { pkg: 'com.kakao.taxi', scheme: 'kakaot' },
-    ttareungi: { pkg: 'com.dki.spb_android', scheme: 'bikeseoul', open: 'action' },
-    gcoo: { pkg: 'io.gbike.gcooter', scheme: 'gbike' },
-    beam: { pkg: 'com.escooterapp', scheme: 'ridebeam', open: 'www.ridebeam.com' },
-    swing: { pkg: 'com.co.swing', scheme: 'theswing', open: 'maintab' },
-    elecle: { pkg: 'org.nine2one.elecle', scheme: 'elecle' }
+    ttareungi: { pkg: 'com.dki.spb_android', scheme: 'bikeseoul', open: 'action', deep: true },
+    gcoo: { pkg: 'io.gbike.gcooter', scheme: 'https', open: 'open.gbike.io', deep: true },
+    beam: { pkg: 'com.escooterapp', scheme: 'ridebeam', open: 'www.ridebeam.com', deep: true },
+    swing: { pkg: 'com.co.swing', scheme: 'theswing', open: 'maintab', deep: true },
+    elecle: { pkg: 'org.nine2one.elecle', scheme: 'https', open: 'socarelecle.airbridge.io', deep: true }
   };
   function appIntent(pkg, scheme, open){
     var store = 'https://play.google.com/store/apps/details?id=' + pkg;
     return 'intent://' + (open || '') + '#Intent;' + (scheme ? 'scheme=' + scheme + ';' : '') + 'package=' + pkg + ';S.browser_fallback_url=' + enc(store) + ';end';
   }
+  function bikeIntent(info){ return info.deep ? storeIntent(info.pkg, info.scheme, info.open) : appIntent(info.pkg, info.scheme, info.open); }
   Object.keys(bikeAppEls).forEach(function(k){
     var info = BIKE_APPS[k];
-    if (info) bikeAppEls[k].href = appIntent(info.pkg, info.scheme, info.open);
+    if (info) bikeAppEls[k].href = bikeIntent(info);
   });
 
   /* ---------- 카셰어링 · 렌터카 앱 바로 열기 (Google Play 스토어 패키지 직접 확인) ----------
-     intent://#Intent;[scheme=…;]action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=…;S.browser_fallback_url=…;end
-     · scheme는 공식 웹에서 확인된 앱만 넣습니다(SK렌터카 skrent, 카모아 carmore). 확인되지 않은 앱은 추측하지 않고 비웁니다. */
+     intent://HOST#Intent;scheme=…;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=…;S.browser_fallback_url=…;end
+     v45: 6종 모두 공식 APK의 AndroidManifest.xml VIEW+BROWSABLE intent-filter에서 확인한 host+scheme만 넣습니다(추측 0).
+       앱이 설치돼 있으면 host가 있는 앱 딥링크/App Link가 해당 앱 액티비티로 열리고, 없을 때만 Play 스토어로 폴백합니다. */
   function storeIntent(pkg, scheme, open){
     var store = 'https://play.google.com/store/apps/details?id=' + pkg;
     return 'intent://' + (open || '') + '#Intent;' + (scheme ? 'scheme=' + scheme + ';' : '') +
@@ -5777,12 +5782,12 @@ body.share-fs-lock{ overflow:hidden !important; }
       'package=' + pkg + ';S.browser_fallback_url=' + enc(store) + ';end';
   }
   var CAR_APPS = {
-    socar: { pkg: 'socar.Socar', scheme: '' },              // 쏘카
-    greencar: { pkg: 'com.greencar', scheme: 'greencar', open: 'main' }, // 롯데렌터카 G car — v45: 공식 APK(13.65.35) AndroidManifest AirBridgeActivity intent-filter `scheme=greencar`(host 제한 없음) + 앱 내부 딥링크 `greencar://main` 확인
-    turucar: { pkg: 'kr.co.peaplecar', scheme: '' },        // 투루카 (피플카)
-    lotterental: { pkg: 'com.kt.main', scheme: '' },        // 롯데렌터카 (마이카/티카/마이카세이브/비즈카/차방정)
-    skrental: { pkg: 'com.skn.skrent', scheme: 'skrent' },  // SK렌터카 — 공식 웹(skcarrental.com) 앱 스킴 skrent
-    carmoa: { pkg: 'com.gogocarhome.gogocar', scheme: 'carmore' } // 카모아 — 공식 웹(carmore.kr) 앱 스킴 carmore
+    socar: { pkg: 'socar.Socar', scheme: 'socar-v2', open: 'main' },  // 쏘카 — v45: 공식 APK(19.7.0) LaunchActivity scheme-only `socar-v2` + 앱 내부 딥링크 `socar-v2://main`
+    greencar: { pkg: 'com.greencar', scheme: 'greencar', open: 'main' }, // 롯데렌터카 G car — v45: AirBridgeActivity scheme-only `greencar` + 앱 내부 딥링크 `greencar://main` (실기기 확인)
+    turucar: { pkg: 'kr.co.peaplecar', scheme: 'https', open: 'turucar.ap2.dfn.link' }, // 투루카 — v45: 공식 APK(1.18.22) UserAppMainActivity App Link https://turucar.ap2.dfn.link (autoVerify · assetlinks 200 · 서명 6F:D0:A3… 일치)
+    lotterental: { pkg: 'com.kt.main', scheme: 'lotterentacar', open: 'mainactivity' }, // 롯데렌터카 — v45: 공식 APK(4.8.3) MainActivity `lotterentacar://mainactivity`
+    skrental: { pkg: 'com.skn.skrent', scheme: 'https', open: 'skrent.app.link' }, // SK렌터카 — v45: 공식 APK(10.2.6) MainActivity App Link https://skrent.app.link (autoVerify · assetlinks 200 · Branch)
+    carmoa: { pkg: 'com.gogocarhome.gogocar', scheme: 'https', open: 'teamo2.airbridge.io' } // 카모아 — v45: 공식 APK(4.1.70) MainActivity App Link https://teamo2.airbridge.io (autoVerify · assetlinks 200 · 서명 0A:DC:6D… 일치)
   };
   Object.keys(carAppEls).forEach(function(k){
     var info = CAR_APPS[k];
@@ -6712,7 +6717,7 @@ body.share-fs-lock{ overflow:hidden !important; }
       shareSheetBody.appendChild(shareKv('남은 자전거', bikes + '대'));
       shareSheetBody.appendChild(shareKv('거치대', racks + '대' + ((racks - bikes) > 0 ? ' · 빈 자리 ' + (racks - bikes) + '개' : '')));
       if (shareSheetReserve){
-        shareSheetReserve.href = appIntent(BIKE_APPS.ttareungi.pkg, BIKE_APPS.ttareungi.scheme, BIKE_APPS.ttareungi.open);
+        shareSheetReserve.href = bikeIntent(BIKE_APPS.ttareungi);
         shareSheetReserve.removeAttribute('target');
         shareSheetReserve.textContent = '따릉이에서 대여';
         shareSheetReserve.hidden = false;
