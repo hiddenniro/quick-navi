@@ -201,6 +201,7 @@ input:focus, input:focus-visible{ outline:none; }
 #panel-bike > .share-map-card{ order:10; }
 #panel-bike > .sec-label.lb{ order:11; }
 #panel-bike > .app-grid.bike-a{ order:12; }
+#panel-bike > .bike-more{ order:12; }   /* v47: 그리드 바로 아래 슬림 토글(같은 order → DOM 순서대로 그리드 다음) */
 #panel-bike > .sec-label.lc{ order:13; }
 #panel-bike > .app-grid.bike-b{ order:14; }
 /* v42: 도보·자전거 탭 — 도보 길찾기 + 바로 열기 아래에 ‘자전거 내비’ 3버튼 */
@@ -292,13 +293,13 @@ input:focus, input:focus-visible{ outline:none; }
 .tab.is-active{ background:transparent; border-bottom-color:var(--teal); color:var(--teal); font-weight:800; box-shadow:none; }
 .tab.is-active .tab-ic{ background:transparent; color:var(--teal); box-shadow:none; }
 .tab:active .tab-ic{ transform:scale(.94); }
-/* v16: 메뉴 순서 바꾸기 — 상단 4탭 아래 오른쪽 ‘⇄ 순서’ 버튼(탭 영역을 가리지 않음), 공유이동 섹션 제목 오른쪽 ‘⇄ 순서’ 버튼 */
-/* v25: ‘⇄ 순서’ 왼쪽 빈 줄에 1탭 자주 가는 장소 칩 줄을 같은 한 줄로 묶음 — 화면 세로 높이 증가 0 */
-.fav-row{ order:3; display:flex; align-items:center; gap:6px; margin:2px 0 0; min-width:0; }
+/* v16: 메뉴 순서 바꾸기 — 공유이동 섹션 제목·자주 쓰는 메뉴 오른쪽 ‘⇄ 순서’ 버튼 */
+/* v25: 1탭 자주 가는 장소 칩 줄 / v47: 탭용 ‘⇄ 순서’ 제거 · 모두의 이동 타이틀 바로 아래(검색 바 위) 슬림 한 줄(32px · 넘치면 가로 스크롤) */
+.fav-row{ order:0; display:flex; align-items:center; gap:6px; margin:0; min-height:32px; min-width:0; }
 .fav-bar{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:6px; overflow-x:auto; overflow-y:hidden; padding:1px 0; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
 .fav-bar::-webkit-scrollbar{ display:none; }
 .fav-chip{
-  flex:none; display:inline-flex; align-items:center; gap:4px; height:34px; padding:0 11px;
+  flex:none; display:inline-flex; align-items:center; gap:4px; height:32px; padding:0 10px;
   border-radius:999px; border:1px solid var(--line); background:var(--chip); color:var(--text);
   font-family:inherit; letter-spacing:-.02em; line-height:1; white-space:nowrap; cursor:pointer;
   transition:background .12s ease, transform .06s ease;
@@ -306,22 +307,24 @@ input:focus, input:focus-visible{ outline:none; }
 .fav-chip:active{ background:var(--field); transform:scale(.97); }
 .fav-chip .fav-emoji{ font-size:13px; line-height:1; }
 .fav-chip .fav-col{ display:flex; flex-direction:column; justify-content:center; gap:1px; min-width:0; text-align:left; }
-.fav-chip .fav-name{ font-size:13.5px; font-weight:700; line-height:1.05; color:var(--text); }
-.fav-chip .fav-appname{ font-size:11px; font-weight:600; color:var(--sub); line-height:1.05; letter-spacing:-.01em; }
+.fav-chip .fav-name{ font-size:13px; font-weight:700; line-height:1.05; color:var(--text); }
+.fav-chip .fav-appname{ font-size:10.5px; font-weight:600; color:var(--sub); line-height:1.05; letter-spacing:-.01em; }
 .fav-add{
-  flex:none; display:inline-flex; align-items:center; justify-content:center; gap:2px; height:34px; min-width:34px; padding:0 10px;
+  flex:none; display:inline-flex; align-items:center; justify-content:center; gap:2px; height:32px; min-width:32px; padding:0 9px;
   border-radius:999px; border:1px solid var(--line); background:var(--chip); color:var(--muted);
-  font-family:inherit; font-size:13.5px; font-weight:700; letter-spacing:-.02em; line-height:1; white-space:nowrap; cursor:pointer;
+  font-family:inherit; font-size:13px; font-weight:700; letter-spacing:-.02em; line-height:1; white-space:nowrap; cursor:pointer;
 }
 .fav-add:active{ background:var(--field); }
 .fav-add .fav-add-plus{ font-size:17px; font-weight:800; line-height:1; }
 .fav-row.has-favs .fav-add-txt{ display:none; }
-.tab-order-btn{
-  flex:none; display:inline-flex; align-items:center; gap:4px; min-height:34px; padding:0 12px; margin:0;
-  border-radius:999px; border:1px solid var(--line); background:var(--chip);
-  color:var(--muted); font-family:inherit; font-size:14px; font-weight:700; letter-spacing:-.02em; cursor:pointer;
+/* v47: 아주 작은 ‘⚙ 기본 지도 앱 설정’ 버튼 — 자주 가는 장소 줄 맨 오른쪽 끝 */
+.fav-gear{
+  flex:0 0 auto; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0;
+  border-radius:999px; border:1px solid var(--line); background:var(--chip); color:var(--muted);
+  font-family:inherit; font-size:17px; font-weight:700; line-height:1; cursor:pointer;
+  transition:background .12s ease, transform .06s ease;
 }
-.tab-order-btn:active{ background:var(--field); }
+.fav-gear:active{ background:var(--field); transform:scale(.96); }
 /* v25: 1탭 자주 가는 장소 추가·편집 시트 */
 .pf-sheet{ gap:10px; max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow-y:auto; }
 .pf-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -402,6 +405,7 @@ input:focus, input:focus-visible{ outline:none; }
 .order-list.cols5 .order-item{ padding:8px 1px 6px; border-radius:14px; gap:3px; font-size:12px; }
 .order-list.cols5 .order-item .badge{ width:30px; height:30px; border-radius:9px; }
 .order-list.cols5 .order-item .badge .ic{ width:17px; height:17px; }
+.order-list.cols5 .order-item .badge .ic.ic-both{ width:24px; height:15px; }
 .order-list.cols5 .order-name{ font-size:11px; letter-spacing:-.055em; }
 .order-list.cols5 .order-pos{ font-size:10.5px; }
 .order-item{
@@ -422,6 +426,7 @@ input:focus, input:focus-visible{ outline:none; }
 .order-item[data-key="walk"] .order-name{ font-size:13px; letter-spacing:-.05em; }
 .order-item .badge{ width:34px; height:34px; border-radius:10px; }
 .order-item .badge .ic{ width:19px; height:19px; }
+.order-item .badge .ic.ic-both{ width:27px; height:16px; }   /* v47: 자전거+킥보드 겸용 아이콘 */
 .order-name{ white-space:nowrap; line-height:1.2; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
 .order-pos{ font-size:12.5px; font-weight:700; color:var(--muted); line-height:1.1; }
 .order-item.is-sel .order-pos{ color:var(--teal-deep); }
@@ -604,15 +609,34 @@ input:focus, input:focus-visible{ outline:none; }
 .app-grid.cols4 .app-sub{ font-size:11.5px; font-weight:600; letter-spacing:-.03em; white-space:nowrap; line-height:1.15; }
 .app-grid.cols4 .badge{ width:28px; height:28px; border-radius:9px; }
 .app-grid.cols4 .badge .ic{ width:17px; height:17px; }
-/* v46: 공유자전거·전동킥보드 5열×3줄 컴팩트 그리드 (15개) */
+/* v46: 공유자전거·전동킥보드 5열×3줄 컴팩트 그리드 (15개) · v47: 기본 앞 5개(1줄)만 + 새 벡터 아이콘(배지 33px) */
 .app-grid.cols5{ display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px; }
 .app-grid.cols5 .app{ flex-direction:column; justify-content:center; text-align:center; gap:4px; min-height:68px; padding:7px 1px 6px; border-radius:13px; min-width:0; }
 .app-grid.cols5 .app-txt{ align-items:center; gap:1px; min-width:0; max-width:100%; }
 .app-grid.cols5 .app-name{ font-size:11.5px; font-weight:800; letter-spacing:-.06em; white-space:nowrap; line-height:1.15; }
 .app-grid.cols5 .app-sub{ font-size:9.5px; font-weight:700; letter-spacing:-.02em; white-space:nowrap; line-height:1.1; }
-.app-grid.cols5 .badge{ width:32px; height:32px; border-radius:9px; }
-.app-grid.cols5 .badge .ic{ width:18px; height:18px; }
+.app-grid.cols5 .badge{ width:33px; height:33px; border-radius:10px; }
+.app-grid.cols5 .badge .ic{ width:20px; height:20px; }
+.app-grid.cols5 .badge .ic.ic-both{ width:28px; height:16px; }
 .app-grid.cols5 .app.long-name .app-name{ font-size:10px; letter-spacing:-.075em; }
+/* v47: 공유자전거·전동킥보드 기본은 앞 5개(1줄)만 — ‘다른 앱 10개 더 보기 ▾’로 15개 펼침 */
+.app-grid.bike-a.is-collapsed .app:nth-child(n+6){ display:none; }
+.bike-more{
+  width:100%; min-height:38px; margin:-1px 0 0; padding:0 12px; border-radius:999px;
+  border:1px solid var(--line); background:var(--chip); color:var(--text);
+  font-family:inherit; font-size:14px; font-weight:800; letter-spacing:-.02em;
+  display:inline-flex; align-items:center; justify-content:center; gap:4px; cursor:pointer;
+  transition:background .15s ease, transform .06s ease;
+}
+.bike-more:active{ background:var(--field); transform:scale(.99); }
+/* v47: 카셰어링·렌터카 6열×1줄 컴팩트 타일 (아이콘 위 · 짧은 이름 아래) */
+.app-grid.cols6{ display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:5px; }
+.app-grid.cols6 .app{ flex-direction:column; justify-content:center; text-align:center; gap:4px; min-height:64px; padding:7px 0 6px; border-radius:12px; min-width:0; }
+.app-grid.cols6 .app-txt{ align-items:center; gap:0; min-width:0; max-width:100%; }
+.app-grid.cols6 .app-name{ font-size:11.5px; font-weight:800; letter-spacing:-.06em; white-space:normal; word-break:keep-all; overflow-wrap:anywhere; line-height:1.12; }
+.app-grid.cols6 .app-sub{ display:none; }
+.app-grid.cols6 .badge{ width:30px; height:30px; border-radius:9px; }
+.app-grid.cols6 .badge .ic{ width:17px; height:17px; }
 .kickgoing .badge{ background:#FFC400; color:#1B1B1F; }
 .ssingssing .badge{ background:#00B25A; color:#fff; }
 .alpaca .badge{ background:#F59E0B; color:#fff; }
@@ -667,6 +691,55 @@ input:focus, input:focus-visible{ outline:none; }
   .autoopen-cap{ font-size:13.5px; }
   .ao-btn{ font-size:13.5px; padding:7px 10px; }
 }
+/* ---------- v47: 첫 방문 ‘어느 지도 앱으로 바로 열까요?’ 바텀시트 ---------- */
+.pickmap-sheet{ gap:10px; }
+.pickmap-desc{ margin:-2px 0 2px; font-size:14.5px; font-weight:600; line-height:1.4; color:var(--sub); word-break:keep-all; }
+.pickmap-opts{ display:flex; flex-direction:column; gap:8px; }
+.pm-opt{
+  width:100%; display:flex; align-items:center; gap:12px; min-height:56px; padding:0 14px;
+  border-radius:16px; border:0; background:var(--field); color:var(--text);
+  font-family:inherit; font-size:17px; font-weight:800; letter-spacing:-.02em; text-align:left; cursor:pointer;
+  transition:background .12s ease, transform .06s ease;
+}
+.pm-opt:active{ background:var(--line); transform:scale(.99); }
+.pm-opt.is-off{ background:transparent; border:1px solid var(--line); color:var(--sub); box-shadow:none; }
+.pm-opt.is-off:active{ background:var(--field); }
+.pm-opt.is-on{ box-shadow:inset 0 0 0 2px var(--teal); background:var(--teal-soft); color:var(--accent-text); }
+.pm-opt-now{ flex:none; font-size:12.5px; font-weight:800; color:var(--teal-deep); background:#fff; border-radius:999px; padding:4px 9px; line-height:1; letter-spacing:-.02em; }
+/* 설정 모드(⚙) 탭 선택 알약 */
+.pickmap-tabs{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; }
+.pickmap-tab{
+  min-height:40px; padding:0 4px; border-radius:999px; border:1px solid var(--line); background:var(--chip);
+  color:var(--muted); font-family:inherit; font-size:14px; font-weight:800; letter-spacing:-.03em;
+  white-space:nowrap; cursor:pointer;
+}
+.pickmap-tab.is-on{ background:#2563EB; border-color:transparent; color:#fff; }
+/* 설정 모드 맨 아래 ‘지도 선택 초기화’ (작은 보조 버튼 · 2단계 확인) */
+.pickmap-reset-wrap{ display:flex; flex-direction:column; gap:6px; align-items:center; margin-top:-2px; }
+.pickmap-reset-wrap[hidden]{ display:none !important; }
+.pickmap-reset{
+  min-height:36px; padding:0 14px; border-radius:999px; border:0; background:transparent;
+  color:var(--muted); font-family:inherit; font-size:13.5px; font-weight:700; letter-spacing:-.02em;
+  text-decoration:underline; text-underline-offset:2px; cursor:pointer;
+}
+.pickmap-reset[hidden]{ display:none !important; }
+.pickmap-reset:active{ background:var(--field); }
+.pickmap-reset-confirm{ width:100%; display:flex; flex-direction:column; gap:8px; padding:10px 12px; border-radius:14px; background:var(--field); }
+.pickmap-reset-confirm[hidden]{ display:none !important; }
+.pickmap-reset-msg{ font-size:14px; font-weight:700; color:var(--text); text-align:center; line-height:1.35; word-break:keep-all; }
+.pickmap-reset-btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.pickmap-reset-btn{
+  min-height:44px; border-radius:12px; border:0; background:var(--card); color:var(--text);
+  font-family:inherit; font-size:15px; font-weight:800; letter-spacing:-.02em; cursor:pointer;
+}
+.pickmap-reset-btn.is-danger{ background:#DC2626; color:#fff; }
+.pickmap-reset-btn:active{ filter:brightness(.96); }
+.pm-badge{ flex:none; width:36px; height:36px; border-radius:11px; display:grid; place-items:center; color:#fff; font-size:17px; font-weight:800; line-height:1; }
+.pm-badge.naver{ background:#03C75A; }
+.pm-badge.kakao{ background:#FEE500; color:#3B2A00; }
+.pm-badge.tmap{ background:#1E6BFF; }
+.pm-badge.off{ background:#E5E7EB; color:#6B7280; font-size:14px; }
+.pm-opt-txt{ flex:1 1 auto; min-width:0; }
 /* v41(2): 공유이동(share) 탭에서는 검색 영역(출발지 바·⇅·도착지 검색창·음성/검색 버튼·후보·정렬)을 숨겨 앱 목록이 위로 올라옵니다.
    다른 탭(자동차·대중교통·도보)으로 돌아오면 showTab이 sheet.dataset.tab을 바꾸는 즉시 그대로 표시됩니다(JS·상태 변경 0). */
 .sheet[data-tab="bike"] > .myloc,
@@ -724,6 +797,20 @@ input:focus, input:focus-visible{ outline:none; }
   letter-spacing:-.02em; white-space:nowrap; cursor:pointer;
 }
 .live-more:active{ background:var(--field); }
+/* v47: 주변 정류장 ‘운행 중만’ 토글 칩 (기본 켜짐 — 실시간 도착 버스가 0대인 정류장은 숨김) */
+.live-active{
+  position:relative; flex:none; display:inline-flex; align-items:center; gap:4px;
+  height:30px; padding:0 8px; margin-right:3px; border-radius:999px;
+  border:1px solid var(--line); background:var(--chip); color:var(--muted);
+  font-family:inherit; font-size:12px; font-weight:800; letter-spacing:-.03em;
+  line-height:1; white-space:nowrap; cursor:pointer;
+  transition:background .15s ease, color .15s ease, border-color .15s ease;
+}
+.live-active::after{ content:''; position:absolute; left:-1px; right:-1px; top:-7px; bottom:-7px; }
+.live-active .live-active-dot{ flex:none; width:7px; height:7px; border-radius:50%; background:#9CA3AF; }
+.live-active.is-on{ background:var(--teal-soft); border-color:transparent; color:var(--teal-deep); }
+.live-active.is-on .live-active-dot{ background:var(--teal); }
+.live-active:active{ background:var(--field); }
 .stop-item{ display:flex; flex-direction:column; gap:6px; }
 .stop-card{
   width:100%; min-height:56px; padding:10px 12px; display:flex; align-items:center; gap:10px; text-align:left;
@@ -902,6 +989,7 @@ input:focus, input:focus-visible{ outline:none; }
 .qf-grid .app{ min-height:80px; padding:8px 3px 7px; gap:4px; }
 .qf-grid .badge{ width:31px; height:31px; border-radius:10px; }
 .qf-grid .badge .ic{ width:19px; height:19px; }
+.qf-grid .badge .ic.ic-both{ width:25px; height:15px; }   /* v47: 자전거+킥보드 겸용 */
 .qf-grid .app-name{ font-size:15px; letter-spacing:-.05em; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
 .qf-grid .app-sub{ font-size:12px; line-height:1.15; }
 .q-nearby .badge{ background:var(--teal); color:#fff; }
@@ -926,6 +1014,7 @@ input:focus, input:focus-visible{ outline:none; }
 .qf-chip:active{ transform:scale(.985); }
 .qf-chip .badge{ width:26px; height:26px; border-radius:8px; }
 .qf-chip .badge .ic{ width:16px; height:16px; }
+.qf-chip .badge .ic.ic-both{ width:21px; height:13px; }   /* v47: 자전거+킥보드 겸용 */
 .qf-chip-txt{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
 .qf-chip-name{ display:block; font-size:15px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .qf-chip-sub{ display:block; font-size:12px; font-weight:600; line-height:1.15; color:var(--sub); white-space:normal; word-break:keep-all; overflow-wrap:anywhere; }
@@ -954,11 +1043,25 @@ input:focus, input:focus-visible{ outline:none; }
   .app-grid.cols4 .app-sub{ font-size:11px; }
   .app-grid.cols5{ gap:4px; }
   .app-grid.cols5 .app{ min-height:62px; padding:6px 0 5px; border-radius:11px; }
-  .app-grid.cols5 .badge{ width:29px; height:29px; border-radius:8px; }
-  .app-grid.cols5 .badge .ic{ width:16px; height:16px; }
+  .app-grid.cols5 .badge{ width:30px; height:30px; border-radius:9px; }
+  .app-grid.cols5 .badge .ic{ width:18px; height:18px; }
+  .app-grid.cols5 .badge .ic.ic-both{ width:25px; height:14px; }
   .app-grid.cols5 .app-name{ font-size:10.5px; letter-spacing:-.07em; }
   .app-grid.cols5 .app-sub{ font-size:9px; }
   .app-grid.cols5 .app.long-name .app-name{ font-size:9.3px; letter-spacing:-.08em; }
+  .bike-more{ min-height:36px; font-size:13.5px; }
+  /* v47: 좁은 화면(320px)에서도 주변 정류장 헤더 한 줄 — 운행 중만·N곳 더·실시간·새로고침을 살짝 줄임 */
+  .live-cap{ font-size:14px; }
+  .live-active{ height:28px; padding:0 6px; gap:3px; font-size:11px; }
+  .live-active .live-active-dot{ width:6px; height:6px; }
+  .live-more{ min-height:30px; padding:0 7px; font-size:12.5px; }
+  .live-sync{ font-size:11.5px; padding:0 4px; gap:3px; }
+  .live-refresh{ width:34px; height:34px; }
+  .app-grid.cols6{ gap:4px; }
+  .app-grid.cols6 .app{ min-height:58px; padding:6px 0 5px; border-radius:11px; }
+  .app-grid.cols6 .badge{ width:27px; height:27px; border-radius:8px; }
+  .app-grid.cols6 .badge .ic{ width:15px; height:15px; }
+  .app-grid.cols6 .app-name{ font-size:9.5px; letter-spacing:-.07em; }
   .tab{ font-size:14.5px; }
   .tab-ic{ width:30px; height:30px; }
   .go{ padding:0 16px; font-size:16.5px; }
@@ -1063,7 +1166,37 @@ body.share-fs-lock{ overflow:hidden !important; }
   <symbol id="i-bus" viewBox="0 0 24 24"><path d="M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-6H6V6h12v5z"/></symbol>
   <symbol id="i-train" viewBox="0 0 24 24"><path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2H18v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm3.5-7H6V6h5v4zm2 0V6h5v4h-5zm3.5 7c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></symbol>
   <symbol id="i-walk" viewBox="0 0 24 24"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7z"/></symbol>
-  <symbol id="i-scooter" viewBox="0 0 24 24"><path d="M7.82 16c-.34 0-.67.1-.95.3-.28.2-.48.48-.58.82-.1.33-.09.68.03 1.01.11.33.32.61.61.8.29.19.62.28.96.26.34-.02.66-.16.92-.4.26-.24.43-.56.49-.9.07-.45-.04-.91-.32-1.28-.27-.37-.67-.6-1.16-.61zm11.68-6h-2.16l-.74-3.69c-.06-.3-.24-.56-.5-.73-.26-.17-.57-.23-.87-.17l-5.67 1.13.4 1.98 4.45-.89.6 3H9c-1.66 0-3 1.34-3 3h2c0-.55.45-1 1-1h2.5l-1.1 4.5c-.2.1-.38.24-.53.4-.37.39-.57.9-.57 1.44 0 1.1.9 2 2 2s2-.9 2-2c0-.31-.07-.6-.2-.86-.12-.25-.3-.48-.52-.65-.22-.18-.48-.3-.76-.37-.27-.07-.56-.08-.84-.03l1-4.03h1.66l2.17 5.42c-.14.25-.22.53-.22.82 0 .55.22 1.08.62 1.47.39.39.92.61 1.48.61s1.09-.22 1.48-.61c.39-.39.62-.92.62-1.47 0-1.1-.9-2-2-2-.15 0-.3.02-.44.05L17.2 12h2.3v-2z"/></symbol>
+  <!-- v47: 깔끔한 벡터 아이콘 재제작 — 자전거 단일(#i-bike) · 전동킥보드 단일(#i-scooter) · 자전거+킥보드 겸용(#i-bikekick, 나란히 2종) -->
+  <symbol id="i-bike" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="6" cy="16" r="4.2"/><circle cx="18" cy="16" r="4.2"/>
+      <path d="M6 16h4.6L9.2 9.4 15.2 9 10.6 16"/>
+      <path d="M15.2 9 18 16"/>
+      <path d="M15.2 9V7M13.4 7h3.8"/>
+      <path d="M9.2 9.4V8M7.4 8h3.6"/>
+    </g>
+  </symbol>
+  <symbol id="i-scooter" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="5.6" cy="19.2" r="2.1"/><circle cx="18.2" cy="19.2" r="2.1"/>
+      <path d="M6.2 17.3h10.4c.6 0 1-.4 1.1-1l1.3-10.3"/>
+      <path d="M16.4 6h5.2"/>
+    </g>
+  </symbol>
+  <symbol id="i-bikekick" viewBox="0 0 42 24">
+    <g transform="translate(-0.6 3.1) scale(0.9)" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="6" cy="16" r="4.2"/><circle cx="18" cy="16" r="4.2"/>
+      <path d="M6 16h4.6L9.2 9.4 15.2 9 10.6 16"/>
+      <path d="M15.2 9 18 16"/>
+      <path d="M15.2 9V7M13.4 7h3.8"/>
+      <path d="M9.2 9.4V8M7.4 8h3.6"/>
+    </g>
+    <g transform="translate(20.6 2.6) scale(0.9)" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="5.6" cy="19.2" r="2.1"/><circle cx="18.2" cy="19.2" r="2.1"/>
+      <path d="M6.2 17.3h10.4c.6 0 1-.4 1.1-1l1.3-10.3"/>
+      <path d="M16.4 6h5.2"/>
+    </g>
+  </symbol>
   <!-- v18: 공유이동 탭 전용 아이콘 — 위 자동차 · 아래 왼쪽 자전거 · 아래 오른쪽 전동킥보드 (한눈에 3종이 구분되게) -->
   <symbol id="i-share" viewBox="0 0 24 24">
     <g fill="currentColor">
@@ -1082,7 +1215,6 @@ body.share-fs-lock{ overflow:hidden !important; }
       <path d="M4 14.6h1.9M8.1 15.4l.3-1.2M7.5 14.1h1.8"/>
     </g>
   </symbol>
-  <symbol id="i-bike" viewBox="0 0 24 24"><path d="M15.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM5 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5zm5.8-10 2.4-2.4.8.8c1.3 1.3 3 2.1 5.1 2.1V9c-1.5 0-2.7-.6-3.6-1.5l-1.9-1.9c-.5-.4-1-.6-1.6-.6s-1.1.2-1.4.6L7.8 8.4c-.4.4-.6.9-.6 1.4 0 .6.2 1.1.6 1.4L11 14v5h2v-6.2l-2.2-2.3zM19 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5z"/></symbol>
   <symbol id="i-taxi" viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5H15V3H9v2H6.5c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><path d="M12.65 10A5.99 5.99 0 0 0 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></symbol>
   <symbol id="i-compare" viewBox="0 0 24 24"><path d="M9.01 14H2v2h7.01v3L13 15l-3.99-4v3zm5.98-1v-3H22V8h-7.01V5L11 9l3.99 4z"/></symbol>
@@ -1109,6 +1241,14 @@ body.share-fs-lock{ overflow:hidden !important; }
 
 
   <main class="sheet">
+    <!-- v47: 1탭 자주 가는 장소(장소+이동수단+앱) 칩 줄 + 작은 ‘+’ — 모두의 이동 타이틀 바로 아래·검색 바 위(모든 탭 공통 · 슬림 32px 한 줄 · 넘치면 가로 스크롤)
+         · 탭용 ‘⇄ 순서’ 버튼은 제거(마지막 이용 탭 qn_last_tab_v1 고정) / v45: 라벨 ‘즐겨찾기’ → ‘자주 가는 장소’ -->
+    <div id="fav-row" class="fav-row">
+      <div id="fav-bar" class="fav-bar" role="group" aria-label="1탭 자주 가는 장소"></div>
+      <button id="fav-add" class="fav-add" type="button" aria-haspopup="dialog" aria-controls="fav-modal" aria-label="자주 가는 장소 추가"><span class="fav-add-plus" aria-hidden="true">+</span><span class="fav-add-txt">자주 가는 장소</span></button>
+      <!-- v47: 아주 작은 설정 버튼 1개 — ‘바로 열기’ 칩 바 대신 여기서 기본 지도 앱을 언제든 변경 -->
+      <button id="mapset-btn" class="fav-gear" type="button" aria-haspopup="dialog" aria-controls="pickmap-modal" aria-label="기본 지도 앱 설정" title="기본 지도 앱 설정"><span aria-hidden="true">⚙</span></button>
+    </div>
     <nav class="tabs" role="tablist" aria-label="이동수단">
       <button id="tab-car" class="tab is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-car">
         <span class="tab-ic"><svg class="ic" aria-hidden="true"><use href="#i-car"/></svg></span>
@@ -1127,13 +1267,6 @@ body.share-fs-lock{ overflow:hidden !important; }
         <span class="tab-label">공유이동</span>
       </button>
     </nav>
-    <!-- v25: 1탭 자주 가는 장소(장소+이동수단+앱) 칩 줄 + 작은 ‘+’ — 기존 ‘⇄ 순서’ 버튼과 같은 한 줄(오른쪽) / v45: 라벨 ‘즐겨찾기’ → ‘자주 가는 장소’ -->
-    <div id="fav-row" class="fav-row">
-      <div id="fav-bar" class="fav-bar" role="group" aria-label="1탭 자주 가는 장소"></div>
-      <button id="fav-add" class="fav-add" type="button" aria-haspopup="dialog" aria-controls="fav-modal" aria-label="자주 가는 장소 추가"><span class="fav-add-plus" aria-hidden="true">+</span><span class="fav-add-txt">자주 가는 장소</span></button>
-      <button id="tab-order-btn" class="tab-order-btn" type="button" aria-haspopup="dialog" aria-controls="tab-order-modal"><span aria-hidden="true">⇄</span> 순서</button>
-    </div>
-
     <section class="myloc" aria-label="출발지">
       <div id="myloc-bar" class="myloc-bar">
         <span id="myloc-ic" class="myloc-ic" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span>
@@ -1180,16 +1313,6 @@ body.share-fs-lock{ overflow:hidden !important; }
         <a class="app kakao" data-nav="kakao" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">카카오내비</span><span class="app-sub">자동차 내비</span></span></a>
         <a class="app google" data-nav="google" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">구글맵</span><span class="app-sub">해외 길찾기</span></span></a>
       </div>
-      <!-- v41: ‘바로 열기’ 기본 앱 — 자동차 기본값 끔(off) · 선택한 앱은 검색·엔터·자동완성 확정 시 자동 열림 -->
-      <div class="autoopen" id="autoopen-car" data-ao-tab="car" role="group" aria-label="자동차 바로 열기 기본 앱">
-        <span class="autoopen-cap">바로 열기</span>
-        <span class="autoopen-seg">
-          <button class="ao-btn is-on" type="button" data-ao-app="off" aria-pressed="true" aria-label="끔 — 자동으로 열지 않음">끔</button>
-          <button class="ao-btn" type="button" data-ao-app="naver" aria-pressed="false" aria-label="네이버지도로 바로 열기">네이버</button>
-          <button class="ao-btn" type="button" data-ao-app="tmap" aria-pressed="false" aria-label="티맵으로 바로 열기">티맵</button>
-          <button class="ao-btn" type="button" data-ao-app="kakao" aria-pressed="false" aria-label="카카오내비로 바로 열기">카카오</button>
-        </span>
-      </div>
     </section>
 
     <section id="panel-walk" class="panel" role="tabpanel" aria-labelledby="tab-walk" hidden>
@@ -1209,15 +1332,6 @@ body.share-fs-lock{ overflow:hidden !important; }
         <a class="app naver" data-walk="naver" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-n"/></svg></span><span class="app-txt"><span class="app-name">네이버지도</span><span class="app-sub">도보 길찾기</span></span></a>
         <a class="app kakao" data-walk="kakao" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">카카오맵</span><span class="app-sub">도보 길찾기</span></span></a>
         <a class="app google" data-walk="google" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">구글맵</span><span class="app-sub">해외 길찾기</span></span></a>
-      </div>
-      <!-- v41: ‘바로 열기’ 기본 앱 — 도보 기본값 네이버(naver) -->
-      <div class="autoopen" id="autoopen-walk" data-ao-tab="walk" role="group" aria-label="도보 바로 열기 기본 앱">
-        <span class="autoopen-cap">바로 열기</span>
-        <span class="autoopen-seg">
-          <button class="ao-btn" type="button" data-ao-app="off" aria-pressed="false" aria-label="끔 — 자동으로 열지 않음">끔</button>
-          <button class="ao-btn is-on" type="button" data-ao-app="naver" aria-pressed="true" aria-label="네이버지도로 바로 열기">네이버</button>
-          <button class="ao-btn" type="button" data-ao-app="kakao" aria-pressed="false" aria-label="카카오맵으로 바로 열기">카카오</button>
-        </span>
       </div>
       <!-- v42: ‘자전거 길찾기’ → ‘자전거 내비’ — 도보 탭 아래쪽으로 이동 (검색어·출발지·도착지 좌표 그대로 연동) -->
       <p class="sec-label lbike"><svg class="ic" aria-hidden="true"><use href="#i-bike"/></svg><span>자전거 내비</span></p>
@@ -1248,15 +1362,6 @@ body.share-fs-lock{ overflow:hidden !important; }
         <a class="app naver" data-bus="naver" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-n"/></svg></span><span class="app-txt"><span class="app-name">네이버지도</span><span class="app-sub">대중교통 길찾기</span></span></a>
         <a class="app kakao" data-bus="kakao" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">카카오맵</span><span class="app-sub">대중교통 길찾기</span></span></a>
         <a class="app google" data-bus="google" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">구글맵</span><span class="app-sub">해외 길찾기</span></span></a>
-      </div>
-      <!-- v41: ‘바로 열기’ 기본 앱 — 대중교통 기본값 네이버(naver) · 정류장·도착지 정류장 검색 모드에서는 숨김·자동 열기 제외 -->
-      <div class="autoopen" id="autoopen-bus" data-ao-tab="bus" role="group" aria-label="대중교통 바로 열기 기본 앱">
-        <span class="autoopen-cap">바로 열기</span>
-        <span class="autoopen-seg">
-          <button class="ao-btn" type="button" data-ao-app="off" aria-pressed="false" aria-label="끔 — 자동으로 열지 않음">끔</button>
-          <button class="ao-btn is-on" type="button" data-ao-app="naver" aria-pressed="true" aria-label="네이버지도로 바로 열기">네이버</button>
-          <button class="ao-btn" type="button" data-ao-app="kakao" aria-pressed="false" aria-label="카카오맵으로 바로 열기">카카오</button>
-        </span>
       </div>
       <p class="sec-label"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg><span>바로 예매 · 호출</span></p>
       <p class="copy-hint"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>누르면 검색어 복사 · 앱에 붙여넣기</span></p>
@@ -1300,30 +1405,31 @@ body.share-fs-lock{ overflow:hidden !important; }
         <p class="share-map-note">※ 빔·스윙·씽씽·투루카 등 미공개 업체는 아래 앱에서 바로 확인하세요.</p>
       </div>
       <p class="sec-label lb"><svg class="ic" aria-hidden="true"><use href="#i-scooter"/></svg><span>공유자전거 · 전동킥보드</span><button id="bike-order-btn" class="sec-order-btn" type="button" aria-haspopup="dialog" aria-controls="tab-order-modal"><span aria-hidden="true">⇄</span> 순서</button></p>
-      <div class="app-grid cols5 bike-a">
-        <a class="app kakao" data-bike-app="kakaot" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">카카오 T</span><span class="app-sub">바이크</span></span></a>
-        <a class="app tmoneygo" data-bike-app="tmoneygo" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">티머니GO</span><span class="app-sub">공유이동</span></span></a>
-        <a class="app gcoo" data-bike-app="gcoo" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">지쿠</span><span class="app-sub">킥보드</span></span></a>
-        <a class="app beam" data-bike-app="beam" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">빔</span><span class="app-sub">킥보드</span></span></a>
-        <a class="app swing" data-bike-app="swing" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">스윙</span><span class="app-sub">킥보드</span></span></a>
-        <a class="app ssingssing" data-bike-app="ssingssing" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">씽씽</span><span class="app-sub">킥보드</span></span></a>
+      <div id="bike-grid" class="app-grid cols5 bike-a is-collapsed">
+        <a class="app kakao" data-bike-app="kakaot" href="#"><span class="badge" aria-hidden="true"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">카카오 T</span><span class="app-sub">자전거·킥</span></span></a>
+        <a class="app tmoneygo" data-bike-app="tmoneygo" href="#"><span class="badge" aria-hidden="true"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">티머니GO</span><span class="app-sub">자전거·킥</span></span></a>
+        <a class="app gcoo" data-bike-app="gcoo" href="#"><span class="badge" aria-hidden="true"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">지쿠</span><span class="app-sub">자전거·킥</span></span></a>
+        <a class="app beam" data-bike-app="beam" href="#"><span class="badge" aria-hidden="true"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">빔</span><span class="app-sub">자전거·킥</span></span></a>
+        <a class="app swing" data-bike-app="swing" href="#"><span class="badge" aria-hidden="true"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">스윙</span><span class="app-sub">자전거·킥</span></span></a>
+        <a class="app ssingssing" data-bike-app="ssingssing" href="#"><span class="badge" aria-hidden="true"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">씽씽</span><span class="app-sub">자전거·킥</span></span></a>
         <a class="app elecle" data-bike-app="elecle" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">일레클</span><span class="app-sub">자전거</span></span></a>
-        <a class="app kickgoing" data-bike-app="kickgoing" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">킥고잉</span><span class="app-sub">킥보드</span></span></a>
-        <a class="app deer" data-bike-app="deer" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">디어</span><span class="app-sub">킥보드</span></span></a>
+        <a class="app kickgoing" data-bike-app="kickgoing" href="#"><span class="badge" aria-hidden="true"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">킥고잉</span><span class="app-sub">자전거·킥</span></span></a>
+        <a class="app deer" data-bike-app="deer" href="#"><span class="badge" aria-hidden="true"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">디어</span><span class="app-sub">자전거·킥</span></span></a>
         <a class="app ddareungi" data-bike-app="ttareungi" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">따릉이</span><span class="app-sub">서울</span></span></a>
-        <a class="app alpaca" data-bike-app="alpaca" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">알파카</span><span class="app-sub">킥보드</span></span></a>
+        <a class="app alpaca" data-bike-app="alpaca" href="#"><span class="badge" aria-hidden="true"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">알파카</span><span class="app-sub">자전거·킥</span></span></a>
         <a class="app everybike long-name" data-bike-app="everybike" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">에브리바이크</span><span class="app-sub">자전거</span></span></a>
         <a class="app tashu" data-bike-app="tashu" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">타슈</span><span class="app-sub">대전</span></span></a>
         <a class="app nubija" data-bike-app="nubija" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">누비자</span><span class="app-sub">창원</span></span></a>
         <a class="app eoulling" data-bike-app="eoulling" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">어울링</span><span class="app-sub">세종</span></span></a>
       </div>
+      <button id="bike-more" class="bike-more" type="button" aria-expanded="false" aria-controls="bike-grid">다른 앱 10개 더 보기 ▾</button>
       <p class="sec-label lc"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span>카셰어링 · 렌터카</span><button id="rent-order-btn" class="sec-order-btn" type="button" aria-haspopup="dialog" aria-controls="tab-order-modal"><span aria-hidden="true">⇄</span> 순서</button></p>
-      <div class="app-grid cols3 bike-b">
+      <div class="app-grid cols6 bike-b">
         <a class="app socar" data-car-app="socar" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-car"/></svg></span><span class="app-txt"><span class="app-name">쏘카</span><span class="app-sub">카셰어링</span></span></a>
         <a class="app greencar" data-car-app="greencar" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-car"/></svg></span><span class="app-txt"><span class="app-name">그린카</span><span class="app-sub">G car</span></span></a>
         <a class="app turucar" data-car-app="turucar" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-car"/></svg></span><span class="app-txt"><span class="app-name">투루카</span><span class="app-sub">카셰어링·렌트</span></span></a>
-        <a class="app lotterental" data-car-app="lotterental" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-key"/></svg></span><span class="app-txt"><span class="app-name">롯데렌터카</span><span class="app-sub">단기·장기 렌트</span></span></a>
-        <a class="app skrental" data-car-app="skrental" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-key"/></svg></span><span class="app-txt"><span class="app-name">SK렌터카</span><span class="app-sub">단기·장기 렌트</span></span></a>
+        <a class="app lotterental" data-car-app="lotterental" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-key"/></svg></span><span class="app-txt"><span class="app-name">롯데<wbr>렌터카</span><span class="app-sub">단기·장기 렌트</span></span></a>
+        <a class="app skrental" data-car-app="skrental" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-key"/></svg></span><span class="app-txt"><span class="app-name">SK<wbr>렌터카</span><span class="app-sub">단기·장기 렌트</span></span></a>
         <a class="app carmoa" data-car-app="carmoa" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-compare"/></svg></span><span class="app-txt"><span class="app-name">카모아</span><span class="app-sub">렌터카 가격비교</span></span></a>
       </div>
     </section>
@@ -1365,6 +1471,25 @@ body.share-fs-lock{ overflow:hidden !important; }
     <p id="install-title" class="install-title">홈 화면에 추가</p>
     <p id="install-desc" class="install-desc"></p>
     <button id="install-close" class="install-close" type="button">닫기</button>
+  </div>
+</div>
+<!-- v47: 첫 방문 도작지 선택 시 — ‘어느 지도 앱으로 바로 열까요?’ 바텀시트 (고른 앱은 qn_auto_open_v1[탭]에 저장) -->
+<div id="pickmap-modal" class="install-modal" role="dialog" aria-modal="true" aria-labelledby="pickmap-title" hidden>
+  <div class="install-sheet pickmap-sheet">
+    <p id="pickmap-title" class="install-title">어느 지도 앱으로 바로 열까요?</p>
+    <p class="pickmap-desc">다음부터 자동으로 열려요 · + 자주 가는 장소 줄 오른쪽 끝 ⚙ 버튼에서 언제든 변경할 수 있어요</p>
+    <div id="pickmap-opts" class="pickmap-opts"></div>
+    <button id="pickmap-close" class="install-close pickmap-close" type="button">닫기</button>
+    <div id="pickmap-reset-wrap" class="pickmap-reset-wrap" hidden>
+      <button id="pickmap-reset" class="pickmap-reset" type="button">지도 선택 초기화</button>
+      <div id="pickmap-reset-confirm" class="pickmap-reset-confirm" hidden>
+        <span class="pickmap-reset-msg">기본 지도 앱 선택을 초기화할까요? 다음 검색 때 다시 물어봐요.</span>
+        <span class="pickmap-reset-btns">
+          <button id="pickmap-reset-no" class="pickmap-reset-btn" type="button">취소</button>
+          <button id="pickmap-reset-yes" class="pickmap-reset-btn is-danger" type="button">초기화</button>
+        </span>
+      </div>
+    </div>
   </div>
 </div>
 <div id="tab-order-modal" class="install-modal" role="dialog" aria-modal="true" aria-labelledby="tab-order-title" hidden>
@@ -1461,15 +1586,15 @@ body.share-fs-lock{ overflow:hidden !important; }
     skyscanner:  { name: '스카이스캐너', sub: '최저가 비교',      cat: 'transit', kind: 'transit', brand: 'skyscanner', icon: '#i-plane' },
     koreanair:   { name: '대한항공',   sub: '항공권 예매',        cat: 'transit', kind: 'transit', brand: 'koreanair', icon: '#i-plane' },
     ttareungi:   { name: '따릉이',    sub: '서울 공공자전거',     cat: 'share', kind: 'bike', brand: 'ddareungi', icon: '#i-bike' },
-    gcoo:        { name: '지쿠',      sub: '전동자전거·킥보드',   cat: 'share', kind: 'bike', brand: 'gcoo', icon: '#i-scooter' },
-    beam:        { name: '빔',        sub: '전동킥보드',          cat: 'share', kind: 'bike', brand: 'beam', icon: '#i-scooter' },
-    swing:       { name: '스윙',      sub: '전동킥보드',          cat: 'share', kind: 'bike', brand: 'swing', icon: '#i-scooter' },
+    gcoo:        { name: '지쿠',      sub: '자전거·킥보드',       cat: 'share', kind: 'bike', brand: 'gcoo', icon: '#i-bikekick' },
+    beam:        { name: '빔',        sub: '자전거·킥보드',        cat: 'share', kind: 'bike', brand: 'beam', icon: '#i-bikekick' },
+    swing:       { name: '스윙',      sub: '자전거·킥보드',        cat: 'share', kind: 'bike', brand: 'swing', icon: '#i-bikekick' },
     elecle:      { name: '일레클',    pick: '일레클(쏘카일레클)', sub: '전기자전거',       cat: 'share', kind: 'bike', brand: 'elecle', icon: '#i-bike' },
-    tmoneygo:    { name: '티머니GO',  pick: '티머니GO(공유이동)', sub: '자전거·킥보드',     cat: 'share', kind: 'bike', brand: 'tmoneygo', icon: '#i-bike' },
-    ssingssing:  { name: '씽씽',      sub: '전동킥보드',          cat: 'share', kind: 'bike', brand: 'ssingssing', icon: '#i-scooter' },
-    kickgoing:   { name: '킥고잉',    sub: '전동킥보드',          cat: 'share', kind: 'bike', brand: 'kickgoing', icon: '#i-scooter' },
-    deer:        { name: '디어',      sub: '전동킥보드',          cat: 'share', kind: 'bike', brand: 'deer', icon: '#i-scooter' },
-    alpaca:      { name: '알파카',    sub: '전동킥보드',          cat: 'share', kind: 'bike', brand: 'alpaca', icon: '#i-scooter' },
+    tmoneygo:    { name: '티머니GO',  pick: '티머니GO(공유이동)', sub: '자전거·킥보드',     cat: 'share', kind: 'bike', brand: 'tmoneygo', icon: '#i-bikekick' },
+    ssingssing:  { name: '씽씽',      sub: '자전거·킥보드',        cat: 'share', kind: 'bike', brand: 'ssingssing', icon: '#i-bikekick' },
+    kickgoing:   { name: '킥고잉',    sub: '자전거·킥보드',        cat: 'share', kind: 'bike', brand: 'kickgoing', icon: '#i-bikekick' },
+    deer:        { name: '디어',      sub: '자전거·킥보드',        cat: 'share', kind: 'bike', brand: 'deer', icon: '#i-bikekick' },
+    alpaca:      { name: '알파카',    sub: '자전거·킥보드',        cat: 'share', kind: 'bike', brand: 'alpaca', icon: '#i-bikekick' },
     everybike:   { name: '에브리바이크', sub: '공유자전거',        cat: 'share', kind: 'bike', brand: 'everybike', icon: '#i-bike' },
     tashu:       { name: '타슈',      sub: '대전 공공자전거',     cat: 'share', kind: 'bike', brand: 'tashu', icon: '#i-bike' },
     nubija:      { name: '누비자',    sub: '창원 공공자전거',     cat: 'share', kind: 'bike', brand: 'nubija', icon: '#i-bike' },
@@ -2452,9 +2577,12 @@ body.share-fs-lock{ overflow:hidden !important; }
       return (t && tabs[t]) ? t : '';
     } catch(e){ return ''; }
   }
+  var lastMapTab = 'car';
   function showTab(which){
     if (!tabs[which]) return;
     acClose();
+    closePickMap();   /* v47: 탭을 바꾸면 대기 중인 ‘어느 지도 앱으로 열까요?’ 시트는 닫음 */
+    if (which !== 'bike') lastMapTab = which;   /* v47: ⚙는 공유이동 탭에서도 마지막 지도 탭의 설정을 엽니다 */
     Object.keys(tabs).forEach(function(k){
       var on = k === which;
       panels[k].hidden = !on;
@@ -2480,17 +2608,10 @@ body.share-fs-lock{ overflow:hidden !important; }
     tabs[k].addEventListener('click', function(){ showTab(k); });
   });
 
-  /* ---------- v16: 메뉴 순서 바꾸기 — 상단 4탭(qn_tab_order_v1) · 공유자전거·킥보드(qn_bike_order_v1) · 카셰어링·렌터카(qn_rent_order_v1)
+  /* ---------- v16: 메뉴 순서 바꾸기 — 공유자전거·킥보드(qn_bike_order_v1) · 카셰어링·렌터카(qn_rent_order_v1) · 자주 쓰는 메뉴(qn_qfavs_v1)
+     · v47: 상단 4탭용 ‘⇄ 순서’ 버튼은 제거 — 탭은 마지막 이용 탭(qn_last_tab_v1)으로 고정, 나머지 세 곳의 ‘⇄ 순서’는 그대로
      공통 시트에서 ◀ ▶ 버튼 또는 드래그(Pointer Events · 터치·마우스)로 순서를 바꾸고, 바꿀 때마다 localStorage에 저장 + 화면에 바로 반영 ---------- */
   var ORDER_SETS = {
-    tabs: {
-      title: '상단 메뉴 순서 바꾸기', label: '상단 메뉴 순서', key: 'qn_tab_order_v1', cols: 4,
-      def: ['car', 'bus', 'walk', 'bike'],
-      items: {
-        car: { label: '자동차', icon: '#i-car' }, bus: { label: '대중교통', icon: '#i-bus' },
-        walk: { label: '도보·자전거', icon: '#i-walk' }, bike: { label: '공유이동', icon: '#i-share' }
-      }
-    },
     bike: {
       title: '공유자전거·킥보드 순서 바꾸기', label: '공유자전거·전동킥보드 순서', key: 'qn_bike_order_v1', cols: 5,
       /* v46: 15종 5열×3줄 — 예전에 저장해 둔 순서(6종)에는 tmoneygo를 '카카오 T' 바로 다음에, 나머지 새 앱은 뒤에 자동으로 붙입니다 */
@@ -2550,11 +2671,6 @@ body.share-fs-lock{ overflow:hidden !important; }
   }
   function applyOrder(set, list){
     var cfg = ORDER_SETS[set];
-    if (set === 'tabs'){
-      var nav = document.querySelector('.tabs');
-      if (nav) list.forEach(function(k){ if (tabs[k]) nav.appendChild(tabs[k]); });
-      return;
-    }
     var grid = document.querySelector(cfg.grid);
     if (!grid) return;
     list.forEach(function(k){
@@ -2568,6 +2684,22 @@ body.share-fs-lock{ overflow:hidden !important; }
   var orderResetBtn = $('#tab-order-reset'), orderDoneBtn = $('#tab-order-done');
   /* 저장된 순서를 첫 화면에 적용 (기본은 기존 순서 그대로) */
   Object.keys(ORDER_SETS).forEach(function(set){ applyOrder(set, loadOrder(set)); });
+
+  /* ---------- v47: 공유자전거·전동킥보드 — 기본은 앞 5개(1줄)만, ‘다른 앱 10개 더 보기 ▾’로 15개 펴침 ----------
+     · 집힘은 그리드의 is-collapsed 클래스(:nth-child(n+6) 3±숨김) — 순서를 바꾸면(applyOrder) 클래스는 그대로라
+       새 순서의 ‘앞 5개’가 첫 화면 1줄에 바로 반영됩니다 */
+  var bikeGridEl = document.querySelector('.app-grid.bike-a');
+  var bikeMoreBtn = $('#bike-more');
+  var bikeCollapsed = true;
+  function applyBikeCollapse(){
+    if (bikeGridEl) bikeGridEl.classList.toggle('is-collapsed', bikeCollapsed);
+    if (bikeMoreBtn){
+      bikeMoreBtn.textContent = bikeCollapsed ? '다른 앱 10개 더 보기 ▾' : '접기 ▴';
+      bikeMoreBtn.setAttribute('aria-expanded', String(!bikeCollapsed));
+    }
+  }
+  if (bikeMoreBtn) bikeMoreBtn.addEventListener('click', function(){ bikeCollapsed = !bikeCollapsed; applyBikeCollapse(); });
+  applyBikeCollapse();
 
   function setOrderSel(i){
     orderState.sel = i;
@@ -2655,7 +2787,8 @@ body.share-fs-lock{ overflow:hidden !important; }
         var badge = mkEl('span', 'badge');
         badge.setAttribute('aria-hidden', 'true');
         var useEl = src.querySelector('.badge svg use');
-        badge.innerHTML = '<svg class="ic"><use href="' + (useEl ? useEl.getAttribute('href') : '#i-car') + '"/></svg>';
+        var useHref = useEl ? useEl.getAttribute('href') : '#i-car';
+        badge.innerHTML = '<svg class="' + (useHref === '#i-bikekick' ? 'ic ic-both' : 'ic') + '"><use href="' + useHref + '"/></svg>';   /* v47: 자전거+킥보드 겸용은 ic-both */
         b.appendChild(badge);
       }
     } else {
@@ -2716,8 +2849,7 @@ body.share-fs-lock{ overflow:hidden !important; }
   document.addEventListener('keydown', function(e){
     if (e.key === 'Escape' && orderModal && !orderModal.hidden) closeOrder();
   });
-  var tabOrderBtnEl = $('#tab-order-btn'), bikeOrderBtnEl = $('#bike-order-btn'), rentOrderBtnEl = $('#rent-order-btn');
-  if (tabOrderBtnEl) tabOrderBtnEl.addEventListener('click', function(){ openOrder('tabs'); });
+  var bikeOrderBtnEl = $('#bike-order-btn'), rentOrderBtnEl = $('#rent-order-btn');
   if (bikeOrderBtnEl) bikeOrderBtnEl.addEventListener('click', function(){ openOrder('bike'); });
   if (rentOrderBtnEl) rentOrderBtnEl.addEventListener('click', function(){ openOrder('rent'); });
 
@@ -2749,7 +2881,8 @@ body.share-fs-lock{ overflow:hidden !important; }
   function buildQfBadge(item){
     var b = mkEl('span', 'badge');
     b.setAttribute('aria-hidden', 'true');
-    b.innerHTML = '<svg class="ic"><use href="' + item.icon + '"/></svg>';
+    /* v47: 자전거+킥보드 겸용 아이콘(#i-bikekick)은 가로로 긴 2종 아이콘 — ic-both 클래스로 크기를 따로 맞춤 */
+    b.innerHTML = '<svg class="' + (item.icon === '#i-bikekick' ? 'ic ic-both' : 'ic') + '"><use href="' + item.icon + '"/></svg>';
     return b;
   }
   function qfavHrefFor(k){
@@ -3013,14 +3146,17 @@ body.share-fs-lock{ overflow:hidden !important; }
     bus:  { def: 'naver', apps: ['off', 'naver', 'kakao'] },
     walk: { def: 'naver', apps: ['off', 'naver', 'kakao'] }
   };
+  /* v47: 탭별 ‘선호 앱이 실제로 저장됐는지’ — 저장 전(첫 방문)이면 도작지를 고를 때 먼저 묻습니다 */
+  var autoOpenSaved = { car: false, bus: false, walk: false };
   function loadAutoOpen(){
     var out = { car: AUTO_OPEN_DEFS.car.def, bus: AUTO_OPEN_DEFS.bus.def, walk: AUTO_OPEN_DEFS.walk.def };
+    autoOpenSaved = { car: false, bus: false, walk: false };
     try {
       var raw = JSON.parse(localStorage.getItem(AUTO_OPEN_KEY) || 'null');
       if (raw && typeof raw === 'object'){
         AUTO_OPEN_TABS.forEach(function(t){
           var v = raw[t];
-          if (typeof v === 'string' && AUTO_OPEN_DEFS[t].apps.indexOf(v) !== -1) out[t] = v;
+          if (typeof v === 'string' && AUTO_OPEN_DEFS[t].apps.indexOf(v) !== -1){ out[t] = v; autoOpenSaved[t] = true; }
         });
       }
     } catch(e){}
@@ -3028,7 +3164,10 @@ body.share-fs-lock{ overflow:hidden !important; }
   }
   var autoOpen = loadAutoOpen();
   function saveAutoOpen(){
-    try { localStorage.setItem(AUTO_OPEN_KEY, JSON.stringify({ car: autoOpen.car, bus: autoOpen.bus, walk: autoOpen.walk })); } catch(e){}
+    /* v47: 사용자가 고른 탭만 저장 — 이 키에 그 탭이 있는지가 ‘첫 방문’ 판별 기준(기본값을 대신 써 주지 않음) */
+    var out = {};
+    AUTO_OPEN_TABS.forEach(function(t){ if (autoOpenSaved[t]) out[t] = autoOpen[t]; });
+    try { localStorage.setItem(AUTO_OPEN_KEY, JSON.stringify(out)); } catch(e){}
   }
 
   /* ---------- v22: 도착지 확정 직후 지도 앱 길찾기로 직행 (v41: ‘바로 열기’ 설정을 따름) ----------
@@ -3053,6 +3192,8 @@ body.share-fs-lock{ overflow:hidden !important; }
     if (!autoJump.enabled || !q || !place || place.status !== 'ok') return '';
     if (AUTO_OPEN_TABS.indexOf(tab) === -1) return '';                // 공유이동(bike) 등: 자동 넘김 없음
     if (tab === 'bus' && state.busMode === 'stop') return '';         // 정류장 검색 모드: 항상 제외
+    /* v47: 첫 방문(이 탭의 선호 앱이 qn_auto_open_v1에 아직 없음)이면 말없이 튀지 않고 ‘어느 지도 앱으로 바로 열까요?’ 시트를 먼저 띄웁니다 */
+    if (!autoOpenSaved[tab]){ openPickMap(tab, q, place, source); return 'pickmap'; }
     var app = autoOpenAppFor(tab);
     if (!app || app === 'off') return '';                             // 끔: 후보·거리만 보여 주고 직접 탭
     var links = autoOpenLinksFor(tab, q, place);
@@ -3088,7 +3229,7 @@ body.share-fs-lock{ overflow:hidden !important; }
   }
   function setAutoOpenApp(tab, app){
     if (!AUTO_OPEN_DEFS[tab] || AUTO_OPEN_DEFS[tab].apps.indexOf(app) === -1) return;
-    if (autoOpen[tab] === app){ paintAutoOpen(); return; }
+    autoOpenSaved[tab] = true;   // v47: 이 탭은 이제 ‘첫 방문’이 아님
     autoOpen[tab] = app;
     saveAutoOpen();
     autoJump.token++;   // 설정을 바꾸는 순간 대기 중인 자동 열기는 취소
@@ -3105,6 +3246,150 @@ body.share-fs-lock{ overflow:hidden !important; }
     }
   });
   paintAutoOpen();
+
+  /* ---------- v47: 첫 방문 — 도착지를 고르면 ‘어느 지도 앱으로 바로 열까요?’ 바텀시트 ----------
+     · 해당 탭의 선호 앱이 qn_auto_open_v1에 아직 저장되지 않았을 때만 묻습니다(이미 저장돼 있으면 기존처럼 즉시)
+     · 고르면 즉시 qn_auto_open_v1[탭]에 저장 + (끔이 아니면) 그 앱으로 직행
+     · v47(2): 메인 화면 ‘바로 열기’ 칩 바는 제거 — 상단 자주 가는 장소 줄 끝 ‘⚙’ 버튼(기본 지도 앱 설정)으로 언제든
+       같은 시트를 열어 탭별 기본 앱을 바꿔 저장할 수 있습니다(settings 모드 · 탭 선택 알약 3개 · 저장된 칸에 ‘현재’ 표시)
+     · v47(3): settings 모드 맨 아래 ‘지도 선택 초기화’ — 한 번 확인 후 오직 qn_auto_open_v1만 삭제합니다
+       (자주 가는 장소·자주 쓰는 메뉴·순서·운행 중만·마지막 탭 등 다른 설정은 절대 건드리지 않음)
+     · 정류장·도착지 정류장 검색 모드(bus stop) · 공유이동(bike) 탭은 묻지도 열지도 않음 */
+  var PICKMAP_OPTS = {
+    car:  [['naver', '네이버지도', 'N'], ['tmap', '티맵', 'T'], ['kakao', '카카오내비', 'K']],
+    bus:  [['naver', '네이버지도', 'N'], ['kakao', '카카오맵', 'K']],
+    walk: [['naver', '네이버지도', 'N'], ['kakao', '카카오맵', 'K']]
+  };
+  var PICKMAP_TABLABEL = { car: '자동차', bus: '대중교통', walk: '도보·자전거' };
+  var pickMapModal = $('#pickmap-modal'), pickMapOptsEl = $('#pickmap-opts'), pickMapCloseBtn = $('#pickmap-close');
+  var pickMapResetWrap = $('#pickmap-reset-wrap'), pickMapResetBtn = $('#pickmap-reset'), pickMapResetAsk = $('#pickmap-reset-confirm');
+  var pickMapResetYes = $('#pickmap-reset-yes'), pickMapResetNo = $('#pickmap-reset-no');
+  var pickMapState = { pending: null, mode: '', tab: '' };
+  function pickMapAppLabel(tab, app){
+    if (app === 'off') return '끔';
+    var list = PICKMAP_OPTS[tab] || [], i;
+    for (i = 0; i < list.length; i++){ if (list[i][0] === app) return list[i][1]; }
+    return app;
+  }
+  function closePickMap(){
+    if (pickMapModal) pickMapModal.hidden = true;
+    pickMapState.pending = null;
+    pickMapState.mode = '';
+  }
+  function pickMapRender(tab){
+    if (!pickMapModal || !pickMapOptsEl || !PICKMAP_OPTS[tab]) return;
+    pickMapState.tab = tab;
+    pickMapOptsEl.innerHTML = '';
+    if (pickMapState.mode === 'settings'){
+      var bar = mkEl('div', 'pickmap-tabs');
+      bar.setAttribute('role', 'group');
+      bar.setAttribute('aria-label', '기본 지도 앱을 바꿀 탭');
+      ['car', 'bus', 'walk'].forEach(function(t){
+        var tb = mkEl('button', 'pickmap-tab' + (t === tab ? ' is-on' : ''), PICKMAP_TABLABEL[t]);
+        tb.type = 'button';
+        tb.dataset.pmTab = t;
+        tb.setAttribute('aria-pressed', String(t === tab));
+        tb.addEventListener('click', function(){ pickMapRender(t); });
+        bar.appendChild(tb);
+      });
+      pickMapOptsEl.appendChild(bar);
+    }
+    var current = autoOpenSaved[tab] ? autoOpen[tab] : '';
+    PICKMAP_OPTS[tab].forEach(function(o){
+      var b = mkEl('button', 'pm-opt' + (current === o[0] ? ' is-on' : ''));
+      b.type = 'button';
+      b.dataset.pmApp = o[0];
+      b.setAttribute('aria-label', o[1] + '으로 바로 열기');
+      b.appendChild(mkEl('span', 'pm-badge ' + o[0], o[2]));
+      b.appendChild(mkEl('span', 'pm-opt-txt', o[1]));
+      if (current === o[0]) b.appendChild(mkEl('span', 'pm-opt-now', '현재'));
+      b.addEventListener('click', function(){ pickMapChoose(o[0]); });
+      pickMapOptsEl.appendChild(b);
+    });
+    var off = mkEl('button', 'pm-opt is-off' + (current === 'off' ? ' is-on' : ''));
+    off.type = 'button';
+    off.dataset.pmApp = 'off';
+    off.setAttribute('aria-label', '직접 고르기 — 자동으로 열지 않음');
+    off.appendChild(mkEl('span', 'pm-badge off', '✕'));
+    off.appendChild(mkEl('span', 'pm-opt-txt', '직접 고르기(끔)'));
+    if (current === 'off') off.appendChild(mkEl('span', 'pm-opt-now', '현재'));
+    off.addEventListener('click', function(){ pickMapChoose('off'); });
+    pickMapOptsEl.appendChild(off);
+    /* ‘지도 선택 초기화’는 ⚙ 설정 모드에서만 — 다시 열 때는 항상 1단계(버튼)부터 */
+    if (pickMapResetWrap){
+      pickMapResetWrap.hidden = (pickMapState.mode !== 'settings');
+      if (pickMapResetBtn) pickMapResetBtn.hidden = false;
+      if (pickMapResetAsk) pickMapResetAsk.hidden = true;
+    }
+    pickMapModal.hidden = false;
+  }
+  function openPickMap(tab, q, place, source){
+    if (!pickMapModal || !pickMapOptsEl || !PICKMAP_OPTS[tab]) return;
+    pickMapState.mode = 'auto';
+    pickMapState.pending = { tab: tab, q: q, place: place, source: source || '' };
+    pickMapRender(tab);
+  }
+  function openPickMapSettings(tab){
+    if (!pickMapModal || !pickMapOptsEl) return;
+    if (!PICKMAP_OPTS[tab]) tab = 'car';
+    pickMapState.mode = 'settings';
+    pickMapState.pending = null;
+    pickMapRender(tab);
+  }
+  function pickMapChoose(app){
+    var tab = pickMapState.tab;
+    if (!PICKMAP_OPTS[tab]) return;
+    if (pickMapState.mode === 'settings'){
+      /* ⚙ 설정 모드 — 저장만 하고 시트를 열어 둔 채 ‘현재’ 표시를 바꿉니다(여러 탭을 이어서 바꿀 수 있게) */
+      setAutoOpenApp(tab, app);
+      var pmLbl = pickMapAppLabel(tab, app);
+      var pmCode = pmLbl.charCodeAt(pmLbl.length - 1);
+      var pmJosa = ((pmCode - 0xAC00) % 28 > 0) ? '으로' : '로';
+      showToast(PICKMAP_TABLABEL[tab] + ' 기본 지도 앱: ' + pmLbl + (app === 'off' ? ' — 자동으로 열지 않아요' : pmJosa + ' 저장했어요'));
+      pickMapRender(tab);
+      return;
+    }
+    var pend = pickMapState.pending;
+    closePickMap();
+    if (!pend) return;
+    setAutoOpenApp(tab, app);   // 즉시 저장 + ‘바로 열기’ 칩 상태 동기화
+    if (app === 'off') return;       // 직접 고르기(끔): 열지 않고 후보·거리만 보여 줌
+    autoOpenJump(pend.tab, pend.q, pend.place, pend.source);   // 이제 저장된 선호 앱으로 직행
+  }
+  function resetMapChoiceSettings(){
+    /* v47(정정): ‘지도 선택 초기화’ — 오직 qn_auto_open_v1만 삭제합니다.
+       자주 가는 장소(qn_place_favs_v1)·자주 쓰는 메뉴(qn_qfavs_v1)·순서(qn_bike_order_v1·qn_rent_order_v1·qn_tab_order_v1)·
+       운행 중만(qn_bus_active_only_v1)·마지막 탭(qn_last_tab_v1)은 절대 건드리지 않습니다. */
+    try { localStorage.removeItem(AUTO_OPEN_KEY); } catch(e){}
+    autoOpenSaved = { car: false, bus: false, walk: false };
+    autoOpen = { car: AUTO_OPEN_DEFS.car.def, bus: AUTO_OPEN_DEFS.bus.def, walk: AUTO_OPEN_DEFS.walk.def };
+    autoJump.settings = autoOpen;
+    autoJump.token++;
+    paintAutoOpen();
+  }
+  if (pickMapCloseBtn) pickMapCloseBtn.addEventListener('click', closePickMap);
+  if (pickMapModal) pickMapModal.addEventListener('click', function(e){ if (e.target === pickMapModal) closePickMap(); });
+  if (pickMapResetBtn) pickMapResetBtn.addEventListener('click', function(){
+    pickMapResetBtn.hidden = true;
+    if (pickMapResetAsk) pickMapResetAsk.hidden = false;
+  });
+  if (pickMapResetNo) pickMapResetNo.addEventListener('click', function(){
+    if (pickMapResetAsk) pickMapResetAsk.hidden = true;
+    if (pickMapResetBtn) pickMapResetBtn.hidden = false;
+  });
+  if (pickMapResetYes) pickMapResetYes.addEventListener('click', function(){
+    resetMapChoiceSettings();
+    closePickMap();
+    showToast('기본 지도 앱 선택을 초기화했어요. 다음 검색 시 다시 물어봐요.');
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && pickMapModal && !pickMapModal.hidden) closePickMap(); });
+  var mapSetBtn = $('#mapset-btn');
+  if (mapSetBtn) mapSetBtn.addEventListener('click', function(){
+    /* 현재 탭(공유이동 등 지도 앱 자동 열기가 없는 탭이면 마지막으로 쓰던 지도 탭)의 기본 앱 설정을 엽니다 */
+    var t = (PICKMAP_OPTS[state.tab] ? state.tab : (lastMapTab || 'car'));
+    openPickMapSettings(t);
+  });
+  window.qnPickMap = { open: openPickMap, openSettings: openPickMapSettings, close: closePickMap, choose: pickMapChoose, reset: resetMapChoiceSettings, state: pickMapState };
   function setSaveState(btn, q){
     if (btn.parentNode && btn.parentNode.classList && btn.parentNode.classList.contains('tools')) btn.parentNode.hidden = !q;
     if (!q){ btn.hidden = true; return; }
@@ -4157,6 +4442,42 @@ body.share-fs-lock{ overflow:hidden !important; }
   var NEAR_PREVIEW = 2;   // 200m 안에 정류장이 없을 때 가장 가까운 2곳은 보여 줌 (v19)
   var NEAR_RADIUS_M = 200; // v19: 첫 화면에 200m 이하 정류장을 모두 표시, 200m 밖 나머지는 [N곳 더]로 접어 둠
   var busLive = { seq: 0, mode: '', keyword: '', status: 'idle', stops: [], openId: '', arrivals: {}, nearKey: '', expanded: false };
+  /* v47: ‘운행 중만’ 토글 — 실시간 도착 버스가 0대(운행 대기/운행 종료)인 주변 정류장은 기본·펼침 모두 숨김
+     · 기본 ON(true) · localStorage qn_bus_active_only_v1 */
+  var BUS_ACTIVE_KEY = 'qn_bus_active_only_v1';
+  function loadBusActiveOnly(){
+    try {
+      var raw = localStorage.getItem(BUS_ACTIVE_KEY);
+      if (raw === null || raw === '') return true;
+      return !(raw === 'false' || raw === '0');
+    } catch(e){ return true; }
+  }
+  var busActiveOnly = loadBusActiveOnly();
+  function saveBusActiveOnly(){
+    try { localStorage.setItem(BUS_ACTIVE_KEY, busActiveOnly ? 'true' : 'false'); } catch(e){}
+  }
+  /* 주변 정류장(nearby) 모드에서만 적용 — 검색어 정류장 목록은 기존 그대로 */
+  function busActiveFilterOn(){ return busActiveOnly && busLive.mode === 'nearby'; }
+  /* 도착 정보 상태: 아직 모르면(불러오는 중·실패) 숨기지 않고 남겨 깜짝임 방지, 조회 완료 후 0대면 숨김 */
+  function busStopOff(stop){
+    var a = stop && busLive.arrivals[stop.key];
+    if (!a || a.status !== 'ok') return false;
+    var rows = a.rows || [];
+    for (var i = 0; i < rows.length; i++){
+      if (rows[i] && rows[i].eta !== null && rows[i].eta !== undefined) return false;
+    }
+    return true;
+  }
+  function busFilteredStops(){
+    var stops = busLive.stops || [];
+    if (!busActiveFilterOn()) return stops;
+    return stops.filter(function(s){ return !busStopOff(s); });
+  }
+  function toggleBusActiveOnly(){
+    busActiveOnly = !busActiveOnly;
+    saveBusActiveOnly();
+    renderBusLive();
+  }
   /* v30: 실시간 버스 — 1초 카운트다운(프론트 계산 · 추가 API 호출 0회) + 서버 싱크
      v38: 서버 자동 재동기화 30초 → 60초(무료 일일 한도 보호 · 화면의 1초 카운트다운은 그대로) */
   var BUS_SYNC_MS = 60000;
@@ -4584,6 +4905,7 @@ body.share-fs-lock{ overflow:hidden !important; }
     if (prev && !force && prev.status === 'ok' && (Date.now() - prev.at) < BUS_FRESH_MS) return Promise.resolve(prev);
     if (prev && !force && prev.status === 'loading') return Promise.resolve(prev);
     var seqNow = busLive.seq;
+    var prevOff = busStopOff(stop);   /* v47: ‘운행 중만’ — 응답 전 운행 종료 상태(목록 표시 변화 판단용) */
     /* v30: silent = 자동 싱크(v38: 60초). 받아 둔 도착 정보를 그대로 보여 주며 조용히 새 값으로 바꿔 끼웁니다(‘불러오는 중’ 깜빡임 없음). 실패하면 기존 값 유지 */
     var keep = !!(silent && prev && prev.status === 'ok');
     var a = keep ? prev : { status: 'loading', rows: [], at: 0, retried: !!isRetry };
@@ -4606,6 +4928,8 @@ body.share-fs-lock{ overflow:hidden !important; }
     return p.then(function(rows){
       a.status = 'ok'; a.rows = rows; a.at = Date.now(); a.syncing = false;
       busSync.lastAt = a.at;   // v30: 새 도착 정보를 받은 시각 = 다음 싱크의 기준
+      /* v47: ‘운행 중만’ — 운행 중 ↔ 운행 종료로 상태가 바뀌면 목록에서 즉시 빼거나 다시 보여 줍니다 */
+      if (busActiveFilterOn() && busLive.status === 'ok' && busStopOff(stop) !== prevOff){ renderBusLive(); return a; }
       /* v39: 열린 패널만 전체 갱신 · 미리 받기는 그 카드 한 장만 부분 갱신(전체 카드 다시 그리기 제거) */
       if (busLive.openId === stop.key) renderBusLive();
       else if (prefetch) patchStopCard(stop);
@@ -4822,8 +5146,9 @@ body.share-fs-lock{ overflow:hidden !important; }
   }
   /* 지금 화면에 보이는 정류장 카드(접힌 ‘N곳 더’는 빼고 · 최대 12곳) */
   function visibleBusStops(){
-    var stops = busLive.stops || [];
-    if (busLive.mode === 'nearby' && !busLive.expanded) return stops.slice(0, nearbyShownCount());
+    /* v47: ‘운행 중만’이면 운행 종료 정류장을 뺀 목록 기준(렌더와 같은 규칙) */
+    var stops = busFilteredStops();
+    if (busLive.mode === 'nearby' && !busLive.expanded) return stops.slice(0, nearbyShownCount(stops));
     return stops;
   }
   /* v38: 60초마다 보이는 카드의 도착 정보를 조용히 새로 받아 실제 남은 시간으로 재보정
@@ -4884,11 +5209,21 @@ body.share-fs-lock{ overflow:hidden !important; }
      운행 중인 버스가 없으면 회색 ‘운행 대기’, 아직 불러오는 중/실패면 표시하지 않습니다. */
   function buildStopArrPreview(stop){
     var a = busLive.arrivals[stop.key];
-    if (!a || a.status === 'loading' || a.status === 'error') return null;
+    if (!a || a.status === 'loading'){
+      /* v47: ‘운행 중만’이면 아직 도착 정보를 불러오는 중인 정류장을 잠시 로딩 표시로 남겨 깜짝임을 막습니다(조회 완료 후 0대면 카드가 숨겨짐) */
+      if (busActiveFilterOn()){
+        var wl = mkEl('span', 'stop-arr');
+        wl.appendChild(mkEl('span', 'stop-arr-eta is-wait', '도착 정보 불러오는 중…'));
+        return wl;
+      }
+      return null;
+    }
+    if (a.status === 'error') return null;
     var rows = a.rows || [];
     var live = sortArrivalRows(rows).filter(function(r){ return r && r.eta !== null && r.eta !== undefined; });
     var wrap = mkEl('span', 'stop-arr');
     if (!live.length){
+      if (busActiveFilterOn()) return null;   /* ‘운행 중만’: 0대면 곧 카드가 숨겨짐 */
       wrap.appendChild(mkEl('span', 'stop-arr-eta is-wait', '운행 대기'));
       return wrap;
     }
@@ -4986,12 +5321,15 @@ body.share-fs-lock{ overflow:hidden !important; }
       return p;
     }
     var rows = a.rows || [];
+    /* v47: ‘운행 중만’이면 도착 목록에서도 운행 대기/운행 종료 노선을 숨기고, 전부 대기면 ‘운행 종료’만 */
+    if (busActiveFilterOn()) rows = rows.filter(function(r){ return r && r.eta !== null && r.eta !== undefined; });
+    var emptyTxt = busActiveFilterOn() ? '운행 종료' : '현재 운행 중인 버스 없음';
     if (!rows.length){
-      p.appendChild(mkEl('p', 'stop-note', '현재 운행 중인 버스 없음'));
+      p.appendChild(mkEl('p', 'stop-note', emptyTxt));
       return p;
     }
     var liveCount = rows.filter(function(r){ return r.eta !== null && r.eta !== undefined; }).length;
-    if (!liveCount) p.appendChild(mkEl('p', 'stop-note', '현재 운행 중인 버스 없음'));
+    if (!liveCount) p.appendChild(mkEl('p', 'stop-note', emptyTxt));
     var show = sortArrivalRows(rows).slice(0, 12);
     show.forEach(function(r){
       var live = r.eta !== null && r.eta !== undefined;
@@ -5030,13 +5368,13 @@ body.share-fs-lock{ overflow:hidden !important; }
     else renderBusLive();
   }
   /* v19: 첫 화면에 보여 줄 주변 정류장 수 — 200m 이내 정류장 전부(v22: 최대 12곳). 0곳이면 가장 가까운 2곳. stops는 거리 오름차순 */
-  function nearbyShownCount(){
-    var stops = busLive.stops || [];
+  function nearbyShownCount(list){
+    var stops = list || busFilteredStops();
     var n = 0;
     stops.forEach(function(s){ if (s && typeof s.dist === 'number' && isFinite(s.dist) && s.dist <= NEAR_RADIUS_M) n++; });
     return n > 0 ? n : Math.min(NEAR_PREVIEW, stops.length);
   }
-  function nearbyHiddenCount(){ return Math.max(0, (busLive.stops || []).length - nearbyShownCount()); }
+  function nearbyHiddenCount(){ var list = busFilteredStops(); return Math.max(0, list.length - nearbyShownCount(list)); }
   function renderBusLive(){
     if (!busLiveEl) return;
     /* v12: 길찾기(route) 모드에서도 주변 정류장 실시간 목록을 보여 줍니다 */
@@ -5051,12 +5389,26 @@ body.share-fs-lock{ overflow:hidden !important; }
     busLiveEl.hidden = false;
     /* 헤더: 실시간 버스 · 주변 정류장(또는 ‘검색어’ 정류장) + 목록 새로고침 버튼 */
     var head = mkEl('div', 'live-head');
+    /* v47: ‘운행 중만’ 토글 칩이 헤더 오른쪽에 들어와(기본) 주변 정류장 캡션은 짧게 — 좁은 화면에서도 한 줄 유지 */
     var capText = (busLive.mode === 'keyword' && busLive.keyword)
       ? ('실시간 버스 · ‘' + busLive.keyword + '’ 정류장')
-      : '실시간 버스 · 주변 정류장';
+      : '주변 정류장';
     head.appendChild(mkEl('span', 'live-cap', capText));
-    /* v30: 헤더 오른쪽 도구 묶음 — [N곳 더] · [● 실시간/일시정지] · [↻ 새로고침] */
+    /* v30: 헤더 오른쪽 도구 묶음 — [운행 중만] · [N곳 더] · [● 실시간/일시정지] · [↻ 새로고침] */
     var tools = mkEl('span', 'live-tools');
+    /* v47: 주변 정류장 헤더 오른쪽 ‘운행 중만’ 토글 칩(기본 켜짐) */
+    if (busLive.mode === 'nearby'){
+      var activeBtn = mkEl('button', 'live-active' + (busActiveOnly ? ' is-on' : ''));
+      activeBtn.type = 'button';
+      activeBtn.id = 'bus-active-only';
+      activeBtn.setAttribute('aria-pressed', String(busActiveOnly));
+      activeBtn.setAttribute('aria-label', busActiveOnly ? '운행 중만 켜짐 · 누르면 전체 정류장 보기' : '운행 중만 꺼짐 · 누르면 운행 중인 정류장만 보기');
+      activeBtn.title = busActiveOnly ? '운행 중인 정류장만 보기 · 누르면 전체' : '전체 정류장 보기 · 누르면 운행 중만';
+      activeBtn.appendChild(mkEl('span', 'live-active-dot'));
+      activeBtn.appendChild(mkEl('span', 'live-active-txt', '운행 중만'));
+      activeBtn.addEventListener('click', function(e){ e.stopPropagation(); toggleBusActiveOnly(); });
+      tools.appendChild(activeBtn);
+    }
     if (busLive.mode === 'nearby' && busLive.status === 'ok' && nearbyHiddenCount() > 0){
       var moreStops = mkEl('button', 'live-more', busLive.expanded ? '접기' : (nearbyHiddenCount() + '곳 더'));
       moreStops.type = 'button';
@@ -5102,7 +5454,14 @@ body.share-fs-lock{ overflow:hidden !important; }
       busLiveEl.appendChild(mkEl('p', 'stop-note', (busLive.mode === 'keyword' ? '일치하는 정류장이 없어요' : '주변에 정류소가 없어요') + ' · 아래 지도 앱으로 확인'));
       return;
     }
-    var shownStops = (busLive.mode === 'nearby' && !busLive.expanded) ? busLive.stops.slice(0, nearbyShownCount()) : busLive.stops;
+    var listStops = busFilteredStops();
+    /* v47: ‘운행 중만’ — 주변 정류장이 전부 운행 종료면 빈 화면 대신 한 줄 안내 */
+    if (busActiveFilterOn() && busLive.stops.length && !listStops.length){
+      busLiveEl.appendChild(mkEl('p', 'stop-note stop-note-active', '지금 운행 중인 주변 정류장이 없어요. ‘운행 중만’을 끄면 전체 정류장을 볼 수 있어요.'));
+      cacheBusCountdown();
+      return;
+    }
+    var shownStops = (busLive.mode === 'nearby' && !busLive.expanded) ? listStops.slice(0, nearbyShownCount(listStops)) : listStops;
     shownStops.forEach(function(s){
       var item = mkEl('div', 'stop-item');
       var open = busLive.openId === s.key;
@@ -5138,7 +5497,13 @@ body.share-fs-lock{ overflow:hidden !important; }
     /* v17: 보이는 카드만 도착정보를 미리 받아 이름 옆에 종점 방면을 채웁니다 (기본 200m 이내 · 펼치면 나머지, 최대 12곳)
        v39: 앞 3곳 즉시 → 나머지는 유휴 시간에 2곳씩 순차 조회, 도착 시 카드 한 장만 부분 갱신 */
     cacheBusCountdown();
-    schedulePrefetch(shownStops);
+    if (busActiveFilterOn()){
+      /* v47: 0대인 정류장을 가려내려면 목록 전체의 도착 정보가 필요합니다 — 화면에 보이는 곳 먼저, 나머지는 바로 뒤에 */
+      var restStops = listStops.filter(function(s){ return shownStops.indexOf(s) < 0; });
+      schedulePrefetch(shownStops.concat(restStops));
+    } else {
+      schedulePrefetch(shownStops);
+    }
   }
 
   /* ---------- v36: 주변 지하철역 · 서울 실시간 열차 도착 ----------
