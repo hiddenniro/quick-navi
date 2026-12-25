@@ -943,8 +943,30 @@ input:focus, input:focus-visible{ outline:none; }
 .share-map-recenter{ flex:none; display:inline-flex; align-items:center; gap:4px; min-height:34px; padding:0 11px; border-radius:999px; border:1px solid var(--line); background:var(--chip); color:var(--muted); font-family:inherit; font-size:13.5px; font-weight:700; letter-spacing:-.02em; cursor:pointer; }
 .share-map-recenter .ic{ width:16px; height:16px; }
 .share-map-recenter:active{ background:var(--field); }
-.share-map{ position:relative; width:100%; height:260px; border-radius:18px; overflow:hidden; background:var(--field); z-index:0; }
+.share-map-wrap{ position:relative; min-width:0; }
+.share-map-box{ position:relative; width:100%; height:260px; border-radius:18px; overflow:hidden; background:var(--field); }
+.share-map{ position:relative; width:100%; height:100%; overflow:hidden; background:var(--field); z-index:0; }
 .share-map-fallback{ display:flex; align-items:center; justify-content:center; height:100%; padding:0 18px; text-align:center; font-size:14px; font-weight:600; color:var(--sub); line-height:1.5; word-break:keep-all; }
+/* v44: 지도 ＋/− 확대·축소 · 전체화면 토글 버튼 (어르신도 누르기 쉬운 44px 버튼) */
+.share-map-ctrl{ position:absolute; right:8px; bottom:8px; z-index:6; display:flex; flex-direction:column; gap:6px; }
+.share-map-zoom{ width:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; padding:0; border-radius:12px; border:1px solid rgba(17,24,39,.12); background:rgba(255,255,255,.94); color:#111827; font-family:inherit; font-size:24px; font-weight:700; line-height:1; box-shadow:0 2px 8px rgba(17,24,39,.16); cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.share-map-zoom:active{ background:#F3F4F6; transform:scale(.96); }
+.share-map-fs{ position:absolute; right:8px; top:8px; z-index:6; display:inline-flex; align-items:center; gap:4px; min-height:36px; padding:0 11px; border-radius:999px; border:1px solid rgba(17,24,39,.12); background:rgba(255,255,255,.94); color:#111827; font-family:inherit; font-size:13.5px; font-weight:800; letter-spacing:-.02em; box-shadow:0 2px 8px rgba(17,24,39,.16); cursor:pointer; white-space:nowrap; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.share-map-fs:active{ background:#F3F4F6; }
+.share-map-close{ flex:none; display:none; align-items:center; justify-content:center; min-height:40px; padding:0 14px; border-radius:999px; border:0; background:#111827; color:#FFFFFF; font-family:inherit; font-size:14.5px; font-weight:800; letter-spacing:-.02em; cursor:pointer; white-space:nowrap; touch-action:manipulation; }
+.share-map-close:active{ background:#374151; }
+/* v44: 전체화면 모드 — 화면 전체(inset 0) · 상단 바(제목+닫기) → 필터 칩 → 지도(flex:1) */
+.share-map-wrap.is-fullscreen{ position:fixed; inset:0; z-index:900; display:flex; flex-direction:column; gap:8px; margin:0; padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom)); background:#FFFFFF; overflow:hidden; }
+.share-map-wrap.is-fullscreen .share-map-head{ order:1; flex:none; }
+.share-map-wrap.is-fullscreen .share-map-title{ font-size:17px; }
+.share-map-wrap.is-fullscreen .share-chips{ order:2; flex:none; }
+.share-map-wrap.is-fullscreen .share-map-box{ order:3; flex:1 1 auto; min-height:0; height:auto; border-radius:14px; }
+.share-map-wrap.is-fullscreen .share-map-status{ order:4; flex:none; }
+.share-map-wrap.is-fullscreen .share-map-note{ display:none; }
+.share-map-wrap.is-fullscreen .share-map-recenter{ display:none; }
+.share-map-wrap.is-fullscreen .share-map-fs{ display:none; }
+.share-map-wrap.is-fullscreen .share-map-close{ display:inline-flex; }
+body.share-fs-lock{ overflow:hidden !important; }
 .share-chips{ display:flex; align-items:center; gap:6px; overflow-x:auto; overflow-y:hidden; padding:1px 0; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
 .share-chips::-webkit-scrollbar{ display:none; }
 .share-chip{ flex:none; display:inline-flex; align-items:center; justify-content:center; min-height:36px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:var(--chip); color:var(--text); font-family:inherit; font-size:14px; font-weight:700; letter-spacing:-.02em; line-height:1; white-space:nowrap; cursor:pointer; transition:background .12s ease, color .12s ease, border-color .12s ease; }
@@ -959,22 +981,28 @@ input:focus, input:focus-visible{ outline:none; }
   .share-map-recenter{ font-size:12.5px; padding:0 9px; }
   .share-chip{ font-size:13.5px; padding:0 12px; }
   .share-map-status{ font-size:12.5px; }
+  .share-map-fs{ font-size:12.5px; padding:0 9px; }
+  .share-map-zoom{ width:42px; height:42px; }
+  .share-map-close{ font-size:13.5px; padding:0 12px; }
 }
 /* 핀(CustomOverlay) */
 .share-here{ width:16px; height:16px; border-radius:50%; background:#2563EB; border:3px solid #FFFFFF; box-shadow:0 0 0 4px rgba(37,99,235,.22); box-sizing:border-box; }
 .share-pin{ display:inline-flex; align-items:center; gap:4px; height:27px; padding:0 8px 0 6px; border-radius:999px; border:1.5px solid #FFFFFF; background:#2563EB; color:#FFFFFF; font-family:inherit; font-size:11.5px; font-weight:800; letter-spacing:-.02em; line-height:1; white-space:nowrap; box-shadow:0 2px 6px rgba(17,24,39,.22); cursor:pointer; }
 .share-pin.is-bike{ background:#16A34A; width:30px; height:30px; padding:0; justify-content:center; border-radius:999px; font-size:12px; }
+.share-pin.is-greencar{ background:#059669; min-width:28px; padding:0 7px; justify-content:center; letter-spacing:0; font-size:13px; }
 .share-pin.is-selected{ box-shadow:0 0 0 3px rgba(37,99,235,.35), 0 2px 6px rgba(17,24,39,.22); }
 .share-pin.is-bike.is-selected{ box-shadow:0 0 0 3px rgba(22,163,74,.35), 0 2px 6px rgba(17,24,39,.22); }
+.share-pin.is-greencar.is-selected{ box-shadow:0 0 0 3px rgba(5,150,105,.35), 0 2px 6px rgba(17,24,39,.22); }
 .share-pin-ic{ font-size:11px; line-height:1; }
 /* 하단 미니 시트 */
-.share-sheet{ position:fixed; left:0; right:0; bottom:0; z-index:130; display:flex; justify-content:center; padding:0 10px calc(10px + env(safe-area-inset-bottom)); pointer-events:none; }
+.share-sheet{ position:fixed; left:0; right:0; bottom:0; z-index:950; display:flex; justify-content:center; padding:0 10px calc(10px + env(safe-area-inset-bottom)); pointer-events:none; }
 .share-sheet[hidden]{ display:none !important; }
 .share-sheet-in{ pointer-events:auto; width:100%; max-width:500px; max-height:70vh; overflow-y:auto; background:var(--sheet); border-radius:20px; border:1px solid var(--line); box-shadow:0 -8px 28px rgba(17,24,39,.18); padding:14px 14px 12px; display:flex; flex-direction:column; gap:8px; }
 .share-sheet-head{ display:flex; align-items:center; gap:8px; min-width:0; }
 .share-badge{ flex:none; display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; font-size:12px; font-weight:800; letter-spacing:-.02em; color:#FFFFFF; background:#2563EB; }
 .share-badge.is-bike{ background:#16A34A; }
-.share-badge.is-greencar{ background:#6B7280; }
+.share-badge.is-greencar{ background:#059669; }
+.share-gc-note{ margin:0; padding:9px 11px; border-radius:10px; background:var(--field); font-size:13.5px; font-weight:700; font-style:italic; color:var(--sub); line-height:1.4; word-break:keep-all; }
 .share-sheet-title{ flex:1 1 auto; min-width:0; margin:0; font-size:17px; font-weight:800; color:var(--text); letter-spacing:-.02em; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .share-sheet-close{ flex:none; width:36px; height:36px; border-radius:50%; border:0; background:var(--field); color:var(--muted); font-family:inherit; font-size:15px; font-weight:800; cursor:pointer; }
 .share-sheet-sub{ margin:0; font-size:13.5px; font-weight:600; color:var(--sub); line-height:1.4; word-break:keep-all; }
@@ -1217,12 +1245,21 @@ input:focus, input:focus-visible{ outline:none; }
 
     <section id="panel-bike" class="panel" role="tabpanel" aria-labelledby="tab-bike" hidden>
       <!-- v42: 실시간 공유이동 지도 — 카카오 지도 JS SDK(무료·키 없음) · ‘공유이동’ 탭을 열 때만 지연 초기화 -->
-      <div id="share-map-card" class="share-map-card" aria-label="실시간 공유이동 지도">
+      <!-- v44: 그린카 차고지 핀(초록 G) · 지도 ＋/− 확대·축소 · 전체화면 토글 -->
+      <div id="share-map-wrap" class="share-map-card share-map-wrap" aria-label="실시간 공유이동 지도">
         <div class="share-map-head">
           <p class="share-map-title"><span class="share-map-live" aria-hidden="true"></span><span>실시간 공유이동</span><span id="share-map-center" class="share-map-center"></span></p>
           <button id="share-map-recenter" class="share-map-recenter" type="button" aria-label="내 위치로 지도 옮기기"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><span>내 위치</span></button>
+          <button id="share-map-close" class="share-map-close" type="button" aria-label="전체화면 닫기">✕ 닫기</button>
         </div>
-        <div id="share-map" class="share-map" role="application" aria-label="주변 공유이동 지도"></div>
+        <div id="share-map-box" class="share-map-box">
+          <div id="share-map" class="share-map" role="application" aria-label="주변 공유이동 지도"></div>
+          <div class="share-map-ctrl" role="group" aria-label="지도 확대 축소">
+            <button id="share-zoom-in" class="share-map-zoom" type="button" aria-label="지도 확대">＋</button>
+            <button id="share-zoom-out" class="share-map-zoom" type="button" aria-label="지도 축소">−</button>
+          </div>
+          <button id="share-fs-btn" class="share-map-fs" type="button" aria-label="지도 전체화면으로 보기">⛶ 전체화면</button>
+        </div>
         <div class="share-chips" role="group" aria-label="공유이동 업체 필터">
           <button class="share-chip is-on" type="button" data-share-filter="all" aria-pressed="true">전체</button>
           <button class="share-chip" type="button" data-share-filter="socar" aria-pressed="false">쏘카</button>
@@ -2388,7 +2425,7 @@ input:focus, input:focus-visible{ outline:none; }
     else countdownPause();
     /* v42: 공유이동 탭을 열 때만 지도를 지연 초기화(다른 탭 초기 로딩 지연 0ms) · 다른 탭으로 가면 핀 상세 시트 닫기 */
     if (which === 'bike') shareShowTab();
-    else shareCloseSheet();
+    else { shareCloseSheet(); shareSetFullscreen(false); }
   }
   Object.keys(tabs).forEach(function(k){
     tabs[k].addEventListener('click', function(){ showTab(k); });
@@ -6448,25 +6485,28 @@ input:focus, input:focus-visible{ outline:none; }
   /* ---------- v42: 공유이동 탭 실시간 지도 (카카오 지도 JS SDK · ‘공유이동’ 탭을 열 때만 지연 초기화) ----------
      · 데이터: Worker /socar (쏘카 공개 무인증 MCP, 2분 캐시 · 지금부터 2시간 기준 요금)
                Worker /bike  (서울 따릉이 실시간 대여소, 60초 캐시 · 서울 밖 좌표는 업스트림 호출 없이 inSeoul:false)
-     · 그린카(TAGO 15098557)는 공공데이터포털 활용신청 미승인 → 핀 0개 · 솔직 안내(가짜 핀 금지)
-     · 반경: 쏘카 2km · 따릉이 1.5km · 지도 중심: 내 위치(또는 커스텀 출발지) → 없으면 수원시청
-     · 검증용 전역: window.qnShare { inited, fail, filter, center, pins, counts, socar, bike, greencar, selected, fetches } */
+               Worker /greencar (v44: TAGO 15098557 CarSharingInfo GetCarZoneListByCoord 중 type=2 그린카 차고지만 · 600초 캐시 · 실시간 차량·요금 없음 → 가짜 값 0)
+     · 반경: 쏘카 2km · 따릉이 1.5km · 그린카 2km · 지도 중심: 내 위치(또는 커스텀 출발지) → 없으면 수원시청
+     · v44: 지도 ＋/− 확대·축소 · 전체화면 토글(.share-map-wrap.is-fullscreen) · 핀 상세 시트 z-index 950
+     · 검증용 전역: window.qnShare { inited, fail, filter, center, pins, counts, socar, bike, greencar, selected, fetches, fs } */
   var SHARE_DEFAULT_CENTER = { lat: 37.2635, lng: 127.0286, name: '수원시청' };
   var SHARE_SOCAR_RADIUS = 2000;
   var SHARE_BIKE_RADIUS = 1500;
+  var SHARE_GREENCAR_RADIUS = 2000;
   var SHARE_MAX_PINS = 12;   // 업체별 지도 핀 최대 12곳(가까운 순) — 밀집 지역에서도 한눈에 보이게
   var SHARE_LABEL = { socar: '쏘카', bike: '따릉이', greencar: '그린카' };
-  var shareMapEl = $('#share-map'), shareStatusEl = $('#share-map-status'), shareCenterEl = $('#share-map-center');
-  var shareChipEls = $$('.share-chip'), shareRecenterEl = $('#share-map-recenter');
+  var shareWrapEl = $('#share-map-wrap'), shareMapEl = $('#share-map'), shareStatusEl = $('#share-map-status'), shareCenterEl = $('#share-map-center');
+  var shareChipEls = $$('.share-chip'), shareRecenterEl = $('#share-map-recenter'), shareCloseEl = $('#share-map-close');
+  var shareZoomInEl = $('#share-zoom-in'), shareZoomOutEl = $('#share-zoom-out'), shareFsBtnEl = $('#share-fs-btn');
   var shareSheetEl = $('#share-sheet'), shareSheetBadge = $('#share-sheet-badge'), shareSheetTitle = $('#share-sheet-title'),
       shareSheetSub = $('#share-sheet-sub'), shareSheetBody = $('#share-sheet-body'), shareSheetClose = $('#share-sheet-close'),
       shareSheetReserve = $('#share-sheet-reserve'), shareSheetGo = $('#share-sheet-go');
   var share = {
-    inited: false, fail: '', kakao: null, map: null, center: null, filter: 'all',
+    inited: false, fail: '', kakao: null, map: null, center: null, filter: 'all', fs: false, prevBodyOverflow: '',
     overlays: [], pins: [], counts: { socar: 0, bike: 0, greencar: 0 }, selected: null,
     socar: { state: 'idle', data: null, locKey: '', error: '' },
     bike: { state: 'idle', data: null, locKey: '', error: '' },
-    greencar: { state: 'unavailable', reason: 'public_api_not_approved' },
+    greencar: { state: 'idle', data: null, locKey: '', error: '' },
     fetches: []
   };
   window.qnShare = share;
@@ -6499,9 +6539,17 @@ input:focus, input:focus-visible{ outline:none; }
   }
   function shareStatusInfo(){
     var f = share.filter, nm = shareCenterName(share.center || shareCenterNow());
-    var s = share.socar, b = share.bike;
+    var s = share.socar, b = share.bike, g = share.greencar;
     if (share.fail === 'sdk') return { text: '지도를 불러오지 못했어요 — 아래 앱 버튼에서 바로 확인하세요.', warn: true };
-    if (f === 'greencar') return { text: '그린카 차고지는 공공데이터포털 활용신청 승인 후 표시됩니다. (현재 미승인 · 가짜 핀 없음)', warn: true };
+    if (f === 'greencar'){
+      if (g.state === 'error') return { text: '그린카 차고지 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.', warn: true };
+      if (g.state !== 'ok' || !g.data) return { text: '그린카 차고지를 불러오는 중…' };
+      var gi = g.data.items || [];
+      if (!gi.length) return { text: nm + ' 반경 2km 안에 그린카 차고지가 없어요.' };
+      var gt = Number(g.data.matched) || gi.length;
+      var sg = Math.min(gi.length, SHARE_MAX_PINS);
+      return { text: nm + ' 반경 2km · 그린카 차고지 ' + gt + '곳' + (gt > SHARE_MAX_PINS ? ' 중 가까운 ' + sg + '곳 표시' : '') + ' · 차고지 위치 안내' };
+    }
     if (f === 'socar'){
       if (s.state === 'error') return { text: '쏘카 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.', warn: true };
       if (s.state !== 'ok' || !s.data) return { text: '쏘카 실시간 정보를 불러오는 중…' };
@@ -6526,6 +6574,12 @@ input:focus, input:focus-visible{ outline:none; }
     if (b.state === 'error') parts.push('따릉이 불러오기 실패');
     else if (b.state === 'ok' && b.data) parts.push(b.data.inSeoul === false ? '따릉이는 서울만' : '따릉이 ' + (b.data.stations || []).length + '곳' + ((b.data.stations || []).length > SHARE_MAX_PINS ? ' 중 ' + SHARE_MAX_PINS + '곳' : ''));
     else parts.push('따릉이 확인 중…');
+    if (g.state === 'error') parts.push('그린카 불러오기 실패');
+    else if (g.state === 'ok' && g.data){
+      var gi2 = g.data.items || [], gt2 = Number(g.data.matched) || gi2.length;
+      parts.push(gi2.length ? ('그린카 ' + gt2 + '곳' + (gt2 > SHARE_MAX_PINS ? ' 중 ' + SHARE_MAX_PINS + '곳' : '')) : '그린카 0곳');
+    }
+    else parts.push('그린카 확인 중…');
     return { text: nm + ' 기준 · ' + parts.join(' · ') };
   }
   function shareRenderStatus(){
@@ -6543,11 +6597,14 @@ input:focus, input:focus-visible{ outline:none; }
   function sharePinEl(kind, item){
     var btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'share-pin' + (kind === 'bike' ? ' is-bike' : '');
+    btn.className = 'share-pin' + (kind === 'bike' ? ' is-bike' : '') + (kind === 'greencar' ? ' is-greencar' : '');
     btn.setAttribute('data-share-pin', kind + ':' + item.id);
     if (kind === 'socar'){
       btn.textContent = '쏘 ' + (item.minPrice ? sharePinPrice(item.minPrice) : '쏘카');
       btn.setAttribute('aria-label', '쏘카 ' + item.name + ' · ' + (item.minPrice ? Number(item.minPrice).toLocaleString('ko-KR') + '원' : '요금 정보 없음'));
+    } else if (kind === 'greencar'){
+      btn.textContent = 'G';
+      btn.setAttribute('aria-label', '그린카 차고지 ' + item.name + (item.addr ? ' · ' + item.addr : ''));
     } else {
       btn.textContent = String(Number(item.bikes) || 0);
       btn.setAttribute('aria-label', '따릉이 ' + item.name + ' · 남은 자전거 ' + (Number(item.bikes) || 0) + '대');
@@ -6590,6 +6647,9 @@ input:focus, input:focus-visible{ outline:none; }
     if ((share.filter === 'all' || share.filter === 'bike') && share.bike.data && share.bike.data.stations){
       share.bike.data.stations.slice(0, SHARE_MAX_PINS).forEach(function(st, i){ addPin('bike', st, 3 + i); });
     }
+    if ((share.filter === 'all' || share.filter === 'greencar') && share.greencar.data && share.greencar.data.items){
+      share.greencar.data.items.slice(0, SHARE_MAX_PINS).forEach(function(gz, i){ addPin('greencar', gz, 3 + i); });
+    }
     share.counts = counts;
     try {
       if (any) share.map.setBounds(bounds, 30, 30, 30, 30);
@@ -6609,7 +6669,7 @@ input:focus, input:focus-visible{ outline:none; }
     share.selected = { kind: kind, id: item.id };
     sharePaintSelected();
     if (!shareSheetEl) return;
-    shareSheetBadge.className = 'share-badge' + (kind === 'bike' ? ' is-bike' : '');
+    shareSheetBadge.className = 'share-badge' + (kind === 'bike' ? ' is-bike' : '') + (kind === 'greencar' ? ' is-greencar' : '');
     shareSheetBadge.textContent = SHARE_LABEL[kind] || kind;
     shareSheetTitle.textContent = item.name || '';
     shareSheetBody.innerHTML = '';
@@ -6650,6 +6710,17 @@ input:focus, input:focus-visible{ outline:none; }
         shareSheetReserve.textContent = '따릉이에서 대여';
         shareSheetReserve.hidden = false;
       }
+    } else if (kind === 'greencar'){
+      shareSheetSub.textContent = [item.addr || item.address || '', dist].filter(Boolean).join(' · ');
+      var gcNote = mkEl('p', 'share-gc-note');
+      gcNote.textContent = '차고지 위치 안내 (실시간 차량·요금은 앱에서 확인)';
+      shareSheetBody.appendChild(gcNote);
+      if (shareSheetReserve){
+        shareSheetReserve.href = storeIntent('com.greencar', '');
+        shareSheetReserve.removeAttribute('target');
+        shareSheetReserve.textContent = '그린카 열기';
+        shareSheetReserve.hidden = false;
+      }
     }
     var links = walkLinks(item.name || '', { lat: Number(item.lat), lng: Number(item.lng) });
     if (shareSheetGo){
@@ -6678,7 +6749,7 @@ input:focus, input:focus-visible{ outline:none; }
   function shareFetch(kind, c, key){
     var st = share[kind];
     st.state = 'loading'; st.error = ''; st.locKey = key;
-    var radius = kind === 'socar' ? SHARE_SOCAR_RADIUS : SHARE_BIKE_RADIUS;
+    var radius = kind === 'socar' ? SHARE_SOCAR_RADIUS : (kind === 'greencar' ? SHARE_GREENCAR_RADIUS : SHARE_BIKE_RADIUS);
     var url = BUS_API + '/' + kind + '?lat=' + c.lat.toFixed(4) + '&lng=' + c.lng.toFixed(4) + '&radius=' + radius;
     share.fetches.push({ kind: kind, key: key, url: url });
     shareRenderStatus();
@@ -6688,6 +6759,10 @@ input:focus, input:focus-visible{ outline:none; }
     }).then(function(j){
       if (!j || j.ok !== true) throw new Error('bad');
       if (shareLocKey(share.center || shareCenterNow()) !== key) return;
+      /* v44: /greencar 항목은 dist → distanceMeters 별칭도 함께 (공통 렌더·시트가 distanceMeters를 읽음) */
+      if (kind === 'greencar' && Array.isArray(j.items)){
+        j.items = j.items.map(function(it){ return { id: it.id, name: it.name, addr: it.addr, lat: it.lat, lng: it.lng, dist: it.dist, distanceMeters: it.dist }; });
+      }
       st.data = j; st.state = 'ok'; st.locKey = key;
       shareRender();
     }).catch(function(){
@@ -6700,7 +6775,7 @@ input:focus, input:focus-visible{ outline:none; }
     if (!share.map) return;
     var c = share.center || shareCenterNow();
     var key = shareLocKey(c);
-    ['socar', 'bike'].forEach(function(kind){
+    ['socar', 'bike', 'greencar'].forEach(function(kind){
       var st = share[kind];
       if (st.locKey === key && (st.state === 'ok' || st.state === 'loading')) return;
       shareFetch(kind, c, key);
@@ -6739,7 +6814,8 @@ input:focus, input:focus-visible{ outline:none; }
         share.kakao = window.kakao.maps;
         var k = share.kakao, c = share.center || shareCenterNow();
         if (!shareMapEl) return;
-        share.map = new k.Map(shareMapEl, { center: new k.LatLng(c.lat, c.lng), level: 6, draggable: true, scrollwheel: false });
+        /* v44: 드래그·핀치·휠·더블클릭 확대·축소 허용 (＋/− 버튼은 shareZoomBy) */
+        share.map = new k.Map(shareMapEl, { center: new k.LatLng(c.lat, c.lng), level: 6, draggable: true, scrollwheel: true, disableDoubleClickZoom: false, zoomable: true });
         shareLoad();
       } catch(e){
         share.fail = 'map';
@@ -6752,7 +6828,44 @@ input:focus, input:focus-visible{ outline:none; }
     if (!share.inited){ ensureShareMap(); return; }
     if (share.map){ try { share.map.relayout(); } catch(e){} }
     shareOnLocationChange();
-    if (share.map && share.socar.state === 'idle') shareLoad();
+    if (share.map && (share.socar.state === 'idle' || share.bike.state === 'idle' || share.greencar.state === 'idle')) shareLoad();
+  }
+  /* ---------- v44: 지도 확대·축소(＋/−) · 전체화면 토글 ---------- */
+  function shareZoomBy(delta){
+    if (!share.map) return;
+    var lv = share.map.getLevel();
+    var next = delta < 0 ? Math.max(1, lv - 1) : Math.min(14, lv + 1);
+    if (next !== lv) share.map.setLevel(next, { animate: true });
+  }
+  function shareIsFullscreen(){ return !!(shareWrapEl && shareWrapEl.classList.contains('is-fullscreen')); }
+  function shareSetFullscreen(on){
+    if (!shareWrapEl) return;
+    var want = !!on;
+    if (want === shareIsFullscreen()) return;
+    /* relayout()은 컨테이너 높이가 바뀌면 중심을 픽셀 기준으로 유지해 버려서 지도 중심이 밀린다 → 중심·레벨을 직접 보존 */
+    var keepCenter = null, keepLevel = null;
+    if (share.map){
+      try { keepCenter = share.map.getCenter(); keepLevel = share.map.getLevel(); } catch(e){}
+    }
+    if (want){
+      share.prevBodyOverflow = document.body.style.overflow || '';
+      shareWrapEl.classList.add('is-fullscreen');
+      document.body.classList.add('share-fs-lock');
+      document.body.style.overflow = 'hidden';
+    } else {
+      shareWrapEl.classList.remove('is-fullscreen');
+      document.body.classList.remove('share-fs-lock');
+      document.body.style.overflow = share.prevBodyOverflow || '';
+    }
+    share.fs = want;
+    if (share.map){
+      try { share.map.relayout(); } catch(e){}
+      try {
+        if (keepCenter) share.map.setCenter(keepCenter);
+        if (keepLevel !== null) share.map.setLevel(keepLevel, { animate: false });
+      } catch(e){}
+      setTimeout(function(){ try { share.map.relayout(); if (keepCenter) share.map.setCenter(keepCenter); } catch(e){} }, 80);
+    }
   }
   shareChipEls.forEach(function(btn){
     btn.addEventListener('click', function(){ shareSetFilter(btn.getAttribute('data-share-filter')); });
@@ -6769,8 +6882,14 @@ input:focus, input:focus-visible{ outline:none; }
       });
     });
   }
+  if (shareZoomInEl) shareZoomInEl.addEventListener('click', function(){ shareZoomBy(-1); });
+  if (shareZoomOutEl) shareZoomOutEl.addEventListener('click', function(){ shareZoomBy(1); });
+  if (shareFsBtnEl) shareFsBtnEl.addEventListener('click', function(){ shareSetFullscreen(!shareIsFullscreen()); });
+  if (shareCloseEl) shareCloseEl.addEventListener('click', function(){ shareSetFullscreen(false); });
   document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape' && shareSheetEl && !shareSheetEl.hidden) shareCloseSheet();
+    if (e.key !== 'Escape') return;
+    if (shareSheetEl && !shareSheetEl.hidden){ shareCloseSheet(); return; }
+    if (shareIsFullscreen()) shareSetFullscreen(false);
   });
 
   /* ---------- init ---------- */
