@@ -172,7 +172,7 @@ input:focus, input:focus-visible{ outline:none; }
 .panel > .route-grid, .panel > .app-grid{ order:9; }
 .panel > .sec-label{ order:11; }
 .panel > .copy-hint{ order:12; }
-#panel-bus > .app-grid.cols4{ order:13; }
+#panel-bus > .app-grid.book5{ order:13; }
 .panel > .cand-bar{ order:6; }
 #panel-bus > .cand-bar{ order:4; }
 #panel-bus > .cands{ order:5; }
@@ -184,7 +184,7 @@ input:focus, input:focus-visible{ outline:none; }
 #panel-bus > .route-grid{ order:11; }
 #panel-bus > .sec-label{ order:12; }
 #panel-bus > .copy-hint{ order:13; }
-#panel-bus > .app-grid.cols4{ order:14; }
+#panel-bus > .app-grid.book5{ order:14; }
 /* v12: 대중교통 탭 높이 컴팩트 — 첫 화면에 주변 정류장과 길찾기 버튼이 함께 들어오도록 */
 #panel-bus > .seg{ padding:2px; }
 #panel-bus > .seg .seg-btn{ min-height:42px; }
@@ -672,6 +672,8 @@ input:focus, input:focus-visible{ outline:none; }
 .naverflight .badge{ background:#03C75A; color:#fff; }
 .skyscanner .badge{ background:#0770E3; color:#fff; }
 .koreanair .badge{ background:#0A4DA2; color:#fff; }
+.ksaferry .badge{ background:#1D4ED8; color:#fff; }
+.directferry .badge{ background:#0E7490; color:#fff; }
 .app-grid.cols4 .app-name{ letter-spacing:-.055em; }
 
 /* ---------- v41: ‘바로 열기’ 기본 앱 — 지도 앱 버튼 바로 아래 슬림 한 줄 ----------
@@ -680,7 +682,7 @@ input:focus, input:focus-visible{ outline:none; }
 #panel-bus > .autoopen{ order:12; }
 #panel-bus > .sec-label{ order:13; }
 #panel-bus > .copy-hint{ order:14; }
-#panel-bus > .app-grid.cols4{ order:15; }
+#panel-bus > .app-grid.book5{ order:15; }
 .autoopen{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:-4px 2px 0; min-height:34px; }
 .autoopen[hidden]{ display:none !important; }
 .autoopen-cap{ font-size:14px; font-weight:700; color:var(--muted); letter-spacing:-.01em; white-space:nowrap; }
@@ -963,15 +965,7 @@ input:focus, input:focus-visible{ outline:none; }
 }
 .sub-link.is-naver{ background:var(--teal-soft); border-color:transparent; color:var(--accent-text); }
 .sub-link:active{ background:var(--field); }
-/* v43: 실시간 미지원 지하철역 접기/펼치기 버튼 (주변 정류장 [N곳 더]와 같은 결) */
-.sub-more{
-  width:100%; min-height:46px; padding:0 14px; border-radius:999px; border:1px solid var(--line);
-  background:var(--chip); color:var(--text); font-family:inherit; font-size:15px; font-weight:800;
-  letter-spacing:-.02em; white-space:nowrap; cursor:pointer;
-  display:inline-flex; align-items:center; justify-content:center; gap:4px;
-  transition:background .15s ease, transform .06s ease;
-}
-.sub-more:active{ background:var(--field); transform:scale(.99); }
+/* v49: 기존 풀폭 .sub-more 버튼은 헤더 인라인 .sub-more-inline 알약으로 이동(위 v49 블록) */
 
 /* ---------- v16: 노선 유형별 색상 배지 (실시간 버스 도착) · 배지 글자 대비 WCAG 4.5:1 이상 ----------
    버스 — 직행좌석·광역·급행 빨강 / 간선·좌석 파랑 / 지선·일반·농어촌 초록 / 마을 연두 / 순환 노랑(검정 글자) /
@@ -1192,6 +1186,69 @@ body.share-fs-lock{ overflow:hidden !important; }
 .share-sheet-btn{ display:inline-flex; align-items:center; justify-content:center; min-height:46px; border-radius:14px; border:0; background:var(--field); color:var(--text); font-family:inherit; font-size:15.5px; font-weight:800; letter-spacing:-.02em; text-decoration:none; cursor:pointer; }
 .share-sheet-btn.primary{ background:#2563EB; color:#FFFFFF; }
 .share-sheet-btn[hidden]{ display:none !important; }
+
+/* ---------- v49: 투명 3D 아이콘 (icons3d.webp 6×6 스프라이트 1장 · 네모 칸·배경 박스 없이 그림만) ---------- */
+[data-i3]{ background-color:transparent !important; background-image:url("icons3d.webp") !important; background-repeat:no-repeat !important; background-size:600% 600% !important; background-position:calc(var(--i3c) * 20%) calc(var(--i3r) * 20%) !important; }
+[data-i3="tab-car"]{--i3c:0;--i3r:0} [data-i3="tab-bus"]{--i3c:1;--i3r:0} [data-i3="tab-walk"]{--i3c:2;--i3r:0} [data-i3="tab-share"]{--i3c:3;--i3r:0} [data-i3="taxi"]{--i3c:4;--i3r:0}
+[data-i3="uber"]{--i3c:5;--i3r:0} [data-i3="intercity"]{--i3c:0;--i3r:1} [data-i3="ktx"]{--i3c:1;--i3r:1} [data-i3="srt"]{--i3c:2;--i3r:1} [data-i3="naverflight"]{--i3c:3;--i3r:1}
+[data-i3="skyscanner"]{--i3c:4;--i3r:1} [data-i3="koreanair"]{--i3c:5;--i3r:1} [data-i3="ferry-ksa"]{--i3c:0;--i3r:2} [data-i3="ferry-intl"]{--i3c:1;--i3r:2} [data-i3="socar"]{--i3c:2;--i3r:2}
+[data-i3="greencar"]{--i3c:3;--i3r:2} [data-i3="turucar"]{--i3c:4;--i3r:2} [data-i3="lotterental"]{--i3c:5;--i3r:2} [data-i3="skrental"]{--i3c:0;--i3r:3} [data-i3="carmoa"]{--i3c:1;--i3r:3}
+[data-i3="kakaot"]{--i3c:2;--i3r:3} [data-i3="tmoneygo"]{--i3c:3;--i3r:3} [data-i3="gcoo"]{--i3c:4;--i3r:3} [data-i3="beam"]{--i3c:5;--i3r:3} [data-i3="swing"]{--i3c:0;--i3r:4}
+[data-i3="ssingssing"]{--i3c:1;--i3r:4} [data-i3="kickgoing"]{--i3c:2;--i3r:4} [data-i3="deer"]{--i3c:3;--i3r:4} [data-i3="alpaca"]{--i3c:4;--i3r:4} [data-i3="elecle"]{--i3c:5;--i3r:4}
+[data-i3="everybike"]{--i3c:0;--i3r:5} [data-i3="ttareungi"]{--i3c:1;--i3r:5} [data-i3="tashu"]{--i3c:2;--i3r:5} [data-i3="nubija"]{--i3c:3;--i3r:5} [data-i3="eoulling"]{--i3c:4;--i3r:5}
+.badge[data-i3], .tab-ic[data-i3]{ background-color:transparent !important; border:none; border-radius:0; box-shadow:none; color:transparent; }
+.badge[data-i3] svg, .tab-ic[data-i3] svg{ display:none; }
+/* 상단 4탭 — 3D 아이콘 46px · 비활성은 살짝 톤다운(opacity .72 + grayscale .25), 활성 탭 100% 선명 */
+.tab{ min-height:86px; }
+.tab-ic[data-i3]{ width:46px; height:46px; opacity:.72; filter:grayscale(.25); transition:opacity .15s ease, filter .15s ease, transform .06s ease; }
+.tab.is-active .tab-ic[data-i3]{ opacity:1; filter:none; }
+/* 버튼 배지 — 칸 크기에 맞춘 3D 아이콘 크기 */
+.app-grid.cols5 .badge[data-i3]{ width:46px; height:46px; }
+.app-grid.cols5 .app{ gap:3px; min-height:88px; }
+.app-grid.cols6 .badge[data-i3]{ width:42px; height:42px; }
+.app-grid.cols6 .app{ gap:2px; min-height:76px; }
+/* v49: ‘바로 예매 · 호출’ 5열×2줄 (10개 · 빈칸 0) — 국내 여객선(KSA)·해외 배편(다이렉트페리) 추가 */
+.app-grid.book5{ display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:5px; }
+.app-grid.book5 .app{ flex-direction:column; justify-content:center; text-align:center; gap:3px; min-height:88px; padding:6px 1px 6px; border-radius:14px; min-width:0; }
+.app-grid.book5 .app-txt{ align-items:center; gap:0; min-width:0; max-width:100%; }
+.app-grid.book5 .app-name{ font-size:clamp(10px, 3.15vw, 13px); font-weight:800; letter-spacing:-.06em; white-space:nowrap; line-height:1.15; }
+.app-grid.book5 .app-sub{ font-size:clamp(8.5px, 2.55vw, 10.5px); font-weight:700; letter-spacing:-.04em; white-space:nowrap; line-height:1.1; }
+.app-grid.book5 .badge{ width:48px; height:48px; }
+/* 자주 쓰는 메뉴 · 순서 모달의 3D 배지 */
+.qf-grid .badge[data-i3]{ width:42px; height:42px; }
+.qf-grid .app{ min-height:88px; }
+.qf-chip .badge[data-i3]{ width:28px; height:28px; }
+.order-item .badge[data-i3]{ width:44px; height:44px; }
+.order-list.cols5 .order-item .badge[data-i3]{ width:40px; height:40px; }
+@media (max-width:359px){
+  .tab-ic[data-i3]{ width:42px; height:42px; }
+  .tab{ min-height:82px; }
+  .app-grid.cols5 .badge[data-i3]{ width:42px; height:42px; }
+  .app-grid.cols5 .app{ min-height:84px; }
+  .app-grid.cols6 .badge[data-i3]{ width:38px; height:38px; }
+  .app-grid.cols6 .app{ min-height:72px; }
+  .app-grid.book5{ gap:4px; }
+  .app-grid.book5 .badge{ width:44px; height:44px; }
+  .app-grid.book5 .app{ min-height:84px; }
+  .app-grid.book5 .app-name{ letter-spacing:-.07em; }
+  .qf-grid .badge[data-i3]{ width:38px; height:38px; }
+  .order-item .badge[data-i3]{ width:40px; height:40px; }
+  .order-list.cols5 .order-item .badge[data-i3]{ width:36px; height:36px; }
+}
+/* v49: 주변 지하철역 헤더 가운데 작은 [미지원 N곳 ▾] 인라인 알약 (기존 풀폭 ‘실시간 미지원 역 N곳 더 보기’ 버튼 줄 제거) */
+.sub-head-name{ white-space:nowrap; }
+.sub-more-inline{
+  flex:none; display:inline-flex; align-items:center; justify-content:center; gap:2px; height:26px; padding:0 9px; margin-left:2px;
+  border:1px solid var(--line); border-radius:999px; background:var(--chip); color:var(--sub);
+  font-family:inherit; font-size:11.5px; font-weight:800; letter-spacing:-.03em; line-height:1; white-space:nowrap; cursor:pointer;
+  transition:background .15s ease;
+}
+.sub-more-inline:active{ background:var(--field); }
+.sub-more-inline[aria-expanded="true"]{ background:var(--teal-soft); border-color:transparent; color:var(--accent-text); }
+@media (max-width:359px){
+  .sub-more-inline{ height:24px; padding:0 7px; margin-left:1px; font-size:10.5px; }
+  .sub-head .live-cap{ gap:4px; }
+}
 </style>
 </head>
 <body>
@@ -1262,6 +1319,7 @@ body.share-fs-lock{ overflow:hidden !important; }
   <symbol id="i-install" viewBox="0 0 24 24"><path d="M17 1.01 7 1c-1.1 0-2 .9-2 2v7h2V5h10v14H7v-3H5v5c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM10 15h4v-3h2.5L12 7.5 7.5 12H10v3z"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-4 4.9V19h3v2H8v-2h3v-3.1A5 5 0 0 1 7 11h2a3 3 0 0 0 6 0h2z"/></symbol>
   <symbol id="i-plane" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></symbol>
+  <symbol id="i-ship" viewBox="0 0 24 24"><path d="M12 3.2 8.6 6H10v4.2L4 12l1.3 5.2c1.6.6 3.3.9 5 .9 1.3 0 2.6-.2 3.8-.5l.9 2.4h-2v1.5h6V20h-2.2l-.9-2.5 3.1-.8L20 12l-6-1.8V6h1.4L12 3.2zM11 7h2v3.1l-2-.6V7zM3 21.2h4.6l.6-1.4H3v1.4zm13.4 0H21v-1.4h-4l-.6 1.4z"/></symbol>
   <symbol id="i-swap" viewBox="0 0 24 24"><path d="M8 20V5M8 5L4.6 8.4M8 5l3.4 3.4M16 4v15M16 19l-3.4-3.4M16 19l3.4-3.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></symbol>
 </svg>
@@ -1293,19 +1351,19 @@ body.share-fs-lock{ overflow:hidden !important; }
     </div>
     <nav class="tabs" role="tablist" aria-label="이동수단">
       <button id="tab-car" class="tab is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-car">
-        <span class="tab-ic"><svg class="ic" aria-hidden="true"><use href="#i-car"/></svg></span>
+        <span class="tab-ic" data-i3="tab-car"><svg class="ic" aria-hidden="true"><use href="#i-car"/></svg></span>
         <span class="tab-label">자동차</span>
       </button>
       <button id="tab-bus" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-bus">
-        <span class="tab-ic"><svg class="ic" aria-hidden="true"><use href="#i-bus"/></svg></span>
+        <span class="tab-ic" data-i3="tab-bus"><svg class="ic" aria-hidden="true"><use href="#i-bus"/></svg></span>
         <span class="tab-label">대중교통</span>
       </button>
       <button id="tab-walk" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-walk">
-        <span class="tab-ic"><svg class="ic" aria-hidden="true"><use href="#i-walk"/></svg></span>
+        <span class="tab-ic" data-i3="tab-walk"><svg class="ic" aria-hidden="true"><use href="#i-walk"/></svg></span>
         <span class="tab-label">도보·자전거</span>
       </button>
       <button id="tab-bike" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-bike">
-        <span class="tab-ic"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg></span>
+        <span class="tab-ic" data-i3="tab-share"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg></span>
         <span class="tab-label">공유이동</span>
       </button>
     </nav>
@@ -1406,16 +1464,18 @@ body.share-fs-lock{ overflow:hidden !important; }
       <!-- v48: 대중교통 탭 중복 지도 버튼 3개(네이버지도·카카오맵·구글맵) 제거 — 토글·주변 정류장·지하철역·바로 예매·호출 4×2는 그대로 -->
       <p class="sec-label"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg><span>바로 예매 · 호출</span></p>
       <p class="copy-hint"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>누르면 검색어 복사 · 앱에 붙여넣기</span></p>
-      <div class="app-grid cols4" aria-label="바로 예매 · 호출">
-        <a class="app kakao" data-transit-app="kakaotaxi" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-taxi"/></svg></span><span class="app-txt"><span class="app-name">택시</span><span class="app-sub">카카오 T</span></span></a>
+      <div class="app-grid book5" aria-label="바로 예매 · 호출">
+        <a class="app kakao" data-transit-app="kakaotaxi" href="#"><span class="badge" aria-hidden="true" data-i3="taxi"><svg class="ic"><use href="#i-taxi"/></svg></span><span class="app-txt"><span class="app-name">택시</span><span class="app-sub">카카오 T</span></span></a>
         <!-- v18: '티맵 택시'는 2021년 종료→우티→2024년 '우버 택시'로 통합됐고 TMAP 앱(com.skt.tmap.ku)은 내비 전용이라 버튼을 뺐습니다(우버 택시가 그 역할). -->
-        <a class="app uber" data-transit-app="uber" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-taxi"/></svg></span><span class="app-txt"><span class="app-name">우버</span><span class="app-sub">구 티맵</span></span></a>
-        <a class="app tmoneygo" data-transit-app="intercity" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bus"/></svg></span><span class="app-txt"><span class="app-name">고속·시외</span><span class="app-sub">티머니GO</span></span></a>
-        <a class="app korail" data-transit-app="korail" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-train"/></svg></span><span class="app-txt"><span class="app-name">KTX</span><span class="app-sub">코레일+</span></span></a>
-        <a class="app srail" data-transit-app="srt" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-train"/></svg></span><span class="app-txt"><span class="app-name">SRT</span><span class="app-sub">수서철도</span></span></a>
-        <a class="app naverflight" data-transit-app="naverflight" href="https://flight.naver.com/" target="_blank" rel="noopener"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-plane"/></svg></span><span class="app-txt"><span class="app-name">네이버 항공</span><span class="app-sub">항공권 검색</span></span></a>
-        <a class="app skyscanner" data-transit-app="skyscanner" href="https://www.skyscanner.co.kr/" target="_blank" rel="noopener"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-plane"/></svg></span><span class="app-txt"><span class="app-name">스카이스캐너</span><span class="app-sub">최저가 비교</span></span></a>
-        <a class="app koreanair" data-transit-app="koreanair" href="https://www.koreanair.com/" target="_blank" rel="noopener"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-plane"/></svg></span><span class="app-txt"><span class="app-name">대한항공</span><span class="app-sub">항공권 예매</span></span></a>
+        <a class="app uber" data-transit-app="uber" href="#"><span class="badge" aria-hidden="true" data-i3="uber"><svg class="ic"><use href="#i-taxi"/></svg></span><span class="app-txt"><span class="app-name">우버</span><span class="app-sub">구 티맵</span></span></a>
+        <a class="app tmoneygo" data-transit-app="intercity" href="#"><span class="badge" aria-hidden="true" data-i3="intercity"><svg class="ic"><use href="#i-bus"/></svg></span><span class="app-txt"><span class="app-name">고속·시외</span><span class="app-sub">티머니GO</span></span></a>
+        <a class="app korail" data-transit-app="korail" href="#"><span class="badge" aria-hidden="true" data-i3="ktx"><svg class="ic"><use href="#i-train"/></svg></span><span class="app-txt"><span class="app-name">KTX</span><span class="app-sub">코레일+</span></span></a>
+        <a class="app srail" data-transit-app="srt" href="#"><span class="badge" aria-hidden="true" data-i3="srt"><svg class="ic"><use href="#i-train"/></svg></span><span class="app-txt"><span class="app-name">SRT</span><span class="app-sub">수서철도</span></span></a>
+        <a class="app naverflight" data-transit-app="naverflight" href="https://flight.naver.com/" target="_blank" rel="noopener"><span class="badge" aria-hidden="true" data-i3="naverflight"><svg class="ic"><use href="#i-plane"/></svg></span><span class="app-txt"><span class="app-name">네이버 항공</span><span class="app-sub">항공권 검색</span></span></a>
+        <a class="app skyscanner" data-transit-app="skyscanner" href="https://www.skyscanner.co.kr/" target="_blank" rel="noopener"><span class="badge" aria-hidden="true" data-i3="skyscanner"><svg class="ic"><use href="#i-plane"/></svg></span><span class="app-txt"><span class="app-name">스카이스캐너</span><span class="app-sub">최저가 비교</span></span></a>
+        <a class="app koreanair" data-transit-app="koreanair" href="https://www.koreanair.com/" target="_blank" rel="noopener"><span class="badge" aria-hidden="true" data-i3="koreanair"><svg class="ic"><use href="#i-plane"/></svg></span><span class="app-txt"><span class="app-name">대한항공</span><span class="app-sub">항공권 예매</span></span></a>
+        <a class="app ksaferry" data-transit-app="ksaferry" href="https://island.theksa.co.kr/" target="_blank" rel="noopener"><span class="badge" aria-hidden="true" data-i3="ferry-ksa"><svg class="ic"><use href="#i-ship"/></svg></span><span class="app-txt"><span class="app-name">국내 여객선</span><span class="app-sub">KSA 예매</span></span></a>
+        <a class="app directferry" data-transit-app="directferry" href="https://www.directferries.co.kr/" target="_blank" rel="noopener"><span class="badge" aria-hidden="true" data-i3="ferry-intl"><svg class="ic"><use href="#i-ship"/></svg></span><span class="app-txt"><span class="app-name">해외 배편</span><span class="app-sub">다이렉트페리</span></span></a>
       </div>
     </section>
 
@@ -1447,31 +1507,31 @@ body.share-fs-lock{ overflow:hidden !important; }
       </div>
       <p class="sec-label lb"><svg class="ic" aria-hidden="true"><use href="#i-scooter"/></svg><span>공유자전거 · 전동킥보드</span><button id="bike-order-btn" class="sec-order-btn" type="button" aria-haspopup="dialog" aria-controls="tab-order-modal"><span aria-hidden="true">⇄</span> 순서</button></p>
       <div id="bike-grid" class="app-grid cols5 bike-a is-collapsed">
-        <a class="app kakao" data-bike-app="kakaot" href="#"><span class="badge" aria-hidden="true"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">카카오 T</span><span class="app-sub">자전거·킥</span></span></a>
-        <a class="app tmoneygo" data-bike-app="tmoneygo" href="#"><span class="badge" aria-hidden="true"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">티머니GO</span><span class="app-sub">자전거·킥</span></span></a>
-        <a class="app gcoo" data-bike-app="gcoo" href="#"><span class="badge" aria-hidden="true"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">지쿠</span><span class="app-sub">자전거·킥</span></span></a>
-        <a class="app beam" data-bike-app="beam" href="#"><span class="badge" aria-hidden="true"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">빔</span><span class="app-sub">자전거·킥</span></span></a>
-        <a class="app swing" data-bike-app="swing" href="#"><span class="badge" aria-hidden="true"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">스윙</span><span class="app-sub">자전거·킥</span></span></a>
-        <a class="app ssingssing" data-bike-app="ssingssing" href="#"><span class="badge" aria-hidden="true"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">씽씽</span><span class="app-sub">자전거·킥</span></span></a>
-        <a class="app elecle" data-bike-app="elecle" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">일레클</span><span class="app-sub">자전거</span></span></a>
-        <a class="app kickgoing" data-bike-app="kickgoing" href="#"><span class="badge" aria-hidden="true"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">킥고잉</span><span class="app-sub">자전거·킥</span></span></a>
-        <a class="app deer" data-bike-app="deer" href="#"><span class="badge" aria-hidden="true"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">디어</span><span class="app-sub">자전거·킥</span></span></a>
-        <a class="app ddareungi" data-bike-app="ttareungi" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">따릉이</span><span class="app-sub">서울</span></span></a>
-        <a class="app alpaca" data-bike-app="alpaca" href="#"><span class="badge" aria-hidden="true"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">알파카</span><span class="app-sub">자전거·킥</span></span></a>
-        <a class="app everybike long-name" data-bike-app="everybike" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">에브리바이크</span><span class="app-sub">자전거</span></span></a>
-        <a class="app tashu" data-bike-app="tashu" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">타슈</span><span class="app-sub">대전</span></span></a>
-        <a class="app nubija" data-bike-app="nubija" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">누비자</span><span class="app-sub">창원</span></span></a>
-        <a class="app eoulling" data-bike-app="eoulling" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">어울링</span><span class="app-sub">세종</span></span></a>
+        <a class="app kakao" data-bike-app="kakaot" href="#"><span class="badge" aria-hidden="true" data-i3="kakaot"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">카카오 T</span><span class="app-sub">자전거·킥</span></span></a>
+        <a class="app tmoneygo" data-bike-app="tmoneygo" href="#"><span class="badge" aria-hidden="true" data-i3="tmoneygo"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">티머니GO</span><span class="app-sub">자전거·킥</span></span></a>
+        <a class="app gcoo" data-bike-app="gcoo" href="#"><span class="badge" aria-hidden="true" data-i3="gcoo"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">지쿠</span><span class="app-sub">자전거·킥</span></span></a>
+        <a class="app beam" data-bike-app="beam" href="#"><span class="badge" aria-hidden="true" data-i3="beam"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">빔</span><span class="app-sub">자전거·킥</span></span></a>
+        <a class="app swing" data-bike-app="swing" href="#"><span class="badge" aria-hidden="true" data-i3="swing"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">스윙</span><span class="app-sub">자전거·킥</span></span></a>
+        <a class="app ssingssing" data-bike-app="ssingssing" href="#"><span class="badge" aria-hidden="true" data-i3="ssingssing"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">씽씽</span><span class="app-sub">자전거·킥</span></span></a>
+        <a class="app elecle" data-bike-app="elecle" href="#"><span class="badge" aria-hidden="true" data-i3="elecle"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">일레클</span><span class="app-sub">자전거</span></span></a>
+        <a class="app kickgoing" data-bike-app="kickgoing" href="#"><span class="badge" aria-hidden="true" data-i3="kickgoing"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">킥고잉</span><span class="app-sub">자전거·킥</span></span></a>
+        <a class="app deer" data-bike-app="deer" href="#"><span class="badge" aria-hidden="true" data-i3="deer"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">디어</span><span class="app-sub">자전거·킥</span></span></a>
+        <a class="app ddareungi" data-bike-app="ttareungi" href="#"><span class="badge" aria-hidden="true" data-i3="ttareungi"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">따릉이</span><span class="app-sub">서울</span></span></a>
+        <a class="app alpaca" data-bike-app="alpaca" href="#"><span class="badge" aria-hidden="true" data-i3="alpaca"><svg class="ic ic-both"><use href="#i-bikekick"/></svg></span><span class="app-txt"><span class="app-name">알파카</span><span class="app-sub">자전거·킥</span></span></a>
+        <a class="app everybike long-name" data-bike-app="everybike" href="#"><span class="badge" aria-hidden="true" data-i3="everybike"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">에브리바이크</span><span class="app-sub">자전거</span></span></a>
+        <a class="app tashu" data-bike-app="tashu" href="#"><span class="badge" aria-hidden="true" data-i3="tashu"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">타슈</span><span class="app-sub">대전</span></span></a>
+        <a class="app nubija" data-bike-app="nubija" href="#"><span class="badge" aria-hidden="true" data-i3="nubija"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">누비자</span><span class="app-sub">창원</span></span></a>
+        <a class="app eoulling" data-bike-app="eoulling" href="#"><span class="badge" aria-hidden="true" data-i3="eoulling"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">어울링</span><span class="app-sub">세종</span></span></a>
       </div>
       <button id="bike-more" class="bike-more" type="button" aria-expanded="false" aria-controls="bike-grid">다른 앱 10개 더 보기 ▾</button>
       <p class="sec-label lc"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span>카셰어링 · 렌터카</span><button id="rent-order-btn" class="sec-order-btn" type="button" aria-haspopup="dialog" aria-controls="tab-order-modal"><span aria-hidden="true">⇄</span> 순서</button></p>
       <div class="app-grid cols6 bike-b">
-        <a class="app socar" data-car-app="socar" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-car"/></svg></span><span class="app-txt"><span class="app-name">쏘카</span><span class="app-sub">카셰어링</span></span></a>
-        <a class="app greencar" data-car-app="greencar" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-car"/></svg></span><span class="app-txt"><span class="app-name">그린카</span><span class="app-sub">G car</span></span></a>
-        <a class="app turucar" data-car-app="turucar" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-car"/></svg></span><span class="app-txt"><span class="app-name">투루카</span><span class="app-sub">카셰어링·렌트</span></span></a>
-        <a class="app lotterental" data-car-app="lotterental" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-key"/></svg></span><span class="app-txt"><span class="app-name">롯데<wbr>렌터카</span><span class="app-sub">단기·장기 렌트</span></span></a>
-        <a class="app skrental" data-car-app="skrental" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-key"/></svg></span><span class="app-txt"><span class="app-name">SK<wbr>렌터카</span><span class="app-sub">단기·장기 렌트</span></span></a>
-        <a class="app carmoa" data-car-app="carmoa" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-compare"/></svg></span><span class="app-txt"><span class="app-name">카모아</span><span class="app-sub">렌터카 가격비교</span></span></a>
+        <a class="app socar" data-car-app="socar" href="#"><span class="badge" aria-hidden="true" data-i3="socar"><svg class="ic"><use href="#i-car"/></svg></span><span class="app-txt"><span class="app-name">쏘카</span><span class="app-sub">카셰어링</span></span></a>
+        <a class="app greencar" data-car-app="greencar" href="#"><span class="badge" aria-hidden="true" data-i3="greencar"><svg class="ic"><use href="#i-car"/></svg></span><span class="app-txt"><span class="app-name">그린카</span><span class="app-sub">G car</span></span></a>
+        <a class="app turucar" data-car-app="turucar" href="#"><span class="badge" aria-hidden="true" data-i3="turucar"><svg class="ic"><use href="#i-car"/></svg></span><span class="app-txt"><span class="app-name">투루카</span><span class="app-sub">카셰어링·렌트</span></span></a>
+        <a class="app lotterental" data-car-app="lotterental" href="#"><span class="badge" aria-hidden="true" data-i3="lotterental"><svg class="ic"><use href="#i-key"/></svg></span><span class="app-txt"><span class="app-name">롯데<wbr>렌터카</span><span class="app-sub">단기·장기 렌트</span></span></a>
+        <a class="app skrental" data-car-app="skrental" href="#"><span class="badge" aria-hidden="true" data-i3="skrental"><svg class="ic"><use href="#i-key"/></svg></span><span class="app-txt"><span class="app-name">SK<wbr>렌터카</span><span class="app-sub">단기·장기 렌트</span></span></a>
+        <a class="app carmoa" data-car-app="carmoa" href="#"><span class="badge" aria-hidden="true" data-i3="carmoa"><svg class="ic"><use href="#i-compare"/></svg></span><span class="app-txt"><span class="app-name">카모아</span><span class="app-sub">렌터카 가격비교</span></span></a>
       </div>
     </section>
 
@@ -1620,38 +1680,40 @@ body.share-fs-lock{ overflow:hidden !important; }
     naver:       { name: '네이버지도', sub: '자동차 길찾기',      cat: 'nav', kind: 'nav', brand: 'naver', icon: '#i-n' },
     kakao:       { name: '카카오내비', sub: '자동차 내비',      cat: 'nav', kind: 'nav', brand: 'kakao', icon: '#i-pin' },
     google:      { name: '구글맵',     sub: '해외 길찾기',        cat: 'nav', kind: 'nav', brand: 'google', icon: '#i-pin' },
-    kakaotaxi:   { name: '카카오 T',   pick: '카카오 T(택시)',    sub: '택시',           cat: 'transit', kind: 'transit', brand: 'kakao', icon: '#i-taxi' },
-    uber:        { name: '우버 택시',  sub: '구 티맵택시',        cat: 'transit', kind: 'transit', brand: 'uber', icon: '#i-taxi' },
-    intercity:   { name: '고속·시외',  pick: '고속·시외(티머니GO)', sub: '티머니GO',    cat: 'transit', kind: 'transit', brand: 'tmoneygo', icon: '#i-bus' },
-    korail:      { name: 'KTX',       pick: 'KTX(코레일+)',      sub: '코레일+',        cat: 'transit', kind: 'transit', brand: 'korail', icon: '#i-train' },
-    srt:         { name: 'SRT',       sub: '수서고속철도',        cat: 'transit', kind: 'transit', brand: 'srail', icon: '#i-train' },
-    naverflight: { name: '네이버 항공권', sub: '항공권 검색',     cat: 'transit', kind: 'transit', brand: 'naverflight', icon: '#i-plane' },
-    skyscanner:  { name: '스카이스캐너', sub: '최저가 비교',      cat: 'transit', kind: 'transit', brand: 'skyscanner', icon: '#i-plane' },
-    koreanair:   { name: '대한항공',   sub: '항공권 예매',        cat: 'transit', kind: 'transit', brand: 'koreanair', icon: '#i-plane' },
-    ttareungi:   { name: '따릉이',    sub: '서울 공공자전거',     cat: 'share', kind: 'bike', brand: 'ddareungi', icon: '#i-bike' },
-    gcoo:        { name: '지쿠',      sub: '자전거·킥보드',       cat: 'share', kind: 'bike', brand: 'gcoo', icon: '#i-bikekick' },
-    beam:        { name: '빔',        sub: '자전거·킥보드',        cat: 'share', kind: 'bike', brand: 'beam', icon: '#i-bikekick' },
-    swing:       { name: '스윙',      sub: '자전거·킥보드',        cat: 'share', kind: 'bike', brand: 'swing', icon: '#i-bikekick' },
-    elecle:      { name: '일레클',    pick: '일레클(쏘카일레클)', sub: '전기자전거',       cat: 'share', kind: 'bike', brand: 'elecle', icon: '#i-bike' },
-    tmoneygo:    { name: '티머니GO',  pick: '티머니GO(공유이동)', sub: '자전거·킥보드',     cat: 'share', kind: 'bike', brand: 'tmoneygo', icon: '#i-bikekick' },
-    ssingssing:  { name: '씽씽',      sub: '자전거·킥보드',        cat: 'share', kind: 'bike', brand: 'ssingssing', icon: '#i-bikekick' },
-    kickgoing:   { name: '킥고잉',    sub: '자전거·킥보드',        cat: 'share', kind: 'bike', brand: 'kickgoing', icon: '#i-bikekick' },
-    deer:        { name: '디어',      sub: '자전거·킥보드',        cat: 'share', kind: 'bike', brand: 'deer', icon: '#i-bikekick' },
-    alpaca:      { name: '알파카',    sub: '자전거·킥보드',        cat: 'share', kind: 'bike', brand: 'alpaca', icon: '#i-bikekick' },
-    everybike:   { name: '에브리바이크', sub: '공유자전거',        cat: 'share', kind: 'bike', brand: 'everybike', icon: '#i-bike' },
-    tashu:       { name: '타슈',      sub: '대전 공공자전거',     cat: 'share', kind: 'bike', brand: 'tashu', icon: '#i-bike' },
-    nubija:      { name: '누비자',    sub: '창원 공공자전거',     cat: 'share', kind: 'bike', brand: 'nubija', icon: '#i-bike' },
-    eoulling:    { name: '어울링',    sub: '세종 공공자전거',     cat: 'share', kind: 'bike', brand: 'eoulling', icon: '#i-bike' },
-    socar:       { name: '쏘카',      sub: '카셰어링',            cat: 'share', kind: 'car', brand: 'socar', icon: '#i-car' },
-    greencar:    { name: '그린카',    sub: 'G car',               cat: 'share', kind: 'car', brand: 'greencar', icon: '#i-car' },
-    turucar:     { name: '투루카',    sub: '카셰어링·렌트',       cat: 'share', kind: 'car', brand: 'turucar', icon: '#i-car' },
-    lotterental: { name: '롯데렌터카', sub: '단기·장기 렌트',     cat: 'share', kind: 'car', brand: 'lotterental', icon: '#i-key' },
-    skrental:    { name: 'SK렌터카',  sub: '단기·장기 렌트',      cat: 'share', kind: 'car', brand: 'skrental', icon: '#i-key' },
-    carmoa:      { name: '카모아',    sub: '렌터카 가격비교',     cat: 'share', kind: 'car', brand: 'carmoa', icon: '#i-compare' },
+    kakaotaxi:   { name: '카카오 T',   pick: '카카오 T(택시)',    sub: '택시',           cat: 'transit', kind: 'transit', brand: 'kakao', icon: '#i-taxi' , i3: 'taxi' },
+    uber:        { name: '우버 택시',  sub: '구 티맵택시',        cat: 'transit', kind: 'transit', brand: 'uber', icon: '#i-taxi' , i3: 'uber' },
+    intercity:   { name: '고속·시외',  pick: '고속·시외(티머니GO)', sub: '티머니GO',    cat: 'transit', kind: 'transit', brand: 'tmoneygo', icon: '#i-bus' , i3: 'intercity' },
+    korail:      { name: 'KTX',       pick: 'KTX(코레일+)',      sub: '코레일+',        cat: 'transit', kind: 'transit', brand: 'korail', icon: '#i-train' , i3: 'ktx' },
+    srt:         { name: 'SRT',       sub: '수서고속철도',        cat: 'transit', kind: 'transit', brand: 'srail', icon: '#i-train' , i3: 'srt' },
+    naverflight: { name: '네이버 항공권', sub: '항공권 검색',     cat: 'transit', kind: 'transit', brand: 'naverflight', icon: '#i-plane' , i3: 'naverflight' },
+    skyscanner:  { name: '스카이스캐너', sub: '최저가 비교',      cat: 'transit', kind: 'transit', brand: 'skyscanner', icon: '#i-plane' , i3: 'skyscanner' },
+    koreanair:   { name: '대한항공',   sub: '항공권 예매',        cat: 'transit', kind: 'transit', brand: 'koreanair', icon: '#i-plane' , i3: 'koreanair' },
+    ksaferry:    { name: '국내 여객선', sub: 'KSA 여객선예매',    cat: 'transit', kind: 'transit', brand: 'ksaferry', icon: '#i-ship', i3: 'ferry-ksa' },
+    directferry: { name: '해외 배편',   sub: '다이렉트페리',      cat: 'transit', kind: 'transit', brand: 'directferry', icon: '#i-ship', i3: 'ferry-intl' },
+    ttareungi:   { name: '따릉이',    sub: '서울 공공자전거',     cat: 'share', kind: 'bike', brand: 'ddareungi', icon: '#i-bike' , i3: 'ttareungi' },
+    gcoo:        { name: '지쿠',      sub: '자전거·킥보드',       cat: 'share', kind: 'bike', brand: 'gcoo', icon: '#i-bikekick' , i3: 'gcoo' },
+    beam:        { name: '빔',        sub: '자전거·킥보드',        cat: 'share', kind: 'bike', brand: 'beam', icon: '#i-bikekick' , i3: 'beam' },
+    swing:       { name: '스윙',      sub: '자전거·킥보드',        cat: 'share', kind: 'bike', brand: 'swing', icon: '#i-bikekick' , i3: 'swing' },
+    elecle:      { name: '일레클',    pick: '일레클(쏘카일레클)', sub: '전기자전거',       cat: 'share', kind: 'bike', brand: 'elecle', icon: '#i-bike' , i3: 'elecle' },
+    tmoneygo:    { name: '티머니GO',  pick: '티머니GO(공유이동)', sub: '자전거·킥보드',     cat: 'share', kind: 'bike', brand: 'tmoneygo', icon: '#i-bikekick' , i3: 'tmoneygo' },
+    ssingssing:  { name: '씽씽',      sub: '자전거·킥보드',        cat: 'share', kind: 'bike', brand: 'ssingssing', icon: '#i-bikekick' , i3: 'ssingssing' },
+    kickgoing:   { name: '킥고잉',    sub: '자전거·킥보드',        cat: 'share', kind: 'bike', brand: 'kickgoing', icon: '#i-bikekick' , i3: 'kickgoing' },
+    deer:        { name: '디어',      sub: '자전거·킥보드',        cat: 'share', kind: 'bike', brand: 'deer', icon: '#i-bikekick' , i3: 'deer' },
+    alpaca:      { name: '알파카',    sub: '자전거·킥보드',        cat: 'share', kind: 'bike', brand: 'alpaca', icon: '#i-bikekick' , i3: 'alpaca' },
+    everybike:   { name: '에브리바이크', sub: '공유자전거',        cat: 'share', kind: 'bike', brand: 'everybike', icon: '#i-bike' , i3: 'everybike' },
+    tashu:       { name: '타슈',      sub: '대전 공공자전거',     cat: 'share', kind: 'bike', brand: 'tashu', icon: '#i-bike' , i3: 'tashu' },
+    nubija:      { name: '누비자',    sub: '창원 공공자전거',     cat: 'share', kind: 'bike', brand: 'nubija', icon: '#i-bike' , i3: 'nubija' },
+    eoulling:    { name: '어울링',    sub: '세종 공공자전거',     cat: 'share', kind: 'bike', brand: 'eoulling', icon: '#i-bike' , i3: 'eoulling' },
+    socar:       { name: '쏘카',      sub: '카셰어링',            cat: 'share', kind: 'car', brand: 'socar', icon: '#i-car' , i3: 'socar' },
+    greencar:    { name: '그린카',    sub: 'G car',               cat: 'share', kind: 'car', brand: 'greencar', icon: '#i-car' , i3: 'greencar' },
+    turucar:     { name: '투루카',    sub: '카셰어링·렌트',       cat: 'share', kind: 'car', brand: 'turucar', icon: '#i-car' , i3: 'turucar' },
+    lotterental: { name: '롯데렌터카', sub: '단기·장기 렌트',     cat: 'share', kind: 'car', brand: 'lotterental', icon: '#i-key' , i3: 'lotterental' },
+    skrental:    { name: 'SK렌터카',  sub: '단기·장기 렌트',      cat: 'share', kind: 'car', brand: 'skrental', icon: '#i-key' , i3: 'skrental' },
+    carmoa:      { name: '카모아',    sub: '렌터카 가격비교',     cat: 'share', kind: 'car', brand: 'carmoa', icon: '#i-compare' , i3: 'carmoa' },
     nearby:      { name: '내 주변 정류장', pick: '내 주변 정류장', sub: '대중교통 탭', cat: 'etc', kind: 'nearby', brand: 'q-nearby', icon: '#i-pin' }
   };
   var QF_ORDER = ['naver', 'tmap', 'kakao', 'google',
-    'kakaotaxi', 'uber', 'intercity', 'korail', 'srt', 'naverflight', 'skyscanner', 'koreanair',
+    'kakaotaxi', 'uber', 'intercity', 'korail', 'srt', 'naverflight', 'skyscanner', 'koreanair', 'ksaferry', 'directferry',
     'ttareungi', 'tmoneygo', 'gcoo', 'beam', 'swing', 'elecle', 'ssingssing', 'kickgoing', 'deer', 'alpaca', 'everybike', 'tashu', 'nubija', 'eoulling',
     'socar', 'greencar', 'turucar', 'lotterental', 'skrental', 'carmoa',
     'nearby'];
@@ -2831,9 +2893,16 @@ body.share-fs-lock{ overflow:hidden !important; }
         Array.prototype.forEach.call(src.classList, function(c){ if (c !== 'app' && c !== 'qf-app') b.classList.add(c); });
         var badge = mkEl('span', 'badge');
         badge.setAttribute('aria-hidden', 'true');
-        var useEl = src.querySelector('.badge svg use');
-        var useHref = useEl ? useEl.getAttribute('href') : '#i-car';
-        badge.innerHTML = '<svg class="' + (useHref === '#i-bikekick' ? 'ic ic-both' : 'ic') + '"><use href="' + useHref + '"/></svg>';   /* v47: 자전거+킥보드 겸용은 ic-both */
+        var srcBadge = src.querySelector('.badge');
+        var srcI3 = srcBadge && srcBadge.dataset ? srcBadge.dataset.i3 : '';
+        if (srcI3){
+          /* v49: 원본 버튼이 투명 3D 아이콘이면 그대로 복사 */
+          badge.dataset.i3 = srcI3;
+        } else {
+          var useEl = src.querySelector('.badge svg use');
+          var useHref = useEl ? useEl.getAttribute('href') : '#i-car';
+          badge.innerHTML = '<svg class="' + (useHref === '#i-bikekick' ? 'ic ic-both' : 'ic') + '"><use href="' + useHref + '"/></svg>';   /* v47: 자전거+킥보드 겸용은 ic-both */
+        }
         b.appendChild(badge);
       }
     } else {
@@ -2926,6 +2995,8 @@ body.share-fs-lock{ overflow:hidden !important; }
   function buildQfBadge(item){
     var b = mkEl('span', 'badge');
     b.setAttribute('aria-hidden', 'true');
+    /* v49: 투명 3D 아이콘(i3)이 있으면 스프라이트 배경으로 그 그림만 (네모 칸 없음) */
+    if (item.i3){ b.dataset.i3 = item.i3; return b; }
     /* v47: 자전거+킥보드 겸용 아이콘(#i-bikekick)은 가로로 긴 2종 아이콘 — ic-both 클래스로 크기를 따로 맞춤 */
     b.innerHTML = '<svg class="' + (item.icon === '#i-bikekick' ? 'ic ic-both' : 'ic') + '"><use href="' + item.icon + '"/></svg>';
     return b;
@@ -6038,10 +6109,31 @@ body.share-fs-lock{ overflow:hidden !important; }
     subLiveEl.hidden = false;
     subLiveEl.innerHTML = '';
     cacheSubCountdown();
+    /* v49: 실시간 미지원 역은 기본 화면에 가장 가까운 1곳만 보이고, 나머지 수는 헤더 가운데 작은 [미지원 N곳 ▾] 인라인 알약으로 */
+    var subStations = subLive.stations || [];
+    var unsupportedCount = 0, firstUnsupportedKey = '';
+    subStations.forEach(function(st){
+      if (!subStationUnsupported(st)) return;
+      unsupportedCount++;
+      if (!firstUnsupportedKey) firstUnsupportedKey = st.key;
+    });
+    var hiddenUnsupported = 0;
+    subStations.forEach(function(st){
+      if (subStationUnsupported(st) && !subLive.subExpanded && st.key !== firstUnsupportedKey && st.key !== subLive.openKey) hiddenUnsupported++;
+    });
+    var showSubMore = subLive.status === 'ok' && unsupportedCount > 1;
     var head = mkEl('div', 'live-head sub-head');
     var cap = mkEl('span', 'live-cap');
     cap.appendChild(iconSpan('sub-head-ic', '#i-train'));
-    cap.appendChild(mkEl('span', '', '주변 지하철역'));
+    cap.appendChild(mkEl('span', 'sub-head-name', '주변 지하철역'));
+    if (showSubMore){
+      var moreSub = mkEl('button', 'sub-more-inline', subLive.subExpanded ? '접기 ▴' : ('미지원 ' + hiddenUnsupported + '곳 ▾'));
+      moreSub.type = 'button';
+      moreSub.setAttribute('aria-expanded', String(!!subLive.subExpanded));
+      moreSub.setAttribute('aria-label', subLive.subExpanded ? '실시간 미지원 지하철역 접기' : ('실시간 미지원 지하철역 ' + hiddenUnsupported + '곳 더 보기'));
+      moreSub.addEventListener('click', function(e){ e.stopPropagation(); toggleSubMore(); });
+      cap.appendChild(moreSub);
+    }
     head.appendChild(cap);
     var tools = mkEl('span', 'live-tools');
     var syncBtn = mkEl('button', 'live-sync' + (subSync.on ? '' : ' is-off'));
@@ -6077,18 +6169,10 @@ body.share-fs-lock{ overflow:hidden !important; }
       subLiveEl.appendChild(mkEl('p', 'stop-note', '주변 3km 안에 지하철역이 없어요 · 아래 지도 앱으로 확인'));
       return;
     }
-    var subStations = subLive.stations || [];
-    /* v43: 실시간 미지원 역은 기본 화면에 가장 가까운 1곳만 보이고, 나머지는 아래 펼치기 버튼으로 */
-    var unsupportedCount = 0, firstUnsupportedKey = '';
-    subStations.forEach(function(st){
-      if (!subStationUnsupported(st)) return;
-      unsupportedCount++;
-      if (!firstUnsupportedKey) firstUnsupportedKey = st.key;
-    });
-    var hiddenUnsupported = 0;
+    /* v43: 실시간 미지원 역은 기본 화면에 가장 가까운 1곳만 보이고, 나머지는 헤더 [미지원 N곳 ▾] 알약으로 펼침 */
     subStations.forEach(function(st){
       var isUn = subStationUnsupported(st);
-      if (isUn && !subLive.subExpanded && st.key !== firstUnsupportedKey && st.key !== subLive.openKey){ hiddenUnsupported++; return; }
+      if (isUn && !subLive.subExpanded && st.key !== firstUnsupportedKey && st.key !== subLive.openKey){ return; }
       var item = mkEl('div', 'sub-item');
       var open = subLive.openKey === st.key;
       var card = mkEl('div', 'stop-card sub-card' + (open ? ' is-open' : ''));
@@ -6115,14 +6199,6 @@ body.share-fs-lock{ overflow:hidden !important; }
       if (open) item.appendChild(buildSubPanel(st));
       subLiveEl.appendChild(item);
     });
-    if (unsupportedCount > 1){
-      var moreSub = mkEl('button', 'sub-more', subLive.subExpanded ? '접기 ▴' : ('실시간 미지원 역 ' + hiddenUnsupported + '곳 더 보기 ▾'));
-      moreSub.type = 'button';
-      moreSub.setAttribute('aria-expanded', String(!!subLive.subExpanded));
-      moreSub.setAttribute('aria-label', subLive.subExpanded ? '실시간 미지원 지하철역 접기' : ('실시간 미지원 지하철역 ' + hiddenUnsupported + '곳 더 보기'));
-      moreSub.addEventListener('click', function(e){ e.stopPropagation(); toggleSubMore(); });
-      subLiveEl.appendChild(moreSub);
-    }
     cacheSubCountdown();
   }
 
