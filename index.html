@@ -178,7 +178,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 .panel > .copy-hint{ order:12; }
 #panel-bus > .app-grid.cols4{ order:13; }
 /* v23: 대중교통 탭 — 추천 경로(#bus-routes) 제거 · 요약 바 → 내 주변 정류장 → 실시간 버스·주변 정류장 →
-   [대중교통 길찾기 | 정류장·도착 검색] 토글 → 기본 지도 앱 3버튼 → 바로 예매·호출 순서.
+   [대중교통 길찾기 | 정류장·도착지 정류장 검색] 토글 → 기본 지도 앱 3버튼 → 바로 예매·호출 순서.
    후보 목록([다른 후보])을 펼치면 .cands(order 5)가 검색창 바로 아래, 정류장은 그 아래로 이어집니다. */
 .panel > .cand-bar{ order:6; }
 #panel-bus > .cand-bar{ order:4; }
@@ -191,6 +191,8 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 /* v12: 대중교통 탭 높이 컴팩트 — 첫 화면에 주변 정류장과 길찾기 버튼이 함께 들어오도록 */
 #panel-bus > .seg{ padding:2px; }
 #panel-bus > .seg .seg-btn{ min-height:42px; }
+/* v24: ‘정류장·도착지 정류장 검색’ 라벨이 360~390px에서도 한 줄에 들어오도록 크기·자간 조정 */
+#panel-bus > .seg .seg-btn{ font-size:clamp(12.5px, 3.3vw, 14.5px); letter-spacing:-.03em; padding:0 2px; }
 #panel-bus > .nearby{ min-height:44px; }
 #panel-bus > .bus-live{ gap:5px; }
 #panel-bus > .route-grid .app{ min-height:72px; padding:6px 4px 5px; gap:4px; }
@@ -921,7 +923,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       <div id="bus-cands" class="cands" hidden></div>
       <div class="seg" role="group" aria-label="대중교통 탭 방식">
         <button id="bus-mode-route" class="seg-btn is-on" type="button" aria-pressed="true">대중교통 길찾기</button>
-        <button id="bus-mode-stop" class="seg-btn" type="button" aria-pressed="false">정류장·도착 검색</button>
+        <button id="bus-mode-stop" class="seg-btn" type="button" aria-pressed="false">정류장·도착지 정류장 검색</button>
       </div>
       <button id="btn-nearby" class="nearby" type="button"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span class="nearby-label">내 주변 정류장</span></button>
       <p id="bus-status" class="status is-empty" aria-live="polite"></p>
@@ -2508,7 +2510,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   /* ---------- v22: 도착지 확정 직후 네이버지도 앱 길찾기로 직행 ----------
      · 자동완성 항목 선택 · 후보 선택 · 검색 제출(좌표 확정 직후) 때만 사용자 액션 1회당 1번 이동합니다.
      · 새로고침·탭 전환·위치 재측정 등에서는 절대 자동으로 열리지 않습니다.
-     · 대중교통 ‘정류장·도착 검색’ 모드(bus stop)에서는 튕기지 않습니다.
+     · 대중교통 ‘정류장·도착지 정류장 검색’ 모드(bus stop)에서는 튕기지 않습니다.
      · 검증용 전역: window.naverAutoOpen = { enabled, count, last, log, hook }
        (hook 함수를 넣으면 실제 이동 대신 그 함수를 url과 함께 호출) */
   var naverJump = { enabled: true, count: 0, last: '', log: [], hook: null, token: 0 };
@@ -2734,7 +2736,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       setLinks(busEls, sl);
       Object.keys(busEls).forEach(function(k){
         var sub = busEls[k].querySelector('.app-sub');
-        if (sub) sub.textContent = (k === 'google') ? '해외 길찾기' : '정류장·도착 검색';
+        if (sub) sub.textContent = (k === 'google') ? '해외 길찾기' : '정류장·도착지 정류장 검색';
       });
     } else {
       setLinks(busEls, q ? transitLinks(q, place) : null);
@@ -3895,7 +3897,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     }).catch(function(){
       state.busMode = 'stop';
       state.busNearby = null;
-      notices.bus = '위치를 확인할 수 없어 ‘정류장·도착 검색’으로 검색합니다. 위치 권한을 허용하면 내 주변으로 찾습니다.';
+      notices.bus = '위치를 확인할 수 없어 ‘정류장·도착지 정류장 검색’으로 검색합니다. 위치 권한을 허용하면 내 주변으로 찾습니다.';
       nearLabelEl.textContent = old;
       resetBusLive('', '');
       refresh();
