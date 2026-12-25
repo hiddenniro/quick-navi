@@ -664,6 +664,77 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 }
 .toast.is-on{ opacity:1; transform:translateY(0); }
 
+/* ---------- v17: ★ 자주 쓰는 메뉴 (메인 화면 공통 하단 · 사용자가 고른 앱 최대 6개) ---------- */
+.qfavs{ order:20; display:flex; flex-direction:column; gap:8px; margin-top:4px; }
+.qf-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 4px; }
+.qf-title{ margin:0; display:flex; align-items:center; gap:5px; font-size:15.5px; font-weight:900; color:var(--teal-deep); letter-spacing:-.02em; line-height:1.25; }
+.qf-title .qf-star{ color:#F2A100; font-size:16px; line-height:1; }
+.qf-actions{ display:inline-flex; align-items:center; gap:6px; }
+.qf-add, .qf-order{
+  display:inline-flex; align-items:center; justify-content:center; gap:3px; min-height:34px; padding:0 12px;
+  border-radius:999px; border:1.5px solid var(--line); background:var(--teal-soft-2);
+  color:var(--teal-deep); font-family:inherit; font-size:13.5px; font-weight:800; letter-spacing:-.02em; cursor:pointer;
+  white-space:nowrap;
+}
+.qf-add{ border-color:var(--teal); background:var(--teal-soft); }
+.qf-add:active, .qf-order:active{ filter:brightness(.97); }
+.qf-add[hidden], .qf-order[hidden]{ display:none !important; }
+.qf-empty{
+  width:100%; min-height:56px; padding:8px 12px; display:flex; align-items:center; justify-content:center; gap:6px;
+  border-radius:18px; border:1.8px dashed var(--scroll); background:var(--teal-soft-2);
+  color:var(--teal-deep); font-family:inherit; font-size:15.5px; font-weight:800; letter-spacing:-.02em;
+  cursor:pointer; transition:background .15s ease, transform .06s ease;
+}
+.qf-empty:active{ background:var(--teal-soft); transform:scale(.99); }
+.qf-empty[hidden]{ display:none !important; }
+.qf-grid{ gap:8px; }
+.qf-grid[hidden]{ display:none !important; }
+.qf-grid .app{ min-height:80px; padding:8px 3px 7px; gap:4px; }
+.qf-grid .badge{ width:31px; height:31px; border-radius:10px; }
+.qf-grid .badge .ic{ width:19px; height:19px; }
+.qf-grid .app-name{ font-size:14px; letter-spacing:-.05em; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+.qf-grid .app-sub{ font-size:11px; line-height:1.15; }
+.q-nearby .badge{ background:linear-gradient(150deg, var(--tab-on-a), var(--teal-2)); color:#fff; }
+/* 자주 쓰는 메뉴 고르기 시트 */
+.qf-sheet{ gap:10px; max-height:calc(100vh - 24px); }
+.qf-desc{ margin:-4px 0 0; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14px; font-weight:700; line-height:1.4; color:var(--sub); word-break:keep-all; }
+.qf-count{ flex:none; font-size:13px; font-weight:900; color:var(--teal-deep); background:var(--teal-soft); border-radius:999px; padding:3px 10px; white-space:nowrap; }
+.qf-pick{ display:flex; flex-direction:column; gap:7px; overflow-y:auto; min-height:0; padding:0 2px 2px 0; scrollbar-width:thin; scrollbar-color:var(--scroll) transparent; }
+.qf-pick::-webkit-scrollbar{ width:6px; }
+.qf-pick::-webkit-scrollbar-track{ background:transparent; }
+.qf-pick::-webkit-scrollbar-thumb{ background:var(--scroll); border-radius:999px; }
+.qf-cat{ margin:5px 2px 0; font-size:14px; font-weight:900; color:var(--teal-deep); letter-spacing:-.01em; line-height:1.2; }
+.qf-cat:first-child{ margin-top:0; }
+.qf-chips{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:7px; }
+.qf-chips.single{ grid-template-columns:1fr; }
+.qf-chip{
+  display:flex; align-items:center; gap:5px; min-height:54px; padding:6px 7px; min-width:0;
+  border-radius:14px; border:1.8px solid var(--line); background:var(--card); color:var(--text);
+  font-family:inherit; font-size:14px; font-weight:800; letter-spacing:-.03em; text-align:left; cursor:pointer;
+  transition:border-color .12s ease, background .12s ease, transform .06s ease;
+}
+.qf-chip:active{ transform:scale(.985); }
+.qf-chip .badge{ width:26px; height:26px; border-radius:8px; }
+.qf-chip .badge .ic{ width:16px; height:16px; }
+.qf-chip-txt{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.qf-chip-name{ display:block; font-size:14px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.qf-chip-sub{ display:block; font-size:11px; font-weight:700; line-height:1.15; color:var(--sub); white-space:normal; word-break:keep-all; overflow-wrap:anywhere; }
+.qf-chip.is-on .qf-chip-sub{ color:var(--teal-deep); }
+.qf-check{ flex:none; width:20px; height:20px; border-radius:50%; border:1.6px solid var(--scroll); display:grid; place-items:center; font-size:12px; font-weight:900; color:transparent; line-height:1; }
+.qf-chip.is-on{ border-color:var(--teal); background:var(--teal-soft); color:var(--teal-deep); }
+.qf-chip.is-on .qf-check{ background:var(--teal); border-color:var(--teal); color:#fff; }
+@media (prefers-color-scheme: dark){
+  .qf-title .qf-star{ color:#FFC84A; }
+  .qf-chip.is-on .qf-check{ color:#062321; }
+}
+@media (max-width:359px){
+  .qf-grid .app-name{ font-size:13px; }
+  .qf-grid .app-sub{ font-size:10.5px; }
+  .qf-chip{ font-size:13px; padding:6px 6px; gap:6px; }
+  .qf-chip-name{ font-size:13px; }
+  .qf-chip-sub{ font-size:10.5px; }
+}
+
 @media (max-width:359px){
   .hero-title{ font-size:26px; }
   .app{ gap:8px; padding:9px 9px; }
@@ -899,6 +970,19 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
         <a class="app carmoa" data-car-app="carmoa" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-compare"/></svg></span><span class="app-txt"><span class="app-name">카모아</span><span class="app-sub">렌터카 가격비교</span></span></a>
       </div>
     </section>
+
+    <!-- v17: ★ 자주 쓰는 메뉴 — 모든 탭 공통 하단, 사용자가 고른 앱 최대 6개 (localStorage qn_qfavs_v1) -->
+    <section id="quick-favs" class="qfavs" aria-label="자주 쓰는 메뉴">
+      <div class="qf-head">
+        <p class="qf-title"><span class="qf-star" aria-hidden="true">★</span><span>자주 쓰는 메뉴</span></p>
+        <span class="qf-actions">
+          <button id="qf-order" class="qf-order" type="button" aria-haspopup="dialog" aria-controls="tab-order-modal" hidden><span aria-hidden="true">⇄</span> 순서</button>
+          <button id="qf-edit" class="qf-add" type="button" aria-haspopup="dialog" aria-controls="qf-modal">+ 추가</button>
+        </span>
+      </div>
+      <div id="qf-grid" class="app-grid cols3 qf-grid" hidden></div>
+      <button id="qf-empty" class="qf-empty" type="button" aria-haspopup="dialog" aria-controls="qf-modal"><span aria-hidden="true">+</span> 자주 쓰는 메뉴 추가하기</button>
+    </section>
     <noscript><p class="note">이 페이지는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>
   </main>
 </div>
@@ -923,6 +1007,15 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     <button id="tab-order-done" class="install-close" type="button">완료</button>
   </div>
 </div>
+<!-- v17: 자주 쓰는 메뉴 고르기 시트 -->
+<div id="qf-modal" class="install-modal" role="dialog" aria-modal="true" aria-labelledby="qf-modal-title" hidden>
+  <div class="install-sheet qf-sheet">
+    <p id="qf-modal-title" class="install-title">자주 쓰는 메뉴 고르기</p>
+    <p class="qf-desc"><span>자주 쓰는 앱을 눌러 고르세요 · 최대 6개</span><span id="qf-count" class="qf-count">0 / 6</span></p>
+    <div id="qf-pick" class="qf-pick"></div>
+    <button id="qf-done" class="install-close" type="button">완료</button>
+  </div>
+</div>
 <script>
 (function(){
   'use strict';
@@ -938,6 +1031,49 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   var DEFAULT_FAVS = ['수원역', '강남역', '서울역'];
   var MAX_FAVS = 20;
   var MAX_CACHE = 200;
+  /* v17: ★ 자주 쓰는 메뉴 — 기존에 검증된 앱 버튼·딥링크를 그대로 재사용해 최대 6개까지 홈 하단에 고정합니다.
+     저장 키 qn_qfavs_v1은 '자주 가는 곳' 검색어(qn_favs_v1)와 별도입니다(같은 키를 쓰면 검색어 저장분을 덮어씀). */
+  var QFAV_KEY = 'qn_qfavs_v1';
+  var QFAV_MAX = 6;
+  var QFAV_CATS = [
+    { key: 'nav', label: '길찾기' },
+    { key: 'transit', label: '택시·예매·항공' },
+    { key: 'share', label: '공유이동·렌터카' },
+    { key: 'etc', label: '기타' }
+  ];
+  /* kind: nav = mapClick('car', …) · transit = 예매·호출(목적지 자동 복사+토스트) · bike/car = intent 링크 그대로 · nearby = 대중교통 탭으로 이동 */
+  var QF_ITEMS = {
+    tmap:        { name: '티맵',      pick: '티맵(내비)',         sub: '자동차 내비',    cat: 'nav', kind: 'nav', brand: 'tmap', icon: '#i-nav' },
+    naver:       { name: '네이버지도', sub: '자동차 길찾기',      cat: 'nav', kind: 'nav', brand: 'naver', icon: '#i-n' },
+    kakao:       { name: '카카오맵',   sub: '자동차 길찾기',      cat: 'nav', kind: 'nav', brand: 'kakao', icon: '#i-pin' },
+    google:      { name: '구글맵',     sub: '자동차 길찾기',      cat: 'nav', kind: 'nav', brand: 'google', icon: '#i-pin' },
+    kakaotaxi:   { name: '카카오 T',   pick: '카카오 T(택시)',    sub: '택시',           cat: 'transit', kind: 'transit', brand: 'kakao', icon: '#i-taxi' },
+    uber:        { name: '우버 택시',  sub: 'Uber',               cat: 'transit', kind: 'transit', brand: 'uber', icon: '#i-taxi' },
+    tmapTaxi:    { name: '티맵 택시',  sub: 'TMAP',               cat: 'transit', kind: 'transit', brand: 'tmap', icon: '#i-taxi' },
+    intercity:   { name: '고속·시외',  pick: '고속·시외(티머니GO)', sub: '티머니GO',    cat: 'transit', kind: 'transit', brand: 'tmoneygo', icon: '#i-bus' },
+    korail:      { name: 'KTX',       pick: 'KTX(코레일+)',      sub: '코레일+',        cat: 'transit', kind: 'transit', brand: 'korail', icon: '#i-train' },
+    srt:         { name: 'SRT',       sub: '수서고속철도',        cat: 'transit', kind: 'transit', brand: 'srail', icon: '#i-train' },
+    naverflight: { name: '네이버 항공권', sub: '항공권 검색',     cat: 'transit', kind: 'transit', brand: 'naverflight', icon: '#i-plane' },
+    skyscanner:  { name: '스카이스캐너', sub: '최저가 비교',      cat: 'transit', kind: 'transit', brand: 'skyscanner', icon: '#i-plane' },
+    koreanair:   { name: '대한항공',   sub: '항공권 예매',        cat: 'transit', kind: 'transit', brand: 'koreanair', icon: '#i-plane' },
+    ttareungi:   { name: '따릉이',    sub: '서울 공공자전거',     cat: 'share', kind: 'bike', brand: 'ddareungi', icon: '#i-bike' },
+    gcoo:        { name: '지쿠',      sub: '전동자전거·킥보드',   cat: 'share', kind: 'bike', brand: 'gcoo', icon: '#i-scooter' },
+    beam:        { name: '빔',        sub: '전동킥보드',          cat: 'share', kind: 'bike', brand: 'beam', icon: '#i-scooter' },
+    swing:       { name: '스윙',      sub: '전동킥보드',          cat: 'share', kind: 'bike', brand: 'swing', icon: '#i-scooter' },
+    elecle:      { name: '일레클',    pick: '일레클(쏘카일레클)', sub: '전기자전거',       cat: 'share', kind: 'bike', brand: 'elecle', icon: '#i-bike' },
+    socar:       { name: '쏘카',      sub: '카셰어링',            cat: 'share', kind: 'car', brand: 'socar', icon: '#i-car' },
+    greencar:    { name: '그린카',    sub: 'G car',               cat: 'share', kind: 'car', brand: 'greencar', icon: '#i-car' },
+    turucar:     { name: '투루카',    sub: '카셰어링·렌트',       cat: 'share', kind: 'car', brand: 'turucar', icon: '#i-car' },
+    lotterental: { name: '롯데렌터카', sub: '단기·장기 렌트',     cat: 'share', kind: 'car', brand: 'lotterental', icon: '#i-key' },
+    skrental:    { name: 'SK렌터카',  sub: '단기·장기 렌트',      cat: 'share', kind: 'car', brand: 'skrental', icon: '#i-key' },
+    carmoa:      { name: '카모아',    sub: '렌터카 가격비교',     cat: 'share', kind: 'car', brand: 'carmoa', icon: '#i-compare' },
+    nearby:      { name: '내 주변 정류장', pick: '내 주변 정류장', sub: '대중교통 탭', cat: 'etc', kind: 'nearby', brand: 'q-nearby', icon: '#i-pin' }
+  };
+  var QF_ORDER = ['tmap', 'naver', 'kakao', 'google',
+    'kakaotaxi', 'uber', 'tmapTaxi', 'intercity', 'korail', 'srt', 'naverflight', 'skyscanner', 'koreanair',
+    'ttareungi', 'gcoo', 'beam', 'swing', 'elecle', 'socar', 'greencar', 'turucar', 'lotterental', 'skrental', 'carmoa',
+    'nearby'];
+  var qfavIds = loadQfavIds();   // 고른 자주 쓰는 메뉴 id 목록(순서 포함) · 최대 6개
   var TMAP_STORE = 'https://play.google.com/store/apps/details?id=com.skt.tmap.ku';
   var BUS_API = 'https://quick-navi-bus.quick-navi.workers.dev';  // v11: 공공데이터 버스 중계 Worker (API 키 없음 · 무료)
 
@@ -1833,22 +1969,35 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
         socar: { label: '쏘카' }, greencar: { label: '그린카' }, turucar: { label: '투루카' },
         lotterental: { label: '롯데렌터카' }, skrental: { label: 'SK렌터카' }, carmoa: { label: '카모아' }
       }
+    },
+    /* v17: ★ 자주 쓰는 메뉴 — 현재 고정된 항목만 대상(동적 def). 저장소는 qn_qfavs_v1 자체(고른 목록 = 순서) */
+    qfavs: {
+      title: '자주 쓰는 메뉴 순서 바꾸기', label: '자주 쓰는 메뉴 순서', key: QFAV_KEY, cols: 3,
+      grid: '#qf-grid', attr: 'data-qf',
+      get def(){ return qfavIds.slice(); },
+      items: QF_ITEMS
     }
   };
+  function orderDef(set){
+    var cfg = ORDER_SETS[set];
+    return (typeof cfg.def === 'function') ? cfg.def() : cfg.def;
+  }
   function loadOrder(set){
     var cfg = ORDER_SETS[set];
+    var def = orderDef(set);
     try {
       var arr = JSON.parse(localStorage.getItem(cfg.key) || 'null');
       if (Array.isArray(arr)){
         var clean = [];
-        arr.forEach(function(k){ if (cfg.items[k] && clean.indexOf(k) < 0) clean.push(k); });
-        cfg.def.forEach(function(k){ if (clean.indexOf(k) < 0) clean.push(k); });
-        if (clean.length === cfg.def.length) return clean;
+        arr.forEach(function(k){ if (cfg.items[k] && def.indexOf(k) >= 0 && clean.indexOf(k) < 0) clean.push(k); });
+        def.forEach(function(k){ if (clean.indexOf(k) < 0) clean.push(k); });
+        if (clean.length === def.length) return clean;
       }
     } catch(e){}
-    return cfg.def.slice();
+    return def.slice();
   }
   function saveOrder(set, list){
+    if (set === 'qfavs') qfavIds = list.slice();
     try { localStorage.setItem(ORDER_SETS[set].key, JSON.stringify(list)); } catch(e){}
   }
   function applyOrder(set, list){
@@ -1953,7 +2102,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     if (cfg.attr){
       var src = document.querySelector(cfg.grid + ' [' + cfg.attr + '="' + k + '"]');
       if (src){
-        Array.prototype.forEach.call(src.classList, function(c){ if (c !== 'app') b.classList.add(c); });
+        Array.prototype.forEach.call(src.classList, function(c){ if (c !== 'app' && c !== 'qf-app') b.classList.add(c); });
         var badge = mkEl('span', 'badge');
         badge.setAttribute('aria-hidden', 'true');
         var useEl = src.querySelector('.badge svg use');
@@ -1988,6 +2137,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     orderState.list = loadOrder(set);
     orderState.sel = 0;
     renderOrder();
+    if (orderResetBtn) orderResetBtn.hidden = (set === 'qfavs');
     if (orderModal) orderModal.hidden = false;
   }
   function closeOrder(){ if (orderModal) orderModal.hidden = true; }
@@ -2005,7 +2155,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   if (orderMoveRight) orderMoveRight.addEventListener('click', function(){ moveOrder(1); });
   if (orderResetBtn) orderResetBtn.addEventListener('click', function(){
     var cfg = ORDER_SETS[orderState.set];
-    orderState.list = cfg.def.slice();
+    orderState.list = orderDef(orderState.set).slice();
     orderState.sel = 0;
     saveOrder(orderState.set, orderState.list);
     applyOrder(orderState.set, orderState.list);
@@ -2020,6 +2170,179 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   if (tabOrderBtnEl) tabOrderBtnEl.addEventListener('click', function(){ openOrder('tabs'); });
   if (bikeOrderBtnEl) bikeOrderBtnEl.addEventListener('click', function(){ openOrder('bike'); });
   if (rentOrderBtnEl) rentOrderBtnEl.addEventListener('click', function(){ openOrder('rent'); });
+
+  /* ---------- v17: ★ 자주 쓰는 메뉴 (메인 화면 공통 하단) ----------
+     사용자가 고른 앱(최대 6개)을 3열 둥근 버튼 그리드로 보여 줍니다. 버튼은 기존 앱 버튼과 똑같은
+     핸들러·딥링크를 그대로 재사용합니다.
+       · 길찾기(티맵·네이버지도·카카오맵·구글맵): mapClick('car', …) — 현재 목적지로 바로 열림
+       · 예매·호출(카카오 T·KTX 등): 목적지 자동 복사 + 토스트 (기존 핸들러와 동일)
+       · 공유이동·렌터카: 기존 intent:// 링크 그대로
+       · 내 주변 정류장: 대중교통 탭으로 이동 + 주변 정류장 표시
+     저장: localStorage qn_qfavs_v1 (기존 ‘자주 가는 곳’ 검색어 키 qn_favs_v1 과 별도) */
+  var qfGridEl = $('#qf-grid'), qfEmptyEl = $('#qf-empty'), qfEditBtn = $('#qf-edit'), qfOrderBtn = $('#qf-order');
+  var qfModal = $('#qf-modal'), qfPickEl = $('#qf-pick'), qfDoneBtn = $('#qf-done'), qfCountEl = $('#qf-count');
+  var qfNavEls = {};   // 현재 고정된 길찾기 버튼 (mapClick·refresh 용)
+  function loadQfavIds(){
+    try {
+      var arr = JSON.parse(localStorage.getItem(QFAV_KEY) || 'null');
+      if (!Array.isArray(arr)) return [];
+      var out = [];
+      arr.forEach(function(k){
+        if (typeof k === 'string' && QF_ITEMS[k] && out.indexOf(k) < 0 && out.length < QFAV_MAX) out.push(k);
+      });
+      return out;
+    } catch(e){ return []; }
+  }
+  function saveQfavIds(){
+    try { localStorage.setItem(QFAV_KEY, JSON.stringify(qfavIds)); } catch(e){}
+  }
+  function buildQfBadge(item){
+    var b = mkEl('span', 'badge');
+    b.setAttribute('aria-hidden', 'true');
+    b.innerHTML = '<svg class="ic"><use href="' + item.icon + '"/></svg>';
+    return b;
+  }
+  function qfavHrefFor(k){
+    var item = QF_ITEMS[k];
+    var a = null;
+    if (item.kind === 'nav') a = navEls[k];
+    else if (item.kind === 'transit') a = transitAppEls[k];
+    else if (item.kind === 'bike') a = bikeAppEls[k];
+    else if (item.kind === 'car') a = carAppEls[k];
+    return (a && a.getAttribute('href')) ? a.getAttribute('href') : '#';
+  }
+  function openNearbyQfav(){
+    showTab('bus');
+    var loc = searchLoc();
+    if (loc){
+      state.busMode = 'stop';
+      state.busNearby = loc;
+      notices.bus = '';
+      refresh();
+      if (!(busLive.mode === 'nearby' && busLive.nearKey === stopLocKey(loc))) loadNearbyStops(loc);
+      else renderBusLive();
+    } else if (!busy.nearby && nearbyBtn){
+      nearbyBtn.click();
+    }
+    setTimeout(function(){
+      var el = $('#bus-live');
+      if (el && !el.hidden){
+        try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e){ try { el.scrollIntoView(); } catch(e2){} }
+      }
+    }, 200);
+  }
+  function buildQfavTile(k){
+    var item = QF_ITEMS[k];
+    var isBtn = (item.kind === 'nearby');
+    var el = mkEl(isBtn ? 'button' : 'a', 'app qf-app ' + item.brand);
+    el.dataset.qf = k;
+    if (isBtn) el.type = 'button';
+    else el.href = qfavHrefFor(k);
+    el.appendChild(buildQfBadge(item));
+    var txt = mkEl('span', 'app-txt');
+    txt.appendChild(mkEl('span', 'app-name', item.name));
+    txt.appendChild(mkEl('span', 'app-sub', item.sub));
+    el.appendChild(txt);
+    el.setAttribute('aria-label', item.name + (item.sub ? ' · ' + item.sub : ''));
+    if (item.kind === 'nav'){
+      qfNavEls[k] = el;
+      el.addEventListener('click', function(e){
+        mapClick('car', qfNavEls, k, carLinks, e);
+        if (!state.q){ e.preventDefault(); showToast('목적지를 먼저 입력하세요'); }
+      });
+    } else if (item.kind === 'transit'){
+      el.addEventListener('click', function(){
+        var q = (state.q || '').trim();
+        if (!q) return;
+        /* 기본 동작(intent:// 이동)은 막지 않는다 — 기존 예매·호출 버튼과 동일 */
+        copyQuery(q);
+        showToast('‘' + q + '’ 복사됨 — 앱에 붙여넣기 하세요');
+      });
+      var src = transitAppEls[k];
+      if (src && src.getAttribute('target')){ el.target = src.getAttribute('target'); el.rel = src.getAttribute('rel') || 'noopener'; }
+    } else if (item.kind === 'nearby'){
+      el.addEventListener('click', openNearbyQfav);
+    }
+    return el;
+  }
+  function renderQfav(){
+    if (!qfGridEl) return;
+    qfGridEl.innerHTML = '';
+    qfNavEls = {};
+    qfavIds.forEach(function(k){ if (QF_ITEMS[k]) qfGridEl.appendChild(buildQfavTile(k)); });
+    var has = qfavIds.length > 0;
+    qfGridEl.hidden = !has;
+    if (qfEmptyEl) qfEmptyEl.hidden = has;
+    if (qfEditBtn) qfEditBtn.textContent = has ? '편집' : '+ 추가';
+    if (qfOrderBtn) qfOrderBtn.hidden = qfavIds.length < 2;
+    setLinks(qfNavEls, state.q ? carLinks(state.q, placeFor(state.q)) : null);
+  }
+  function repaintQfPicker(){
+    if (!qfPickEl) return;
+    $$('#qf-pick .qf-chip').forEach(function(b){
+      var on = qfavIds.indexOf(b.dataset.qfPick) !== -1;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    if (qfCountEl) qfCountEl.textContent = qfavIds.length + ' / ' + QFAV_MAX;
+  }
+  function buildQfPicker(){
+    if (!qfPickEl) return;
+    qfPickEl.innerHTML = '';
+    QFAV_CATS.forEach(function(cat){
+      qfPickEl.appendChild(mkEl('p', 'qf-cat', cat.label));
+      var wrap = mkEl('div', 'qf-chips');
+      var count = QF_ORDER.filter(function(k){ return QF_ITEMS[k].cat === cat.key; }).length;
+      if (count === 1) wrap.classList.add('single');
+      QF_ORDER.forEach(function(k){
+        var item = QF_ITEMS[k];
+        if (item.cat !== cat.key) return;
+        var b = mkEl('button', 'qf-chip ' + item.brand);
+        b.type = 'button';
+        b.dataset.qfPick = k;
+        b.setAttribute('aria-pressed', 'false');
+        b.appendChild(buildQfBadge(item));
+        var ct = mkEl('span', 'qf-chip-txt');
+        ct.appendChild(mkEl('span', 'qf-chip-name', item.name));
+        if (item.sub) ct.appendChild(mkEl('span', 'qf-chip-sub', item.sub));
+        b.appendChild(ct);
+        b.appendChild(mkEl('span', 'qf-check', '✓'));
+        b.addEventListener('click', function(){ toggleQfav(k); });
+        wrap.appendChild(b);
+      });
+      qfPickEl.appendChild(wrap);
+    });
+    repaintQfPicker();
+  }
+  function toggleQfav(k){
+    if (!QF_ITEMS[k]) return;
+    var i = qfavIds.indexOf(k);
+    if (i >= 0){
+      qfavIds.splice(i, 1);
+    } else {
+      if (qfavIds.length >= QFAV_MAX){
+        showToast('자주 쓰는 메뉴는 최대 ' + QFAV_MAX + '개까지 고를 수 있어요');
+        return;
+      }
+      qfavIds.push(k);
+    }
+    saveQfavIds();
+    renderQfav();
+    repaintQfPicker();
+  }
+  function openQfavModal(){
+    if (!qfModal) return;
+    repaintQfPicker();
+    qfModal.hidden = false;
+  }
+  function closeQfavModal(){ if (qfModal) qfModal.hidden = true; }
+  if (qfEmptyEl) qfEmptyEl.addEventListener('click', openQfavModal);
+  if (qfEditBtn) qfEditBtn.addEventListener('click', openQfavModal);
+  if (qfDoneBtn) qfDoneBtn.addEventListener('click', closeQfavModal);
+  if (qfModal) qfModal.addEventListener('click', function(e){ if (e.target === qfModal) closeQfavModal(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && qfModal && !qfModal.hidden) closeQfavModal(); });
+  if (qfOrderBtn) qfOrderBtn.addEventListener('click', function(){ if (qfavIds.length >= 2) openOrder('qfavs'); });
+  buildQfPicker();
 
   /* ---------- 자주 가는 곳 (localStorage on this device only) ---------- */
   var chipsEls = [$('#fav-chips'), $('#walk-chips')];
@@ -2316,6 +2639,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     var place = (pl && pl.status === 'ok') ? pl : null;
 
     setLinks(navEls, q ? carLinks(q, place) : null);
+    setLinks(qfNavEls, q ? carLinks(q, place) : null);   // v17: ★ 자주 쓰는 메뉴에 고정된 길찾기 버튼
     setLinks(walkEls, q ? walkLinks(q, place) : null);
     setLinks(bikeEls, q ? bikeLinks(q, place) : null);
 
@@ -3759,6 +4083,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   });
 
   /* ---------- init ---------- */
+  renderQfav();
   renderFavs();
   refresh();
   autoLocateIfGranted();
