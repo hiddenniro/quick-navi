@@ -717,6 +717,25 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 /* v14: 1차 좌표에 광역·서울 정류장이 없어 반경 재시도로 찾은 경로일 때 아주 짧은 한 줄 안내 */
 .routes-hint{ margin:-3px 4px -1px; font-size:13.5px; font-weight:700; line-height:1.4; color:var(--muted); word-break:keep-all; }
 .routes-note.is-loading{ text-align:center; }
+/* v21: 추천 경로가 없을 때(empty/error) 카드 안에 지도 앱 대중교통 길찾기 미니 버튼 3개 */
+.routes-empty{
+  display:flex; flex-direction:column; gap:10px; padding:11px 12px 12px; min-width:0; max-width:100%;
+  border-radius:16px; background:var(--teal-soft-2); border:1px solid var(--line);
+}
+.routes-empty-msg{ margin:0; font-size:15px; font-weight:700; line-height:1.45; color:var(--muted); word-break:keep-all; }
+.routes-empty-apps{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:7px; min-width:0; max-width:100%; }
+.routes-empty-app{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  min-width:0; min-height:64px; padding:7px 3px 6px; border-radius:14px;
+  background:var(--sheet); border:1.5px solid var(--line); color:var(--text);
+  text-decoration:none; text-align:center; box-shadow:var(--shadow-card);
+  font-size:14.5px; font-weight:800; letter-spacing:-.04em; line-height:1.15; white-space:nowrap;
+  transition:transform .07s ease, filter .15s ease;
+}
+.routes-empty-app:active{ transform:scale(.97); filter:brightness(.96); }
+.routes-empty-app .badge{ width:28px; height:28px; border-radius:9px; }
+.routes-empty-app .badge .ic{ width:17px; height:17px; }
+@media (prefers-color-scheme: dark){ .routes-empty-app{ background:var(--card); } }
 
 .note{ margin:0; padding:10px 12px; border-radius:14px; background:var(--teal-soft-2); color:var(--muted); font-size:14px; font-weight:600; line-height:1.5; word-break:keep-all; }
 
@@ -4203,7 +4222,27 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       return;
     }
     if (busRoutes.status === 'error' || busRoutes.status === 'empty'){
-      busRoutesEl.appendChild(mkEl('p', 'routes-note', '경로를 찾지 못했어요. 아래 지도 앱에서 확인해 주세요.'));
+      /* v21: 경로가 비었을 때(empty/error) 이 카드 안에서 바로 지도 앱 대중교통 길찾기를 열 수 있게
+         기존 대중교통 탭 지도 버튼과 같은 transitLinks(목적지·좌표 그대로) 링크를 재사용합니다(티맵 제외). */
+      var plEmpty = placeFor(state.q);
+      var links = transitLinks(state.q || '', (plEmpty && plEmpty.status === 'ok') ? plEmpty : null);
+      var box = mkEl('div', 'routes-empty');
+      box.appendChild(mkEl('p', 'routes-empty-msg', '경로를 찾지 못했어요. 지도 앱에서 바로 확인해 보세요.'));
+      var row = mkEl('div', 'routes-empty-apps');
+      [['naver', '네이버지도', '#i-n'], ['kakao', '카카오맵', '#i-pin'], ['google', '구글맵', '#i-pin']].forEach(function(it){
+        var a = document.createElement('a');
+        a.className = 'routes-empty-app ' + it[0];
+        a.href = links[it[0]] || '#';
+        a.setAttribute('aria-label', it[1] + ' 대중교통 길찾기');
+        var bd = mkEl('span', 'badge');
+        bd.setAttribute('aria-hidden', 'true');
+        bd.appendChild(iconSpan('', it[2]));
+        a.appendChild(bd);
+        a.appendChild(mkEl('span', 'routes-empty-app-name', it[1]));
+        row.appendChild(a);
+      });
+      box.appendChild(row);
+      busRoutesEl.appendChild(box);
       return;
     }
     var all = busRoutes.all || [];
