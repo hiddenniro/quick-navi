@@ -398,6 +398,12 @@ input:focus, input:focus-visible{ outline:none; }
 .tab-order-desc{ margin:-2px 0 0; font-size:15.5px; font-weight:600; line-height:1.4; color:var(--sub); word-break:keep-all; }
 .order-list{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; touch-action:none; }
 .order-list.cols3{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+.order-list.cols5{ grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px; }
+.order-list.cols5 .order-item{ padding:8px 1px 6px; border-radius:14px; gap:3px; font-size:12px; }
+.order-list.cols5 .order-item .badge{ width:30px; height:30px; border-radius:9px; }
+.order-list.cols5 .order-item .badge .ic{ width:17px; height:17px; }
+.order-list.cols5 .order-name{ font-size:11px; letter-spacing:-.055em; }
+.order-list.cols5 .order-pos{ font-size:10.5px; }
 .order-item{
   position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; padding:9px 2px 7px; min-width:0;
   border-radius:16px; border:0; background:var(--card); color:var(--muted);
@@ -598,6 +604,23 @@ input:focus, input:focus-visible{ outline:none; }
 .app-grid.cols4 .app-sub{ font-size:11.5px; font-weight:600; letter-spacing:-.03em; white-space:nowrap; line-height:1.15; }
 .app-grid.cols4 .badge{ width:28px; height:28px; border-radius:9px; }
 .app-grid.cols4 .badge .ic{ width:17px; height:17px; }
+/* v46: 공유자전거·전동킥보드 5열×3줄 컴팩트 그리드 (15개) */
+.app-grid.cols5{ display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px; }
+.app-grid.cols5 .app{ flex-direction:column; justify-content:center; text-align:center; gap:4px; min-height:68px; padding:7px 1px 6px; border-radius:13px; min-width:0; }
+.app-grid.cols5 .app-txt{ align-items:center; gap:1px; min-width:0; max-width:100%; }
+.app-grid.cols5 .app-name{ font-size:11.5px; font-weight:800; letter-spacing:-.06em; white-space:nowrap; line-height:1.15; }
+.app-grid.cols5 .app-sub{ font-size:9.5px; font-weight:700; letter-spacing:-.02em; white-space:nowrap; line-height:1.1; }
+.app-grid.cols5 .badge{ width:32px; height:32px; border-radius:9px; }
+.app-grid.cols5 .badge .ic{ width:18px; height:18px; }
+.app-grid.cols5 .app.long-name .app-name{ font-size:10px; letter-spacing:-.075em; }
+.kickgoing .badge{ background:#FFC400; color:#1B1B1F; }
+.ssingssing .badge{ background:#00B25A; color:#fff; }
+.alpaca .badge{ background:#F59E0B; color:#fff; }
+.deer .badge{ background:#12B886; color:#fff; }
+.everybike .badge{ background:#1E88E5; color:#fff; }
+.tashu .badge{ background:#0F8FE0; color:#fff; }
+.nubija .badge{ background:#1E9E5A; color:#fff; }
+.eoulling .badge{ background:#F97316; color:#fff; }
 
 .tmap .badge{ background:#1E6BFF; color:#fff; }
 .naver .badge{ background:#03C75A; color:#fff; }
@@ -929,6 +952,13 @@ input:focus, input:focus-visible{ outline:none; }
   .app-grid.cols4{ gap:6px; }
   .app-grid.cols4 .app-name{ font-size:12.5px; }
   .app-grid.cols4 .app-sub{ font-size:11px; }
+  .app-grid.cols5{ gap:4px; }
+  .app-grid.cols5 .app{ min-height:62px; padding:6px 0 5px; border-radius:11px; }
+  .app-grid.cols5 .badge{ width:29px; height:29px; border-radius:8px; }
+  .app-grid.cols5 .badge .ic{ width:16px; height:16px; }
+  .app-grid.cols5 .app-name{ font-size:10.5px; letter-spacing:-.07em; }
+  .app-grid.cols5 .app-sub{ font-size:9px; }
+  .app-grid.cols5 .app.long-name .app-name{ font-size:9.3px; letter-spacing:-.08em; }
   .tab{ font-size:14.5px; }
   .tab-ic{ width:30px; height:30px; }
   .go{ padding:0 16px; font-size:16.5px; }
@@ -1270,13 +1300,22 @@ body.share-fs-lock{ overflow:hidden !important; }
         <p class="share-map-note">※ 빔·스윙·씽씽·투루카 등 미공개 업체는 아래 앱에서 바로 확인하세요.</p>
       </div>
       <p class="sec-label lb"><svg class="ic" aria-hidden="true"><use href="#i-scooter"/></svg><span>공유자전거 · 전동킥보드</span><button id="bike-order-btn" class="sec-order-btn" type="button" aria-haspopup="dialog" aria-controls="tab-order-modal"><span aria-hidden="true">⇄</span> 순서</button></p>
-      <div class="app-grid cols3 bike-a">
-        <a class="app kakao" data-bike-app="kakaot" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">카카오 T</span><span class="app-sub">바이크·택시</span></span></a>
-        <a class="app ddareungi" data-bike-app="ttareungi" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">따릉이</span><span class="app-sub">서울 공공자전거</span></span></a>
-        <a class="app gcoo" data-bike-app="gcoo" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">지쿠</span><span class="app-sub">전동자전거·킥보드</span></span></a>
-        <a class="app beam" data-bike-app="beam" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">빔</span><span class="app-sub">전동킥보드</span></span></a>
-        <a class="app swing" data-bike-app="swing" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">스윙</span><span class="app-sub">전동킥보드</span></span></a>
-        <a class="app elecle" data-bike-app="elecle" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">일레클</span><span class="app-sub">전기자전거</span></span></a>
+      <div class="app-grid cols5 bike-a">
+        <a class="app kakao" data-bike-app="kakaot" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">카카오 T</span><span class="app-sub">바이크</span></span></a>
+        <a class="app tmoneygo" data-bike-app="tmoneygo" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">티머니GO</span><span class="app-sub">공유이동</span></span></a>
+        <a class="app gcoo" data-bike-app="gcoo" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">지쿠</span><span class="app-sub">킥보드</span></span></a>
+        <a class="app beam" data-bike-app="beam" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">빔</span><span class="app-sub">킥보드</span></span></a>
+        <a class="app swing" data-bike-app="swing" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">스윙</span><span class="app-sub">킥보드</span></span></a>
+        <a class="app ssingssing" data-bike-app="ssingssing" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">씽씽</span><span class="app-sub">킥보드</span></span></a>
+        <a class="app elecle" data-bike-app="elecle" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">일레클</span><span class="app-sub">자전거</span></span></a>
+        <a class="app kickgoing" data-bike-app="kickgoing" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">킥고잉</span><span class="app-sub">킥보드</span></span></a>
+        <a class="app deer" data-bike-app="deer" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">디어</span><span class="app-sub">킥보드</span></span></a>
+        <a class="app ddareungi" data-bike-app="ttareungi" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">따릉이</span><span class="app-sub">서울</span></span></a>
+        <a class="app alpaca" data-bike-app="alpaca" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-scooter"/></svg></span><span class="app-txt"><span class="app-name">알파카</span><span class="app-sub">킥보드</span></span></a>
+        <a class="app everybike long-name" data-bike-app="everybike" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">에브리바이크</span><span class="app-sub">자전거</span></span></a>
+        <a class="app tashu" data-bike-app="tashu" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">타슈</span><span class="app-sub">대전</span></span></a>
+        <a class="app nubija" data-bike-app="nubija" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">누비자</span><span class="app-sub">창원</span></span></a>
+        <a class="app eoulling" data-bike-app="eoulling" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bike"/></svg></span><span class="app-txt"><span class="app-name">어울링</span><span class="app-sub">세종</span></span></a>
       </div>
       <p class="sec-label lc"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span>카셰어링 · 렌터카</span><button id="rent-order-btn" class="sec-order-btn" type="button" aria-haspopup="dialog" aria-controls="tab-order-modal"><span aria-hidden="true">⇄</span> 순서</button></p>
       <div class="app-grid cols3 bike-b">
@@ -1426,6 +1465,15 @@ body.share-fs-lock{ overflow:hidden !important; }
     beam:        { name: '빔',        sub: '전동킥보드',          cat: 'share', kind: 'bike', brand: 'beam', icon: '#i-scooter' },
     swing:       { name: '스윙',      sub: '전동킥보드',          cat: 'share', kind: 'bike', brand: 'swing', icon: '#i-scooter' },
     elecle:      { name: '일레클',    pick: '일레클(쏘카일레클)', sub: '전기자전거',       cat: 'share', kind: 'bike', brand: 'elecle', icon: '#i-bike' },
+    tmoneygo:    { name: '티머니GO',  pick: '티머니GO(공유이동)', sub: '자전거·킥보드',     cat: 'share', kind: 'bike', brand: 'tmoneygo', icon: '#i-bike' },
+    ssingssing:  { name: '씽씽',      sub: '전동킥보드',          cat: 'share', kind: 'bike', brand: 'ssingssing', icon: '#i-scooter' },
+    kickgoing:   { name: '킥고잉',    sub: '전동킥보드',          cat: 'share', kind: 'bike', brand: 'kickgoing', icon: '#i-scooter' },
+    deer:        { name: '디어',      sub: '전동킥보드',          cat: 'share', kind: 'bike', brand: 'deer', icon: '#i-scooter' },
+    alpaca:      { name: '알파카',    sub: '전동킥보드',          cat: 'share', kind: 'bike', brand: 'alpaca', icon: '#i-scooter' },
+    everybike:   { name: '에브리바이크', sub: '공유자전거',        cat: 'share', kind: 'bike', brand: 'everybike', icon: '#i-bike' },
+    tashu:       { name: '타슈',      sub: '대전 공공자전거',     cat: 'share', kind: 'bike', brand: 'tashu', icon: '#i-bike' },
+    nubija:      { name: '누비자',    sub: '창원 공공자전거',     cat: 'share', kind: 'bike', brand: 'nubija', icon: '#i-bike' },
+    eoulling:    { name: '어울링',    sub: '세종 공공자전거',     cat: 'share', kind: 'bike', brand: 'eoulling', icon: '#i-bike' },
     socar:       { name: '쏘카',      sub: '카셰어링',            cat: 'share', kind: 'car', brand: 'socar', icon: '#i-car' },
     greencar:    { name: '그린카',    sub: 'G car',               cat: 'share', kind: 'car', brand: 'greencar', icon: '#i-car' },
     turucar:     { name: '투루카',    sub: '카셰어링·렌트',       cat: 'share', kind: 'car', brand: 'turucar', icon: '#i-car' },
@@ -1436,7 +1484,8 @@ body.share-fs-lock{ overflow:hidden !important; }
   };
   var QF_ORDER = ['naver', 'tmap', 'kakao', 'google',
     'kakaotaxi', 'uber', 'intercity', 'korail', 'srt', 'naverflight', 'skyscanner', 'koreanair',
-    'ttareungi', 'gcoo', 'beam', 'swing', 'elecle', 'socar', 'greencar', 'turucar', 'lotterental', 'skrental', 'carmoa',
+    'ttareungi', 'tmoneygo', 'gcoo', 'beam', 'swing', 'elecle', 'ssingssing', 'kickgoing', 'deer', 'alpaca', 'everybike', 'tashu', 'nubija', 'eoulling',
+    'socar', 'greencar', 'turucar', 'lotterental', 'skrental', 'carmoa',
     'nearby'];
   var qfavIds = loadQfavIds();   // 고른 자주 쓰는 메뉴 id 목록(순서 포함) · 최대 6개
   var TMAP_STORE = 'https://play.google.com/store/apps/details?id=com.skt.tmap.ku';
@@ -2443,12 +2492,16 @@ body.share-fs-lock{ overflow:hidden !important; }
       }
     },
     bike: {
-      title: '공유자전거·킥보드 순서 바꾸기', label: '공유자전거·전동킥보드 순서', key: 'qn_bike_order_v1', cols: 3,
-      def: ['kakaot', 'ttareungi', 'gcoo', 'beam', 'swing', 'elecle'],
+      title: '공유자전거·킥보드 순서 바꾸기', label: '공유자전거·전동킥보드 순서', key: 'qn_bike_order_v1', cols: 5,
+      /* v46: 15종 5열×3줄 — 예전에 저장해 둔 순서(6종)에는 tmoneygo를 '카카오 T' 바로 다음에, 나머지 새 앱은 뒤에 자동으로 붙입니다 */
+      def: ['kakaot', 'tmoneygo', 'gcoo', 'beam', 'swing', 'ssingssing', 'elecle', 'kickgoing', 'deer', 'ttareungi', 'alpaca', 'everybike', 'tashu', 'nubija', 'eoulling'],
+      insertAfter: { tmoneygo: 'kakaot' },
       grid: '.app-grid.bike-a', attr: 'data-bike-app',
       items: {
-        kakaot: { label: '카카오 T' }, ttareungi: { label: '따릉이' }, gcoo: { label: '지쿠' },
-        beam: { label: '빔' }, swing: { label: '스윙' }, elecle: { label: '일레클' }
+        kakaot: { label: '카카오 T' }, tmoneygo: { label: '티머니GO' }, gcoo: { label: '지쿠' },
+        beam: { label: '빔' }, swing: { label: '스윙' }, ssingssing: { label: '씽씽' }, elecle: { label: '일레클' },
+        kickgoing: { label: '킥고잉' }, deer: { label: '디어' }, ttareungi: { label: '따릉이' }, alpaca: { label: '알파카' },
+        everybike: { label: '에브리바이크' }, tashu: { label: '타슈' }, nubija: { label: '누비자' }, eoulling: { label: '어울링' }
       }
     },
     rent: {
@@ -2480,7 +2533,12 @@ body.share-fs-lock{ overflow:hidden !important; }
       if (Array.isArray(arr)){
         var clean = [];
         arr.forEach(function(k){ if (cfg.items[k] && def.indexOf(k) >= 0 && clean.indexOf(k) < 0) clean.push(k); });
-        def.forEach(function(k){ if (clean.indexOf(k) < 0) clean.push(k); });
+        def.forEach(function(k){
+          if (clean.indexOf(k) >= 0) return;
+          var after = cfg.insertAfter && cfg.insertAfter[k];
+          var at = after ? clean.indexOf(after) : -1;
+          if (at >= 0) clean.splice(at + 1, 0, k); else clean.push(k);
+        });
         if (clean.length === def.length) return clean;
       }
     } catch(e){}
@@ -2616,7 +2674,7 @@ body.share-fs-lock{ overflow:hidden !important; }
   function renderOrder(){
     if (!orderListEl) return;
     var cfg = ORDER_SETS[orderState.set];
-    orderListEl.className = 'order-list' + (cfg.cols === 3 ? ' cols3' : ' cols4');
+    orderListEl.className = 'order-list' + (cfg.cols === 3 ? ' cols3' : cfg.cols === 5 ? ' cols5' : ' cols4');
     orderListEl.setAttribute('aria-label', cfg.label);
     orderListEl.innerHTML = '';
     orderState.list.forEach(function(k, i){ orderListEl.appendChild(buildOrderItem(orderState.set, k, i)); });
@@ -5744,6 +5802,11 @@ body.share-fs-lock{ overflow:hidden !important; }
 
   /* ---------- 공유이동수단 앱 바로 열기 (패키지 확인 완료) ----------
      v45: 각 앱 공식 APK의 AndroidManifest.xml VIEW+BROWSABLE intent-filter에서 확인한 scheme·host를 그대로 넣습니다(추측 0).
+     v46: 15종으로 확장(티머니GO·씽씽·킥고잉·디어·알파카·에브리바이크·타슈·누비자·어울링). 9종 모두 공식 APK의 AndroidManifest.xml VIEW+DEFAULT+BROWSABLE·exported=true에서 확인한 값만 넣습니다(추측 0).
+     v46 따릉이: 3.2.1·3.2.4 Startup(exported=true) = VIEW+DEFAULT+BROWSABLE, scheme `bikeseoul`, host `action` → 데이터 `bikeseoul://action`.
+       (3.2.0만 android:exported="false" 버그였고 3.2.1에서 수정 — 그 버전은 외부 앱에서 열 수 없어 플레이스토어로 폴백됨)
+       Chrome은 intent:// 파싱 시 action 없이도 ACTION_VIEW 기본값(Intent.parseUri)과 CATEGORY_BROWSABLE(ExternalNavigationHandler.sanitize)을 자동으로 붙이므로,
+       실기기에서 확인된 카카오 T와 같은 appIntent 형식(scheme;package)으로 통일했습니다.
      실기기에서 확실했던 두 형식만 씁니다 —
        · host가 있는 URI(공식 딥링크·App Link) → deep:true → storeIntent(action=VIEW;category=BROWSABLE;package=…)
        · host가 없는 scheme-only 앱 → appIntent(scheme;package — 카카오 T 실기기 확인 형식)
@@ -5755,11 +5818,20 @@ body.share-fs-lock{ overflow:hidden !important; }
      · 일레클 org.nine2one.elecle(4.8.2) SplashActivity: App Link `https://socarelecle.airbridge.io` (autoVerify · assetlinks 200) */
   var BIKE_APPS = {
     kakaot: { pkg: 'com.kakao.taxi', scheme: 'kakaot' },
-    ttareungi: { pkg: 'com.dki.spb_android', scheme: 'bikeseoul', open: 'action', deep: true },
+    tmoneygo: { pkg: 'kr.co.tmoney.tia', scheme: 'tmoneytia' },                    // 티머니GO 2.7.7 TGoDeepLinkActivity: scheme-only `tmoneytia` (VIEW+DEFAULT+BROWSABLE)
     gcoo: { pkg: 'io.gbike.gcooter', scheme: 'https', open: 'open.gbike.io', deep: true },
     beam: { pkg: 'com.escooterapp', scheme: 'ridebeam', open: 'www.ridebeam.com', deep: true },
     swing: { pkg: 'com.co.swing', scheme: 'theswing', open: 'maintab', deep: true },
-    elecle: { pkg: 'org.nine2one.elecle', scheme: 'https', open: 'socarelecle.airbridge.io', deep: true }
+    ssingssing: { pkg: 'com.xingxingapp', scheme: 'xingxing', open: 'route', deep: true }, // 씽씽 5.22.0 RouterActivity: `xingxing://route`
+    elecle: { pkg: 'org.nine2one.elecle', scheme: 'https', open: 'socarelecle.airbridge.io', deep: true },
+    kickgoing: { pkg: 'com.olulo.kickgoing', scheme: 'kickgoing' },               // 킥고잉 2.12.5 MainActivity: scheme-only `kickgoing`
+    deer: { pkg: 'co.deering.deer', scheme: 'deer' },                             // 디어 deer 4.6.10 MainActivity: scheme-only `deer`
+    ttareungi: { pkg: 'com.dki.spb_android', scheme: 'bikeseoul', open: 'action' }, // 따릉이 3.2.4 Startup: `bikeseoul://action` (host action) — v46: 카카오 T와 같은 appIntent 형식
+    alpaca: { pkg: 'com.trianglewide.sbike', scheme: 'alpaca', open: 'open', deep: true }, // 알파카 5.7.3 MainActivity: `alpaca://open`
+    everybike: { pkg: 'io.everybike.bike', scheme: 'everybike' },                 // 에브리바이크 2.5.13 MainActivity: scheme-only `everybike`
+    tashu: { pkg: 'kr.or.newtashu.app', scheme: 'newtashu', open: 'bike', deep: true }, // 타슈 1.0.22 ControllerActivity: `newtashu://bike`
+    nubija: { pkg: 'com.nubija.app', scheme: 'nubija', open: 'bike', deep: true }, // 누비자 1.0.18 ControllerActivity: `nubija://bike`
+    eoulling: { pkg: 'kr.sejongbike.bike', scheme: 'https', open: 'www.sejongbike.kr/app', deep: true } // 어울링 1.7.7 SplashActivity: App Link https://www.sejongbike.kr/app (pathPrefix /app)
   };
   function appIntent(pkg, scheme, open){
     var store = 'https://play.google.com/store/apps/details?id=' + pkg;
