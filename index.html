@@ -144,6 +144,8 @@ input:focus, input:focus-visible{ outline:none; }
 }
 .hero-txt{ position:relative; z-index:1; min-width:0; }
 .hero-title{ margin:0; color:var(--text); font-size:22px; line-height:1.2; font-weight:800; letter-spacing:-.03em; }
+/* v34: 타이틀 글자 → 커스텀 로고(라이트/다크 <picture>) — 높이 42px, 비율 유지, 좁은 화면에서도 앱 설치 버튼과 안 겹침 */
+.hero-logo{ display:block; height:42px; width:auto; max-width:100%; object-fit:contain; object-position:left center; }
 .hero-sub{ display:none; }
 .hero-art{ display:none; }
 .install-btn{
@@ -883,7 +885,7 @@ input:focus, input:focus-visible{ outline:none; }
 }
 
 @media (max-width:359px){
-  .hero-title{ font-size:20px; }
+  .hero-logo{ height:36px; }
   .app{ gap:8px; padding:9px 9px; }
   .app-name{ font-size:15.5px; }
   .app-sub{ font-size:11.5px; }
@@ -945,7 +947,7 @@ input:focus, input:focus-visible{ outline:none; }
   <header class="hero">
     <div class="hero-in">
       <div class="hero-txt">
-        <h1 class="hero-title">모두의 이동</h1>
+        <h1 class="hero-title"><picture><source srcset="logo-title-dark.png" media="(prefers-color-scheme: dark)"><img class="hero-logo" src="logo-title-light.png" alt="모두의 이동" width="1081" height="360" decoding="async"></picture></h1>
         <p class="hero-sub">한 번에 여는 길찾기 · 예매</p>
       </div>
       <button id="btn-install" class="install-btn" type="button" hidden>
