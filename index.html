@@ -769,14 +769,19 @@ input:focus, input:focus-visible{ outline:none; }
 .near-chip-cnt{ margin-left:5px; font-size:12.5px; font-weight:700; letter-spacing:-.01em; opacity:.6; }
 .near-chip.is-on .near-chip-cnt{ opacity:.9; }
 .near-chip-cnt[hidden]{ display:none !important; }
+/* v54: 자동차 추천 칩 5개(관공서 | 전체 | 명소 | 축제·행사 | 문화시설)가 390/360/320px에서 한 줄에 모두 보이도록 칩 크기 조정(넘치면 가로 스크롤 · 스크롤바 숨김) */
+#near-car-chips{ gap:5px; }
+#near-car-chips .near-chip{ padding:0 7px; font-size:12.5px; }
+#near-car-chips .near-chip-cnt{ margin-left:3px; font-size:11px; }
 @media (max-width:389px){
-  #near-car-chips .near-chip{ padding:0 10px; font-size:13px; }
-  #near-car-chips .near-chip-cnt{ margin-left:3px; font-size:11.5px; }
+  #near-car-chips{ gap:4px; }
+  #near-car-chips .near-chip{ padding:0 5px; font-size:12px; }
+  #near-car-chips .near-chip-cnt{ margin-left:2px; font-size:10.5px; }
 }
 @media (max-width:339px){
-  #near-car-chips{ gap:4px; }
-  #near-car-chips .near-chip{ padding:0 8px; font-size:12.5px; }
-  #near-car-chips .near-chip-cnt{ margin-left:2px; font-size:11px; }
+  #near-car-chips{ gap:3px; }
+  #near-car-chips .near-chip{ padding:0 4px; font-size:11.5px; }
+  #near-car-chips .near-chip-cnt{ margin-left:2px; font-size:10px; }
 }
 .near-list{ display:flex; flex-direction:column; gap:8px; min-width:0; }
 .near-place{
@@ -1554,11 +1559,13 @@ body.share-fs-lock{ overflow:hidden !important; }
       </div>
       <p id="nav-status" class="status is-empty" aria-live="polite"></p>
       <!-- v50: ‘내 근처 가볼 만한 곳’ — TourAPI 4.0(Worker /tour) 한국관광공사 실제 사진 + 현재 시·군·구 안의 명소(12)·축제·행사(15)·문화시설(14)
-           · 필터 칩 전체 | 명소 | 축제·행사 | 문화시설 · 카드 탭 → 자동차 길안내 직행(선호 앱 없으면 첫 방문 시트) -->
+           · 필터 칩 전체 | 명소 | 축제·행사 | 문화시설 · 카드 탭 → 자동차 길안내 직행(선호 앱 없으면 첫 방문 시트)
+           v54: 맨 앞 기본 칩 = 관공서(무료 카카오 로컬 PO3 반경 5km 거리순) — 관공서 | 전체 | 명소 | 축제·행사 | 문화시설 -->
       <section id="near-car" class="near-box" aria-labelledby="near-car-title">
         <p id="near-car-title" class="sec-label near-label"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>내 근처 가볼 만한 곳</span><span id="near-car-src" class="near-src" hidden>수원시청 기준</span></p>
         <div id="near-car-chips" class="near-chips" role="group" aria-label="가볼 만한 곳 분류">
-          <button type="button" class="near-chip is-on" data-near-cat="all" aria-pressed="true">전체<span class="near-chip-cnt" hidden></span></button>
+          <button type="button" class="near-chip is-on" data-near-cat="gov" aria-pressed="true">관공서<span class="near-chip-cnt" hidden></span></button>
+          <button type="button" class="near-chip" data-near-cat="all" aria-pressed="false">전체<span class="near-chip-cnt" hidden></span></button>
           <button type="button" class="near-chip" data-near-cat="sight" aria-pressed="false">명소<span class="near-chip-cnt" hidden></span></button>
           <button type="button" class="near-chip" data-near-cat="festival" aria-pressed="false">축제·행사<span class="near-chip-cnt" hidden></span></button>
           <button type="button" class="near-chip" data-near-cat="culture" aria-pressed="false">문화시설<span class="near-chip-cnt" hidden></span></button>
@@ -7944,7 +7951,7 @@ body.share-fs-lock{ overflow:hidden !important; }
   var NEAR_PARK_MAX = 8;
   var NEAR_PARK_RADII = [3000, 6000];
   var nearState = {
-    car: { key: '', loc: null, cat: 'all', data: null, status: 'idle', seq: 0, district: '', region: '', shown: NEAR_TOUR_FIRST, errMsg: '' },
+    car: { key: '', loc: null, cat: 'gov', data: null, status: 'idle', seq: 0, district: '', region: '', shown: NEAR_TOUR_FIRST, errMsg: '', gov: null, govStatus: 'idle', govSeq: 0 },
     walk: { key: '', loc: null, data: null, status: 'idle', seq: 0 }
   };
   var nearWaitTimer = 0;
@@ -8096,6 +8103,7 @@ body.share-fs-lock{ overflow:hidden !important; }
   /* v50: 고른 칩의 타입만 거리순 목록에서 추림 — 전체는 명소·축제·문화시설을 거리순으로 섞어서 */
   function nearCarItems(cat){
     var d = nearState.car.data;
+    if (cat === 'gov') return (nearState.car.govStatus === 'ok' && Array.isArray(nearState.car.gov)) ? nearState.car.gov : [];   /* v54: 관공서(카카오 PO3) */
     if (!d) return [];
     var arr = d.items || [];
     if (cat === 'sight') return arr.filter(function(x){ return x.type === '12'; });
@@ -8242,9 +8250,10 @@ body.share-fs-lock{ overflow:hidden !important; }
       b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on));
       var cntEl = b.querySelector('.near-chip-cnt');
       if (cntEl){
-        if (cnts){
-          var c = b.getAttribute('data-near-cat');
-          var n = c === 'all' ? tot : (Number(cnts[c]) || 0);
+        var c = b.getAttribute('data-near-cat'), n = null;
+        if (c === 'gov'){ if (stc.govStatus === 'ok' && Array.isArray(stc.gov)) n = stc.gov.length; }   /* v54: 관공서 개수는 PO3 결과 */
+        else if (cnts){ n = c === 'all' ? tot : (Number(cnts[c]) || 0); }
+        if (n !== null){
           cntEl.textContent = String(n); cntEl.hidden = false;
           b.setAttribute('data-count', String(n));
         } else {
@@ -8284,6 +8293,26 @@ body.share-fs-lock{ overflow:hidden !important; }
       else { src.hidden = true; src.textContent = ''; }
     }
     if (!el) return;
+    /* v54: ‘관공서’ 칩(기본) — 카카오 로컬 PO3 결과(관공서명 + 분류 + 거리 배지 · 탭하면 자동차 길안내 직행) */
+    if (st.cat === 'gov'){
+      if (st.govStatus === 'loading' || st.govStatus === 'idle'){ nearNote(el, '주변 관공서를 찾는 중…'); return; }
+      if (st.govStatus !== 'ok' || !st.gov){ nearNote(el, '주변 관공서 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.'); return; }
+      var govItems = st.gov;
+      if (!govItems.length){ nearNote(el, '근처 관공서를 찾지 못했어요.'); return; }
+      var shownGov = Math.min(govItems.length, st.shown || NEAR_TOUR_FIRST);
+      el.innerHTML = '';
+      govItems.slice(0, shownGov).forEach(function(it){
+        el.appendChild(nearBuildCard(it, function(){ nearPickItem('car', it); }));
+      });
+      if (govItems.length > shownGov){
+        var moreGov = mkEl('button', 'near-more', '더 보기 · ' + (govItems.length - shownGov) + '곳');
+        moreGov.type = 'button';
+        moreGov.id = 'near-car-more';
+        moreGov.addEventListener('click', function(){ st.shown = shownGov + NEAR_TOUR_STEP; nearPaintCar(); });
+        el.appendChild(moreGov);
+      }
+      return;
+    }
     if (st.status === 'loading' || st.status === 'idle'){
       nearNote(el, st.district ? (st.district + ' 가볼 만한 곳을 찾는 중…') : '주변 가볼 만한 곳을 찾는 중…');
       return;
@@ -8326,12 +8355,74 @@ body.share-fs-lock{ overflow:hidden !important; }
     });
   }
 
+  /* ---------- v54: 자동차 탭 ‘관공서’ — 무료 카카오 로컬 SDK Places().categorySearch('PO3') ----------
+     반경 5km · 거리순(SortBy.DISTANCE) · size 15 → 비어 있으면 10km로 한 번 더. 새 API 키·Worker 변경 0.
+     분류는 카카오 카테고리 문자열(예: ‘공공,사회기관 > 관공서 > 행정복지센터’)의 마지막 조각을 다듬어 표시합니다. */
+  var NEAR_GOV_RADII = [5000, 10000];
+  function nearKindGov(cat){
+    var s = nearSegs(cat), last = (s[s.length - 1] || '').split(',')[0].trim();
+    if (!last) return '관공서';
+    if (/행정복지|주민센터|동사무소/.test(last)) return '행정복지센터';
+    if (/파출소|지구대/.test(last)) return '파출소';
+    if (/경찰/.test(last)) return '경찰서';
+    if (/우체국/.test(last)) return '우체국';
+    if (/소방/.test(last)) return '소방서';
+    if (/세무/.test(last)) return '세무서';
+    if (/법원|검찰/.test(last)) return '법원';
+    if (/구청/.test(last)) return '구청';
+    if (/시청|도청/.test(last)) return '시청';
+    if (/도서관/.test(last)) return '도서관';
+    if (/공공기관|관공서/.test(last)) return '관공서';
+    return last;
+  }
+  function nearPrepGov(list, loc){
+    var arr = (list || []).slice().sort(function(a, b){ return (a.dist === null ? 1e9 : a.dist) - (b.dist === null ? 1e9 : b.dist); });
+    var out = [];
+    arr.forEach(function(it){
+      if (it.dist === null || it.dist === undefined) it.dist = Math.round(haversine(loc.lat, loc.lng, it.lat, it.lng));
+      for (var i = 0; i < out.length; i++){
+        if (it.id && out[i].id === it.id) return;
+        if (haversine(it.lat, it.lng, out[i].lat, out[i].lng) < 20) return;
+      }
+      it.kind = nearKindGov(it.cat); it.gu = nearDistrict(it.addr);
+      out.push(it);
+    });
+    return out;
+  }
+  function nearLoadGov(loc, key){
+    var st = nearState.car;
+    var seq = ++st.govSeq;
+    st.govStatus = 'loading'; st.gov = null;
+    nearPaintCar();
+    kakaoSdkReady().then(function(ok){
+      if (!ok) throw new Error('kakao sdk unavailable');
+      return nearCat('PO3', loc, NEAR_GOV_RADII[0]).then(function(list){
+        if (st.govSeq !== seq) return null;
+        var arr = nearPrepGov(list, loc);
+        if (arr.length) return arr;
+        /* 5km 안에 없으면 10km로 한 번 더 */
+        return nearCat('PO3', loc, NEAR_GOV_RADII[1]).then(function(list2){
+          return nearPrepGov(list2, loc);
+        });
+      });
+    }).then(function(arr){
+      if (st.govSeq !== seq || arr === null) return;
+      st.gov = arr; st.govStatus = 'ok';
+      nearPaintCar();
+    }).catch(function(){
+      if (st.govSeq !== seq) return;
+      st.gov = null; st.govStatus = 'error';
+      nearPaintCar();
+    });
+  }
+
   /* v50: 자동차 탭 ‘내 근처 가볼 만한 곳’ — 현재 위치(또는 출발지)의 시·군·구를 확인 → Worker /tour(TourAPI 4.0) */
   function nearLoadCar(loc, key){
     var st = nearState.car;
     var seq = ++st.seq;
     st.key = key; st.loc = loc; st.status = 'loading'; st.data = null;
     st.district = ''; st.region = ''; st.shown = NEAR_TOUR_FIRST; st.errMsg = '';
+    nearLoadGov(loc, key);   /* v54: 관공서 칩(기본)도 함께 조회 — 카카오 로컬 PO3 */
     nearPaintCar();
     var dpP;
     if (loc.fb){
@@ -8439,7 +8530,7 @@ body.share-fs-lock{ overflow:hidden !important; }
     clearTimeout(nearWaitTimer);
     ['car', 'walk'].forEach(function(k){
       var st = nearState[k];
-      if (st.key && st.key !== key){ st.seq++; st.key = ''; st.data = null; st.status = 'idle'; }
+      if (st.key && st.key !== key){ st.seq++; st.key = ''; st.data = null; st.status = 'idle'; if (k === 'car'){ st.govSeq++; st.gov = null; st.govStatus = 'idle'; } }
     });
     if (state.tab === 'car' || state.tab === 'walk') nearEnter(state.tab);
   }
