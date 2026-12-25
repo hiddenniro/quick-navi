@@ -553,9 +553,12 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   border-radius:16px; border:1px solid var(--line); background:var(--teal-soft-2);
 }
 .stop-live-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:38px; padding-left:2px; }
-/* v19: 정류장 카드 안 ‘🚶 네이버 · 🚶 카카오’ 작은 도보 버튼 2개 (누르면 도착 패널 토글과 분리돼 바로 도보 안내) */
-.stop-walk-row{ display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:3px; }
-.stop-walk-go{ display:inline-flex; align-items:center; min-height:30px; padding:0 10px; border-radius:999px; border:1.5px solid var(--line); background:var(--field); color:var(--teal-deep); font-size:12.5px; font-weight:800; letter-spacing:-.02em; text-decoration:none; line-height:1; white-space:nowrap; }
+/* v20: 주변 정류장 카드를 슬림하게 — 오른쪽 열에 거리 배지(위) + 초소형 도보 버튼 네이버·카카오(아래 나란히)
+   누르면 도착 패널 펼침과 분리돼 바로 도보 안내 (stopPropagation) */
+.stop-side{ flex:none; display:flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:4px; }
+.stop-walk-mini{ display:flex; align-items:center; gap:3px; }
+.stop-walk-go{ position:relative; display:inline-flex; align-items:center; justify-content:center; height:24px; min-height:24px; padding:0 5px; border-radius:8px; border:1.5px solid var(--line); background:var(--field); color:var(--teal-deep); font-size:11px; font-weight:800; letter-spacing:-.05em; text-decoration:none; line-height:1; white-space:nowrap; }
+.stop-walk-go::after{ content:''; position:absolute; left:-1px; right:-1px; top:-7px; bottom:-7px; }
 .stop-walk-go.is-naver{ border-color:#03C75A; }
 .stop-walk-go.is-kakao{ border-color:#E6C200; }
 .stop-walk-go:active{ background:var(--teal-soft); }
@@ -1966,7 +1969,16 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   if (sheetEl) sheetEl.dataset.tab = 'car';
   var tabs = { car: $('#tab-car'), bus: $('#tab-bus'), walk: $('#tab-walk'), bike: $('#tab-bike') };
   var panels = { car: $('#panel-car'), bus: $('#panel-bus'), walk: $('#panel-walk'), bike: $('#panel-bike') };
+  /* v20: 마지막으로 이용한 탭 기억 — 다시 열 때 그 탭을 기본으로 선택 (저장값 없으면 자동차 탭) */
+  var LAST_TAB_KEY = 'qn_last_tab_v1';
+  function loadLastTab(){
+    try {
+      var t = localStorage.getItem(LAST_TAB_KEY);
+      return (t && tabs[t]) ? t : '';
+    } catch(e){ return ''; }
+  }
   function showTab(which){
+    if (!tabs[which]) return;
     Object.keys(tabs).forEach(function(k){
       var on = k === which;
       panels[k].hidden = !on;
@@ -1974,6 +1986,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       tabs[k].setAttribute('aria-selected', String(on));
     });
     state.tab = which;
+    try { localStorage.setItem(LAST_TAB_KEY, which); } catch(e){}
     if (sheetEl) sheetEl.dataset.tab = which;
     renderCands();
     /* v12: 대중교통 탭을 열면 내 위치 좌표로 주변 정류장을 자동으로 한 번 불러옵니다 (중복 호출은 autoNearbyStops가 방지) */
@@ -3040,6 +3053,36 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   var NEAR_PREVIEW = 2;   // 200m 안에 정류장이 없을 때 가장 가까운 2곳은 보여 줌 (v19)
   var NEAR_RADIUS_M = 200; // v19: 첫 화면에 200m 이하 정류장을 모두 표시, 200m 밖 나머지는 [N곳 더]로 접어 둠
   var busLive = { seq: 0, mode: '', keyword: '', status: 'idle', stops: [], openId: '', arrivals: {}, nearKey: '', expanded: false };
+  /* v20: 종점 방면 캐시 — 주변 정류장을 다시 불러오거나 탭을 오갈 때도 방면이 잠깐 사라지지 않게 localStorage에 30분 보관 */
+  var DIR_CACHE_KEY = 'qn_stop_dirs_v1';
+  var DIR_CACHE_TTL = 30 * 60 * 1000;
+  var dirCache = null;
+  function dirCacheAll(){
+    if (dirCache) return dirCache;
+    dirCache = {};
+    try {
+      var raw = JSON.parse(localStorage.getItem(DIR_CACHE_KEY) || '{}');
+      if (raw && typeof raw === 'object') dirCache = raw;
+    } catch(e){ dirCache = {}; }
+    return dirCache;
+  }
+  function dirCacheGet(key){
+    var c = dirCacheAll()[key];
+    if (!c || !c.dir || !isFinite(c.at) || (Date.now() - c.at) > DIR_CACHE_TTL) return '';
+    return String(c.dir);
+  }
+  function dirCacheSet(key, dir){
+    if (!key || !dir) return;
+    var all = dirCacheAll();
+    if (all[key] && all[key].dir === dir && (Date.now() - all[key].at) < 60000) return;
+    all[key] = { dir: dir, at: Date.now() };
+    var keys = Object.keys(all);
+    if (keys.length > 80){
+      keys.sort(function(a, b){ return (all[a].at || 0) - (all[b].at || 0); });
+      keys.slice(0, keys.length - 80).forEach(function(k){ delete all[k]; });
+    }
+    try { localStorage.setItem(DIR_CACHE_KEY, JSON.stringify(all)); } catch(e){}
+  }
 
   function mkEl(tag, cls, text){
     var n = document.createElement(tag);
@@ -3237,11 +3280,12 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       dest: ''
     };
   }
-  function loadArrivals(stop, force, prefetch){
+  function loadArrivals(stop, force, prefetch, isRetry){
     var prev = busLive.arrivals[stop.key];
     if (prev && !force && prev.status === 'ok' && (Date.now() - prev.at) < 25000) return Promise.resolve(prev);
     if (prev && !force && prev.status === 'loading') return Promise.resolve(prev);
-    var a = { status: 'loading', rows: [], at: 0 };
+    var seqNow = busLive.seq;
+    var a = { status: 'loading', rows: [], at: 0, retried: !!isRetry };
     busLive.arrivals[stop.key] = a;
     if (busLive.openId === stop.key) renderBusLive();
     var p;
@@ -3264,6 +3308,12 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       return a;
     }, function(){
       a.status = 'error'; a.rows = []; a.at = Date.now();
+      /* v20: 미리 조회하다 한 번 실패하면 2.5초 뒤 한 번만 조용히 다시 시도 (방면이 빈 채로 남지 않게) */
+      if (prefetch && !a.retried && busLive.arrivals[stop.key] === a && busLive.seq === seqNow){
+        setTimeout(function(){
+          if (busLive.arrivals[stop.key] === a && busLive.seq === seqNow) loadArrivals(stop, true, true, true);
+        }, 2500);
+      }
       if (busLive.openId === stop.key || prefetch) renderBusLive();
       return a;
     });
@@ -3272,17 +3322,23 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
      여러 방면이 섞여 있으면 ‘용인터미널 외 방면’처럼 간결하게 표시합니다. 정보가 없으면 표시하지 않습니다. */
   function stopDirText(stop){
     var a = busLive.arrivals[stop.key];
-    if (!a || a.status !== 'ok' || !a.rows || !a.rows.length) return '';
-    var counts = {}, order = [];
-    a.rows.forEach(function(r){
-      var d = String((r && r.dest) || '').trim();
-      if (!d) return;
-      if (!counts[d]){ counts[d] = 0; order.push(d); }
-      counts[d]++;
-    });
-    if (!order.length) return '';
-    order.sort(function(x, y){ return counts[y] - counts[x]; });
-    return order.length > 1 ? (order[0] + ' 외') : order[0];
+    if (a && a.status === 'ok' && a.rows && a.rows.length){
+      var counts = {}, order = [];
+      a.rows.forEach(function(r){
+        var d = String((r && r.dest) || '').trim();
+        if (!d) return;
+        if (!counts[d]){ counts[d] = 0; order.push(d); }
+        counts[d]++;
+      });
+      if (order.length){
+        order.sort(function(x, y){ return counts[y] - counts[x]; });
+        var dir = order.length > 1 ? (order[0] + ' 외') : order[0];
+        dirCacheSet(stop.key, dir);
+        return dir;
+      }
+    }
+    /* v20: 새 응답을 기다리거나 일시 실패한 동안에도 지난번에 확인한 방면을 그대로 보여 줌 */
+    return dirCacheGet(stop.key);
   }
   /* 보이는 정류장 카드(기본 2곳 · ‘4곳 더’로 펼치면 나머지)만 조용히 미리 조회 — 이미 받은 곳·조회 중·방금 실패한 곳은 건너뜁니다 */
   function prefetchStopDir(stop){
@@ -3316,21 +3372,28 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     });
     return wrap;
   }
-  /* v19: 정류장 카드 안 ‘🚶 네이버 · 🚶 카카오’ 도보 안내 버튼 2개 — 정류장 실제 좌표로 nmap://route/walk · kakaomap://route?by=foot */
-  function buildStopWalkRow(stop){
-    if (typeof stop.lat !== 'number' || !isFinite(stop.lat) || typeof stop.lng !== 'number' || !isFinite(stop.lng)) return null;
+  /* v20: 정류장 카드 오른쪽 열 — 위 거리 배지, 아래 초소형 도보 버튼 2개(네이버·카카오)
+     · 정류장 실제 좌표로 nmap://route/walk · kakaomap://route?by=foot (v19 walkLinks 그대로)
+     · 버튼 클릭·키 입력은 카드 펼침과 분리(stopPropagation) */
+  function buildStopSide(stop){
+    var side = mkEl('span', 'stop-side');
+    if (stop.dist !== null && stop.dist !== undefined && isFinite(stop.dist)) side.appendChild(mkEl('span', 'stop-dist', fmtDist(stop.dist)));
+    if (typeof stop.lat !== 'number' || !isFinite(stop.lat) || typeof stop.lng !== 'number' || !isFinite(stop.lng)) return side;
     var wl = walkLinks(stop.name, { lat: stop.lat, lng: stop.lng });
-    var row = mkEl('span', 'stop-walk-row');
+    var row = mkEl('span', 'stop-walk-mini');
     [['naver', '네이버'], ['kakao', '카카오']].forEach(function(pair){
       var a = document.createElement('a');
       a.className = 'stop-walk-go is-' + pair[0];
       a.href = (wl && wl[pair[0]]) || '#';
-      a.textContent = '🚶 ' + pair[1];
+      a.textContent = pair[1];
+      a.title = '도보 길안내 · ' + pair[1] + '지도';
       a.setAttribute('aria-label', stop.name + '까지 ' + pair[1] + '지도 도보 안내');
       a.addEventListener('click', function(e){ e.stopPropagation(); });
+      a.addEventListener('keydown', function(e){ e.stopPropagation(); });
       row.appendChild(a);
     });
-    return row;
+    side.appendChild(row);
+    return side;
   }
   function iconSpan(cls, href){
     var s = document.createElement('span');
@@ -3491,7 +3554,8 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       var dir = stopDirText(s);
       if (dir){
         nm.appendChild(document.createTextNode(' '));
-        nm.appendChild(mkEl('span', 'stop-dir', '(' + dir + ' 방면)'));
+        /* v20: ‘외 방면)’이 ‘방면)’만 다음 줄로 떨어지지 않게 줄바꿈 없는 공백으로 붙임 */
+        nm.appendChild(mkEl('span', 'stop-dir', '(' + dir + '\u00a0방면)'));
       }
       txt.appendChild(nm);
       var subParts = [];
@@ -3500,10 +3564,8 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       if (subParts.length) txt.appendChild(mkEl('span', 'stop-sub', subParts.join(' · ')));
       var arrPrev = buildStopArrPreview(s);
       if (arrPrev) txt.appendChild(arrPrev);
-      var walkRow = buildStopWalkRow(s);
-      if (walkRow) txt.appendChild(walkRow);
       card.appendChild(txt);
-      if (s.dist !== null && s.dist !== undefined && isFinite(s.dist)) card.appendChild(mkEl('span', 'stop-dist', fmtDist(s.dist)));
+      card.appendChild(buildStopSide(s));
       card.addEventListener('click', function(){ toggleStop(s); });
       item.appendChild(card);
       if (open) item.appendChild(buildArrivalPanel(s));
@@ -4221,6 +4283,9 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   /* ---------- init ---------- */
   renderQfav();
   renderFavs();
+  /* v20: 지난번에 보던 탭(qn_last_tab_v1)으로 시작 — 저장값이 없거나 자동차면 기본 화면 그대로 */
+  var lastTab = loadLastTab();
+  if (lastTab && lastTab !== 'car') showTab(lastTab);
   refresh();
   autoLocateIfGranted();
 
