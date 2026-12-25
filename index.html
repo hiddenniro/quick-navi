@@ -431,6 +431,38 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 }
 .cand-bar-more:active{ background:var(--teal-soft-2); }
 
+/* ---------- v21: 검색어 자동완성 드롭다운 (검색창 바로 아래 카드) ---------- */
+.ac-drop{
+  order:2; position:relative; z-index:30;
+  display:flex; flex-direction:column;
+  margin:-6px 2px 0; padding:4px;
+  background:var(--sheet); border:1.5px solid var(--line); border-radius:20px;
+  box-shadow:0 12px 30px rgba(0,60,60,.18), 0 2px 6px rgba(0,60,60,.08);
+  overflow:hidden; max-width:calc(100% - 4px);
+}
+.ac-drop[hidden]{ display:none !important; }
+.ac-item{
+  display:flex; align-items:center; gap:9px; width:100%; min-width:0;
+  padding:11px 10px 11px 12px; border:0; border-radius:15px; background:transparent;
+  color:var(--text); font-family:inherit; text-align:left; cursor:pointer;
+  transition:background .12s ease;
+}
+.ac-item + .ac-item{ box-shadow:inset 0 1px 0 var(--line); }
+.ac-item:active, .ac-item.is-on{ background:var(--teal-soft); }
+.ac-ic{ flex:none; width:22px; height:22px; color:var(--teal); display:grid; place-items:center; }
+.ac-ic .ic{ width:18px; height:18px; }
+.ac-txt{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.ac-name{ font-size:16px; font-weight:800; letter-spacing:-.02em; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ac-sub{ font-size:14px; font-weight:700; color:var(--sub); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ac-dist{ flex:none; font-size:14px; font-weight:800; color:var(--teal-deep); letter-spacing:-.01em; white-space:nowrap; }
+@media (prefers-color-scheme: dark){
+  .ac-drop{ background:#122124; border-color:#2C474D; box-shadow:0 12px 30px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.35); }
+  .ac-item{ color:#EEF5F5; }
+  .ac-item:active, .ac-item.is-on{ background:#16393D; }
+  .ac-sub{ color:#B7C9CE; }
+  .ac-dist{ color:#86E8E0; }
+}
+
 /* ---------- 앱 카드 버튼 (연민트/화이트 + 브랜드 컬러 배지) ---------- */
 .app-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
 .app-grid.cols3, .route-grid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:9px; }
@@ -1574,6 +1606,44 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       return res;
     });
   }
+  /* v21: 자동완성 전용 카카오 키워드 검색 — 한 번에 6개(size:6)만 요청해 API 한도를 아낍니다.
+     내 위치가 있으면 location을 넘기고, 기존 sortMode(정확도순/거리순) 기준으로 정렬합니다. */
+  function kakaoSuggestSearch(q, loc){
+    function run(qq){
+      return new Promise(function(resolve, reject){
+        var done = false;
+        var timer = setTimeout(function(){ if (!done){ done = true; reject(new Error('kakao timeout')); } }, 6000);
+        try {
+          var opts = { size: 6, page: 1 };
+          if (loc && isFinite(loc.lat) && isFinite(loc.lng)){
+            var svc = window.kakao.maps.services;
+            opts.location = new window.kakao.maps.LatLng(loc.lat, loc.lng);
+            if (svc && svc.SortBy){
+              if (sortMode === 'distance' && svc.SortBy.DISTANCE) opts.sort = svc.SortBy.DISTANCE;
+              else if (sortMode === 'accuracy' && svc.SortBy.ACCURACY) opts.sort = svc.SortBy.ACCURACY;
+            }
+          }
+          new window.kakao.maps.services.Places().keywordSearch(qq, function(data, status, pagination){
+            if (done) return; done = true; clearTimeout(timer);
+            var S = kakaoStatus();
+            if (status === S.OK || (data && data.length && status !== S.ZERO_RESULT)){
+              var list = (data || []).map(kakaoPlaceCand).filter(Boolean).slice(0, 6);
+              resolve({ list: list, hasNext: !!(pagination && pagination.hasNextPage) });
+            } else if (status === S.ZERO_RESULT){ resolve({ list: [], hasNext: false }); }
+            else { reject(new Error('kakao ' + status)); }
+          }, opts);
+        } catch(e){ if (!done){ done = true; clearTimeout(timer); reject(e); } }
+      });
+    }
+    return run(q).then(function(res){
+      if (res && res.list && res.list.length) return res;
+      var ns = String(q || '').replace(/\s+/g, '');
+      if (ns && ns !== String(q || '')){
+        return run(ns).then(function(r2){ return (r2 && r2.list && r2.list.length) ? r2 : res; });
+      }
+      return res;
+    });
+  }
   function kakaoAddressSearch(q){
     return new Promise(function(resolve, reject){
       var done = false;
@@ -1986,6 +2056,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   }
   function showTab(which){
     if (!tabs[which]) return;
+    acClose();
     Object.keys(tabs).forEach(function(k){
       var on = k === which;
       panels[k].hidden = !on;
@@ -2873,10 +2944,213 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   }
 
   inputs.forEach(function(inp){
-    inp.addEventListener('input', function(){ setQuery(inp.value); });
+    inp.addEventListener('input', function(e){ setQuery(inp.value); acOnInput(inp, !!e.isComposing); });
+    inp.addEventListener('compositionstart', function(){ ac.composing = true; acCancelPending(); });
+    inp.addEventListener('compositionend', function(){ ac.composing = false; acSchedule(inp); });
+    inp.addEventListener('focus', function(){ if (acLen(normalizeQuery(inp.value)) >= AC_MIN) acSchedule(inp, 60); });
+  });
+
+  /* ---------- v21: 검색어 자동완성 (카카오 키워드 검색 · 2글자 이상 · 280ms 디바운스 · size 6) ---------- */
+  var AC_MIN = 2;
+  var AC_DEBOUNCE = 280;
+  var AC_MAX = 6;
+  var AC_TTL = 5 * 60 * 1000;
+  var acEls = {};
+  var acCache = {};
+  var acPending = {};
+  var ac = { seq: 0, timer: null, tab: '', input: null, qShown: '', items: [], hasNext: false, composing: false, drop: null, open: false };
+  var AC_TAB_DEFS = [
+    { tab: 'car', form: navForm, input: navQ },
+    { tab: 'walk', form: walkForm, input: walkQ },
+    { tab: 'bus', form: busForm, input: busQ },
+    { tab: 'bike', form: bikeForm, input: bikeQ }
+  ];
+  function acTabOfInput(inp){
+    for (var i = 0; i < AC_TAB_DEFS.length; i++){ if (AC_TAB_DEFS[i].input === inp) return AC_TAB_DEFS[i].tab; }
+    return '';
+  }
+  function acDefOf(tab){
+    for (var i = 0; i < AC_TAB_DEFS.length; i++){ if (AC_TAB_DEFS[i].tab === tab) return AC_TAB_DEFS[i]; }
+    return null;
+  }
+  function acDropOf(tab){
+    if (acEls[tab]) return acEls[tab];
+    var def = acDefOf(tab);
+    if (!def || !def.form || !def.form.parentNode) return null;
+    var d = document.createElement('div');
+    d.className = 'ac-drop';
+    d.id = tab + '-ac';
+    d.hidden = true;
+    d.setAttribute('role', 'listbox');
+    d.setAttribute('aria-label', '검색어 추천');
+    def.form.parentNode.insertBefore(d, def.form.nextSibling);
+    if (def.input) def.input.setAttribute('aria-controls', d.id);
+    acEls[tab] = d;
+    return d;
+  }
+  AC_TAB_DEFS.forEach(function(def){
+    acDropOf(def.tab);
+    if (def.input){ def.input.setAttribute('aria-autocomplete', 'list'); def.input.setAttribute('autocomplete', 'off'); }
+  });
+  function acLen(q){ return noSpace(q).length; }
+  function acKey(q){ return normalizeQuery(q).toLowerCase() + '|' + sortMode + '|' + geoTag(); }
+  function acShortAddr(r){
+    if (!r) return '';
+    var s = String(r.sub || '').trim();
+    if (s){ var i = s.indexOf(' · '); if (i > 0) s = s.slice(0, i); return s; }
+    return String(r.area || '').trim();
+  }
+  function acCloseAll(){
+    Object.keys(acEls).forEach(function(k){ acEls[k].hidden = true; acEls[k].innerHTML = ''; });
+    ac.open = false; ac.items = []; ac.tab = ''; ac.input = null; ac.drop = null; ac.qShown = ''; ac.hasNext = false;
+  }
+  function acCancelPending(){
+    if (ac.timer){ clearTimeout(ac.timer); ac.timer = null; }
+    ac.seq++;
+    if (ac.open) acCloseAll();
+  }
+  function acClose(){
+    if (ac.timer){ clearTimeout(ac.timer); ac.timer = null; }
+    ac.seq++;
+    acCloseAll();
+  }
+  function acOnInput(inp, composing){
+    if (composing || ac.composing){ acCancelPending(); return; }
+    acSchedule(inp);
+  }
+  function acSchedule(inp, delay){
+    var tab = acTabOfInput(inp);
+    if (!tab) return;
+    var q = normalizeQuery(inp.value);
+    if (ac.timer){ clearTimeout(ac.timer); ac.timer = null; }
+    var seq = ++ac.seq;
+    if (acLen(q) < AC_MIN){ acCloseAll(); return; }
+    if (ac.open && (ac.qShown !== q || ac.tab !== tab)) acCloseAll();
+    var wait = (typeof delay === 'number') ? delay : AC_DEBOUNCE;
+    ac.timer = setTimeout(function(){
+      ac.timer = null;
+      acRun(tab, inp, q, seq);
+    }, wait);
+  }
+  function acFetch(q, loc, key){
+    if (acPending[key]) return acPending[key];
+    var p = kakaoSdkReady().then(function(ok){
+      if (!ok) throw new Error('kakao sdk unavailable');
+      return kakaoSuggestSearch(q, loc);
+    }).then(function(res){
+      var list = (res && res.list) || [];
+      if (loc) applyLocDist(list, loc);
+      if (sortMode === 'accuracy') list = rankByAccuracy(list, q);
+      var out = { at: Date.now(), list: list, hasNext: !!(res && res.hasNext) };
+      acCache[key] = out;
+      var ks = Object.keys(acCache);
+      if (ks.length > 40){
+        ks.sort(function(a, b){ return (acCache[a].at || 0) - (acCache[b].at || 0); });
+        ks.slice(0, ks.length - 40).forEach(function(k){ delete acCache[k]; });
+      }
+      return out;
+    });
+    acPending[key] = p;
+    p.then(function(){ delete acPending[key]; }, function(){ delete acPending[key]; });
+    return p;
+  }
+  function acRun(tab, inp, q, seq){
+    if (seq !== ac.seq) return;
+    if (acLen(q) < AC_MIN) return;
+    if (normalizeQuery(inp.value) !== q) return;
+    var loc = searchLoc();
+    var key = acKey(q);
+    var hit = acCache[key];
+    if (hit && (Date.now() - hit.at) < AC_TTL){ acRender(tab, inp, q, hit, seq); return; }
+    acFetch(q, loc, key).then(function(res){
+      if (seq !== ac.seq) return;
+      if (normalizeQuery(inp.value) !== q) return;
+      acRender(tab, inp, q, res, seq);
+    }, function(){
+      if (seq === ac.seq) acCloseAll();
+    });
+  }
+  function acRender(tab, inp, q, res, seq){
+    if (seq !== ac.seq) return;
+    var list = ((res && res.list) || []).slice(0, AC_MAX);
+    if (!list.length || acLen(q) < AC_MIN){ acCloseAll(); return; }
+    var drop = acDropOf(tab);
+    if (!drop) return;
+    Object.keys(acEls).forEach(function(k){
+      if (k !== tab){ acEls[k].hidden = true; acEls[k].innerHTML = ''; }
+    });
+    ac.items = list;
+    ac.hasNext = !!res.hasNext;
+    ac.tab = tab; ac.input = inp; ac.qShown = q; ac.drop = drop;
+    drop.innerHTML = '';
+    list.forEach(function(r, idx){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'ac-item'; b.setAttribute('role', 'option'); b.setAttribute('aria-selected', 'false');
+      var ic = document.createElement('span'); ic.className = 'ac-ic'; ic.setAttribute('aria-hidden', 'true');
+      ic.innerHTML = '<svg class="ic"><use href="#i-pin"/></svg>';
+      var tx = document.createElement('span'); tx.className = 'ac-txt';
+      var nm = document.createElement('span'); nm.className = 'ac-name'; nm.textContent = r.name || '';
+      tx.appendChild(nm);
+      var addr = acShortAddr(r);
+      if (addr){ var sb = document.createElement('span'); sb.className = 'ac-sub'; sb.textContent = addr; tx.appendChild(sb); }
+      b.appendChild(ic); b.appendChild(tx);
+      var dt = fmtDist(r.dist);
+      if (dt){
+        var ds = document.createElement('span'); ds.className = 'ac-dist'; ds.textContent = dt;
+        ds.setAttribute('aria-label', '거리 ' + dt);
+        b.appendChild(ds);
+      }
+      b.setAttribute('aria-label', [r.name, addr, dt].filter(Boolean).join(', '));
+      b.addEventListener('click', function(e){ e.preventDefault(); acPick(idx); });
+      drop.appendChild(b);
+    });
+    drop.hidden = false;
+    ac.open = true;
+  }
+  function acPick(idx){
+    var r = ac.items[idx];
+    if (!r) return;
+    var tab = ac.tab, inp = ac.input;
+    var list = ac.items.slice();
+    var hasNext = ac.hasNext;
+    var newQ = String(r.name || '').trim();
+    if (!newQ) return;
+    acClose();
+    inputs.forEach(function(el){ if (el.value !== newQ) el.value = newQ; });
+    state.q = newQ;
+    state.placePromise = null;
+    state.busNearby = null;
+    candsExpanded = false;
+    notices = { car: '', walk: '', bus: '', bike: '' };
+    if (busLive.mode === 'keyword'){ resetBusLive('', ''); renderBusLive(); }
+    var loc = searchLoc();
+    var tag = locTagOf(loc);
+    var results = [r];
+    var seen = {};
+    seen[candKey(r)] = 1;
+    list.forEach(function(x){
+      var k = candKey(x);
+      if (!seen[k]){ seen[k] = 1; results.push(x); }
+    });
+    if (loc) applyLocDist(results, loc);
+    useResults(newQ, results, 0, tag, { hasNext: hasNext, page: 1, srcQ: newQ });
+    if (inp) inp.blur();
+    refresh();
+    if (tab === 'bus' && state.busMode === 'stop') loadStopsByKeyword(newQ);
+  }
+  document.addEventListener('pointerdown', function(e){
+    if (!ac.open) return;
+    var t = e.target;
+    if (ac.drop && ac.drop.contains(t)) return;
+    if (ac.input && ac.input.form && ac.input.form.contains(t)) return;
+    acClose();
+  }, true);
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && (ac.open || ac.timer)) acClose();
   });
 
   function submitQuery(inp){
+    acClose();
     var q = normalizeQuery(inp.value);
     if (!q){
       inp.focus();
@@ -2895,6 +3169,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   bikeForm.addEventListener('submit', function(e){ e.preventDefault(); submitQuery(bikeQ); });
   busForm.addEventListener('submit', function(e){
     e.preventDefault();
+    acClose();
     if (state.busMode === 'stop'){
       var sq = normalizeQuery(busQ.value);
       if (!sq){
@@ -4146,6 +4421,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     }
     sortMode = mode;
     paintSortbar();
+    acClose();
     if (state.q){
       state.place = null;
       state.placePromise = null;
