@@ -96,9 +96,9 @@
   }
 }
 *{ box-sizing:border-box; }
-html{ -webkit-text-size-adjust:100%; }
+html{ -webkit-text-size-adjust:100%; overflow-x:hidden; }
 body{
-  margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+  margin:0; min-height:100vh; background:var(--bg); color:var(--text); overflow-x:hidden;
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","맑은 고딕",Roboto,"Helvetica Neue",Arial,sans-serif;
   font-size:16px; -webkit-tap-highlight-color:transparent;
 }
@@ -155,7 +155,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 
 /* ---------- 겹쳐 올라오는 흰색 시트 ---------- */
 .sheet{
-  position:relative; z-index:2; max-width:520px; margin:-18px auto 0;
+  position:relative; z-index:2; max-width:min(520px, 100%); margin:-18px auto 0; min-width:0; overflow-x:hidden;
   min-height:calc(100vh - 100px); min-height:calc(100dvh - 100px);
   background:var(--sheet); border-radius:26px 26px 0 0;
   padding:14px 14px calc(24px + env(safe-area-inset-bottom));
@@ -166,6 +166,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 .sheet > .tabs{ order:3; }
 .sheet > .sortbar{ order:4; }
 .sheet > .panel{ display:contents; }
+.panel{ min-width:0; max-width:100%; }
 .sheet > .panel[hidden]{ display:none !important; }
 .panel > .search-form{ order:2; }
 .panel > .status{ order:5; }
@@ -175,7 +176,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 .panel > .route-grid, .panel > .app-grid{ order:9; }
 .panel > .sec-label{ order:11; }
 .panel > .copy-hint{ order:12; }
-#panel-bus > .app-grid.cols3{ order:13; }
+#panel-bus > .app-grid.cols4{ order:13; }
 /* v12: 대중교통 탭 — 선택된 목적지 요약 바 → 실시간 버스·주변 정류장 → 길찾기·예매 순서 */
 .panel > .cand-bar{ order:6; }
 #panel-bus > .cand-bar{ order:4; }
@@ -425,6 +426,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 /* ---------- 앱 카드 버튼 (연민트/화이트 + 브랜드 컬러 배지) ---------- */
 .app-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
 .app-grid.cols3, .route-grid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:9px; }
+.app-grid.cols4{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:7px; }
 .app{
   position:relative; display:flex; align-items:center; gap:11px;
   min-height:68px; padding:10px 12px; border-radius:18px;
@@ -443,6 +445,12 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 .app-grid.cols3 .app-sub, .route-grid .app-sub{ font-size:12px; white-space:normal; word-break:keep-all; line-height:1.2; }
 .app-grid.cols3 .badge, .route-grid .badge{ width:31px; height:31px; border-radius:10px; }
 .app-grid.cols3 .badge .ic, .route-grid .badge .ic{ width:19px; height:19px; }
+/* v19: 대중교통 '바로 예매·호출' 4열×2줄 — 좁은 칸에 맞춰 글자·배지 축소 */
+.app-grid.cols4 .app{ flex-direction:column; justify-content:center; text-align:center; gap:4px; min-height:76px; padding:8px 2px 7px; border-radius:15px; }
+.app-grid.cols4 .app-name{ font-size:12.5px; font-weight:800; letter-spacing:-.055em; white-space:nowrap; line-height:1.15; }
+.app-grid.cols4 .app-sub{ font-size:10.5px; font-weight:700; letter-spacing:-.03em; white-space:nowrap; line-height:1.15; }
+.app-grid.cols4 .badge{ width:28px; height:28px; border-radius:9px; }
+.app-grid.cols4 .badge .ic{ width:17px; height:17px; }
 
 .tmap .badge{ background:#1E6BFF; color:#fff; }
 .naver .badge{ background:#03C75A; color:#fff; }
@@ -466,8 +474,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 .naverflight .badge{ background:#03C75A; color:#fff; }
 .skyscanner .badge{ background:#0770E3; color:#fff; }
 .koreanair .badge{ background:#0A4DA2; color:#fff; }
-.app-grid.cols3.flights .app-name{ font-size:14.5px; letter-spacing:-.05em; }
-.app-grid.cols3.flights .app-sub{ font-size:11.5px; }
+.app-grid.cols4 .app-name{ letter-spacing:-.055em; }
 
 /* ---------- 섹션 라벨 · 복사 안내 ---------- */
 .sec-label{ margin:4px 4px -2px; display:flex; align-items:center; gap:8px; font-size:15px; font-weight:800; color:var(--teal-deep); letter-spacing:-.02em; word-break:keep-all; }
@@ -529,6 +536,14 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 .stop-name{ font-size:16px; font-weight:800; letter-spacing:-.02em; line-height:1.3; word-break:keep-all; }
 .stop-dir{ font-size:13px; font-weight:800; color:var(--teal-deep); letter-spacing:-.01em; }
 .stop-sub{ font-size:12.5px; font-weight:700; color:var(--sub); line-height:1.25; word-break:keep-all; }
+/* v19: 주변 정류장 카드에 곧 오는 버스 미리보기 — v17에서 미리 받아 둔 도착정보를 그대로 써서 추가 API 호출 없음 */
+.stop-arr{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 7px; margin-top:2px; min-width:0; }
+.stop-arr-pill{ display:inline-flex; align-items:center; gap:4px; min-width:0; }
+.stop-arr-route{ flex:none; max-width:100%; overflow:hidden; text-overflow:ellipsis; font-size:11.5px; font-weight:900; line-height:1.1; padding:2px 6px; border-radius:6px; letter-spacing:-.02em; white-space:nowrap; background:#0A7C77; color:#fff; }
+.stop-arr-route.rt{ background:var(--rt-bg); color:var(--rt-fg); }
+.stop-arr-eta{ font-size:13px; font-weight:900; color:var(--arr-run); letter-spacing:-.02em; white-space:nowrap; line-height:1.2; }
+.stop-arr-eta.is-soon{ color:var(--arr-soon); }
+.stop-arr-eta.is-wait{ color:var(--muted); font-weight:700; font-size:12.5px; }
 .stop-dist{
   flex:none; font-size:14.5px; font-weight:900; color:var(--teal-deep); background:var(--sheet);
   border:1px solid var(--scroll); padding:4px 10px; border-radius:999px; white-space:nowrap; line-height:1.25;
@@ -538,6 +553,12 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   border-radius:16px; border:1px solid var(--line); background:var(--teal-soft-2);
 }
 .stop-live-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:38px; padding-left:2px; }
+/* v19: 정류장 카드 안 ‘🚶 네이버 · 🚶 카카오’ 작은 도보 버튼 2개 (누르면 도착 패널 토글과 분리돼 바로 도보 안내) */
+.stop-walk-row{ display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:3px; }
+.stop-walk-go{ display:inline-flex; align-items:center; min-height:30px; padding:0 10px; border-radius:999px; border:1.5px solid var(--line); background:var(--field); color:var(--teal-deep); font-size:12.5px; font-weight:800; letter-spacing:-.02em; text-decoration:none; line-height:1; white-space:nowrap; }
+.stop-walk-go.is-naver{ border-color:#03C75A; }
+.stop-walk-go.is-kakao{ border-color:#E6C200; }
+.stop-walk-go:active{ background:var(--teal-soft); }
 .stop-live-cap{ font-size:13.5px; font-weight:800; color:var(--muted); letter-spacing:-.01em; }
 .stop-refresh{
   flex:none; width:38px; height:38px; border-radius:50%; border:1.5px solid var(--line); background:var(--field);
@@ -566,12 +587,12 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 .stop-note.is-err{ color:var(--warn); }
 
 /* ---------- v13: 추천 대중교통 환승 경로 (서울시 대중교통환승경로 API · Worker /route) ---------- */
-.bus-routes{ display:flex; flex-direction:column; gap:8px; }
+.bus-routes{ display:flex; flex-direction:column; gap:8px; min-width:0; max-width:100%; }
 .bus-routes[hidden]{ display:none !important; }
 .routes-title{ margin:2px 4px 0; }
-.route-cards{ display:flex; flex-direction:column; gap:9px; }
+.route-cards{ display:flex; flex-direction:column; gap:9px; min-width:0; max-width:100%; }
 .route-card{
-  display:flex; flex-direction:column; gap:8px; padding:11px 12px 12px;
+  display:flex; flex-direction:column; gap:8px; padding:11px 12px 12px; min-width:0; max-width:100%;
   border:1.5px solid var(--line); border-radius:18px; background:var(--teal-soft-2); color:var(--text);
   box-shadow:var(--shadow-card);
 }
@@ -582,13 +603,13 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 .route-kind.is-direct{ background:var(--ok-bg); color:var(--ok-fg); }
 .route-kind.is-transfer{ background:var(--mid-bg); color:var(--mid-fg); }
 .route-dist{ margin-left:auto; flex:none; font-size:13.5px; font-weight:800; color:var(--muted); white-space:nowrap; }
-.route-legs{ display:flex; flex-direction:column; gap:6px; }
+.route-legs{ display:flex; flex-direction:column; gap:6px; min-width:0; max-width:100%; }
 .leg{
-  display:flex; flex-direction:column; justify-content:center; gap:4px; min-height:48px; padding:8px 10px;
+  display:flex; flex-direction:column; justify-content:center; gap:4px; min-height:48px; padding:8px 10px; min-width:0; max-width:100%;
   border-radius:13px; background:var(--sheet); border:1px solid var(--line);
 }
-.leg-head{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; row-gap:4px; }
-.leg-route{ flex:none; font-size:15px; font-weight:900; letter-spacing:-.02em; line-height:1.25; padding:4px 10px; border-radius:999px; color:#fff; background:#0A7C77; white-space:nowrap; }
+.leg-head{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; row-gap:4px; min-width:0; max-width:100%; }
+.leg-route{ flex:none; font-size:15px; font-weight:900; letter-spacing:-.02em; line-height:1.25; padding:4px 10px; border-radius:999px; color:#fff; background:#0A7C77; white-space:nowrap; max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; box-sizing:border-box; }
 .leg-route.is-sub{ background:#274B9F; }
 .leg-route.is-night{ background:#5E3A99; }
 /* ---------- v16: 노선 유형별 색상 배지 (버스·지하철) · 배지 글자 대비 WCAG 4.5:1 이상 ----------
@@ -747,6 +768,9 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   .app-sub{ font-size:11.5px; }
   .app-grid.cols3 .app-name, .route-grid .app-name{ font-size:14px; }
   .app-grid.cols3 .app-sub, .route-grid .app-sub{ font-size:11px; }
+  .app-grid.cols4{ gap:6px; }
+  .app-grid.cols4 .app-name{ font-size:11.5px; }
+  .app-grid.cols4 .app-sub{ font-size:10px; }
   .tab{ font-size:13.5px; }
   .tab-ic{ width:48px; height:48px; }
   .go{ padding:0 16px; font-size:15.5px; }
@@ -883,7 +907,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     <section id="panel-car" class="panel" role="tabpanel" aria-labelledby="tab-car">
       <form id="nav-form" class="search-form" autocomplete="off" novalidate>
         <span class="search-ic" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span>
-        <input id="nav-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="도착지 (예: 수원역)" aria-label="자동차 목적지">
+        <input id="nav-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="도착지" aria-label="자동차 목적지">
         <button class="mic-btn" type="button" data-mic="car" aria-label="음성으로 검색" hidden><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><span class="mic-txt" aria-hidden="true">음성</span></button>
         <button class="go" type="submit">검색</button>
       </form>
@@ -904,7 +928,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     <section id="panel-walk" class="panel" role="tabpanel" aria-labelledby="tab-walk" hidden>
       <form id="walk-form" class="search-form" autocomplete="off" novalidate>
         <span class="search-ic" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span>
-        <input id="walk-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="도착지 (예: 수원역)" aria-label="도보 목적지">
+        <input id="walk-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="도착지" aria-label="도보 목적지">
         <button class="mic-btn" type="button" data-mic="walk" aria-label="음성으로 검색" hidden><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><span class="mic-txt" aria-hidden="true">음성</span></button>
         <button class="go" type="submit">검색</button>
       </form>
@@ -924,7 +948,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     <section id="panel-bus" class="panel" role="tabpanel" aria-labelledby="tab-bus" hidden>
       <form id="bus-form" class="search-form" autocomplete="off" novalidate>
         <span class="search-ic" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span>
-        <input id="bus-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="도착지·역" aria-label="대중교통 목적지 또는 역 이름">
+        <input id="bus-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="도착지" aria-label="대중교통 목적지 또는 역 이름">
         <button class="mic-btn" type="button" data-mic="bus" aria-label="음성으로 검색" hidden><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><span class="mic-txt" aria-hidden="true">음성</span></button>
         <button class="go" type="submit">검색</button>
       </form>
@@ -944,16 +968,14 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       </div>
       <p class="sec-label"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg><span>바로 예매 · 호출</span></p>
       <p class="copy-hint"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>누르면 검색어 복사 · 앱에 붙여넣기</span></p>
-      <div class="app-grid cols3">
+      <div class="app-grid cols4" aria-label="바로 예매 · 호출">
         <a class="app kakao" data-transit-app="kakaotaxi" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-taxi"/></svg></span><span class="app-txt"><span class="app-name">택시</span><span class="app-sub">카카오 T</span></span></a>
         <!-- v18: '티맵 택시'는 2021년 종료→우티→2024년 '우버 택시'로 통합됐고 TMAP 앱(com.skt.tmap.ku)은 내비 전용이라 버튼을 뺐습니다(우버 택시가 그 역할). -->
-        <a class="app uber" data-transit-app="uber" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-taxi"/></svg></span><span class="app-txt"><span class="app-name">우버 택시</span><span class="app-sub">구 티맵택시</span></span></a>
+        <a class="app uber" data-transit-app="uber" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-taxi"/></svg></span><span class="app-txt"><span class="app-name">우버</span><span class="app-sub">구 티맵</span></span></a>
         <a class="app tmoneygo" data-transit-app="intercity" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-bus"/></svg></span><span class="app-txt"><span class="app-name">고속·시외</span><span class="app-sub">티머니GO</span></span></a>
         <a class="app korail" data-transit-app="korail" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-train"/></svg></span><span class="app-txt"><span class="app-name">KTX</span><span class="app-sub">코레일+</span></span></a>
-        <a class="app srail" data-transit-app="srt" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-train"/></svg></span><span class="app-txt"><span class="app-name">SRT</span><span class="app-sub">수서고속철도</span></span></a>
-      </div>
-      <div class="app-grid cols3 flights" aria-label="항공권 예매">
-        <a class="app naverflight" data-transit-app="naverflight" href="https://flight.naver.com/" target="_blank" rel="noopener"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-plane"/></svg></span><span class="app-txt"><span class="app-name">네이버 항공권</span><span class="app-sub">항공권 검색</span></span></a>
+        <a class="app srail" data-transit-app="srt" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-train"/></svg></span><span class="app-txt"><span class="app-name">SRT</span><span class="app-sub">수서철도</span></span></a>
+        <a class="app naverflight" data-transit-app="naverflight" href="https://flight.naver.com/" target="_blank" rel="noopener"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-plane"/></svg></span><span class="app-txt"><span class="app-name">네이버 항공</span><span class="app-sub">항공권 검색</span></span></a>
         <a class="app skyscanner" data-transit-app="skyscanner" href="https://www.skyscanner.co.kr/" target="_blank" rel="noopener"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-plane"/></svg></span><span class="app-txt"><span class="app-name">스카이스캐너</span><span class="app-sub">최저가 비교</span></span></a>
         <a class="app koreanair" data-transit-app="koreanair" href="https://www.koreanair.com/" target="_blank" rel="noopener"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-plane"/></svg></span><span class="app-txt"><span class="app-name">대한항공</span><span class="app-sub">항공권 예매</span></span></a>
       </div>
@@ -963,7 +985,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       <p class="sec-label lr"><svg class="ic" aria-hidden="true"><use href="#i-bike"/></svg><span>자전거 길찾기</span></p>
       <form id="bike-form" class="search-form" autocomplete="off" novalidate>
         <span class="search-ic" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span>
-        <input id="bike-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="도착지 (예: 수원역)" aria-label="자전거 목적지">
+        <input id="bike-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="도착지" aria-label="자전거 목적지">
         <button class="mic-btn" type="button" data-mic="bike" aria-label="음성으로 검색" hidden><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><span class="mic-txt" aria-hidden="true">음성</span></button>
         <button class="go" type="submit">검색</button>
       </form>
@@ -3015,7 +3037,8 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 
   /* ---------- v11: 실시간 정류장·도착 (공공데이터 중계 Worker · API 키 없음 · 무료) ---------- */
   var busLiveEl = $('#bus-live');
-  var NEAR_PREVIEW = 2;   // v12: 주변 정류장은 가까운 2곳만 먼저 보여 주고 [N곳 더]로 펼침
+  var NEAR_PREVIEW = 2;   // 200m 안에 정류장이 없을 때 가장 가까운 2곳은 보여 줌 (v19)
+  var NEAR_RADIUS_M = 200; // v19: 첫 화면에 200m 이하 정류장을 모두 표시, 200m 밖 나머지는 [N곳 더]로 접어 둠
   var busLive = { seq: 0, mode: '', keyword: '', status: 'idle', stops: [], openId: '', arrivals: {}, nearKey: '', expanded: false };
 
   function mkEl(tag, cls, text){
@@ -3270,6 +3293,45 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     if (prev && prev.status === 'error' && (Date.now() - prev.at) < 60000) return;
     loadArrivals(stop, false, true);
   }
+  /* v19: 접힌 정류장 카드에 곧 오는 버스 요약(최대 3개) — v17 prefetch로 이미 받아 둔 busLive.arrivals를 그대로 씁니다(추가 호출 0회).
+     운행 중인 버스가 없으면 회색 ‘운행 대기’, 아직 불러오는 중/실패면 표시하지 않습니다. */
+  function buildStopArrPreview(stop){
+    var a = busLive.arrivals[stop.key];
+    if (!a || a.status === 'loading' || a.status === 'error') return null;
+    var rows = a.rows || [];
+    var live = sortArrivalRows(rows).filter(function(r){ return r && r.eta !== null && r.eta !== undefined; });
+    var wrap = mkEl('span', 'stop-arr');
+    if (!live.length){
+      wrap.appendChild(mkEl('span', 'stop-arr-eta is-wait', '운행 대기'));
+      return wrap;
+    }
+    live.slice(0, 3).forEach(function(r){
+      var pill = mkEl('span', 'stop-arr-pill');
+      var rb = mkEl('span', 'stop-arr-route' + (r.kind ? ' rt rt-' + r.kind : ''), routeLabel(r.route));
+      var rkl = routeKindLabel(r.kind);
+      if (rkl) rb.title = rkl;
+      pill.appendChild(rb);
+      pill.appendChild(mkEl('span', 'stop-arr-eta' + (r.eta <= 5 ? ' is-soon' : ' is-run'), r.eta <= 0 ? '곧 도착' : (r.eta + '분')));
+      wrap.appendChild(pill);
+    });
+    return wrap;
+  }
+  /* v19: 정류장 카드 안 ‘🚶 네이버 · 🚶 카카오’ 도보 안내 버튼 2개 — 정류장 실제 좌표로 nmap://route/walk · kakaomap://route?by=foot */
+  function buildStopWalkRow(stop){
+    if (typeof stop.lat !== 'number' || !isFinite(stop.lat) || typeof stop.lng !== 'number' || !isFinite(stop.lng)) return null;
+    var wl = walkLinks(stop.name, { lat: stop.lat, lng: stop.lng });
+    var row = mkEl('span', 'stop-walk-row');
+    [['naver', '네이버'], ['kakao', '카카오']].forEach(function(pair){
+      var a = document.createElement('a');
+      a.className = 'stop-walk-go is-' + pair[0];
+      a.href = (wl && wl[pair[0]]) || '#';
+      a.textContent = '🚶 ' + pair[1];
+      a.setAttribute('aria-label', stop.name + '까지 ' + pair[1] + '지도 도보 안내');
+      a.addEventListener('click', function(e){ e.stopPropagation(); });
+      row.appendChild(a);
+    });
+    return row;
+  }
   function iconSpan(cls, href){
     var s = document.createElement('span');
     s.className = cls;
@@ -3356,6 +3418,14 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     if (need) loadArrivals(s, true);
     else renderBusLive();
   }
+  /* v19: 첫 화면에 보여 줄 주변 정류장 수 — 200m 이내 정류장 전부(최대 6곳). 0곳이면 가장 가까운 2곳. stops는 거리 오름차순 */
+  function nearbyShownCount(){
+    var stops = busLive.stops || [];
+    var n = 0;
+    stops.forEach(function(s){ if (s && typeof s.dist === 'number' && isFinite(s.dist) && s.dist <= NEAR_RADIUS_M) n++; });
+    return n > 0 ? n : Math.min(NEAR_PREVIEW, stops.length);
+  }
+  function nearbyHiddenCount(){ return Math.max(0, (busLive.stops || []).length - nearbyShownCount()); }
   function renderBusLive(){
     if (!busLiveEl) return;
     /* v12: 길찾기(route) 모드에서도 주변 정류장 실시간 목록을 보여 줍니다 */
@@ -3372,10 +3442,10 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       ? ('실시간 버스 · ‘' + busLive.keyword + '’ 정류장')
       : '실시간 버스 · 주변 정류장';
     head.appendChild(mkEl('span', 'live-cap', capText));
-    if (busLive.mode === 'nearby' && busLive.status === 'ok' && busLive.stops.length > NEAR_PREVIEW){
-      var moreStops = mkEl('button', 'live-more', busLive.expanded ? '접기' : ((busLive.stops.length - NEAR_PREVIEW) + '곳 더'));
+    if (busLive.mode === 'nearby' && busLive.status === 'ok' && nearbyHiddenCount() > 0){
+      var moreStops = mkEl('button', 'live-more', busLive.expanded ? '접기' : (nearbyHiddenCount() + '곳 더'));
       moreStops.type = 'button';
-      moreStops.setAttribute('aria-label', busLive.expanded ? '주변 정류장 접기' : '주변 정류장 ' + (busLive.stops.length - NEAR_PREVIEW) + '곳 더 보기');
+      moreStops.setAttribute('aria-label', busLive.expanded ? '주변 정류장 접기' : '주변 정류장 ' + nearbyHiddenCount() + '곳 더 보기');
       moreStops.addEventListener('click', function(){
         busLive.expanded = !busLive.expanded;
         renderBusLive();
@@ -3405,14 +3475,16 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       busLiveEl.appendChild(mkEl('p', 'stop-note', (busLive.mode === 'keyword' ? '일치하는 정류장이 없어요' : '주변에 정류소가 없어요') + ' · 아래 지도 앱으로 확인'));
       return;
     }
-    var shownStops = (busLive.mode === 'nearby' && !busLive.expanded) ? busLive.stops.slice(0, NEAR_PREVIEW) : busLive.stops;
+    var shownStops = (busLive.mode === 'nearby' && !busLive.expanded) ? busLive.stops.slice(0, nearbyShownCount()) : busLive.stops;
     shownStops.forEach(function(s){
       var item = mkEl('div', 'stop-item');
       var open = busLive.openId === s.key;
-      var card = mkEl('button', 'stop-card' + (open ? ' is-open' : ''));
-      card.type = 'button';
+      var card = mkEl('div', 'stop-card' + (open ? ' is-open' : ''));
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
       card.setAttribute('aria-expanded', String(open));
       card.dataset.stopKey = s.key;
+      card.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){ e.preventDefault(); toggleStop(s); } });
       card.appendChild(iconSpan('stop-ic', '#i-bus'));
       var txt = mkEl('span', 'stop-txt');
       var nm = mkEl('span', 'stop-name', s.name);
@@ -3426,6 +3498,10 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       if (s.region) subParts.push(s.region);
       if (s.num) subParts.push('정류소 ' + s.num);
       if (subParts.length) txt.appendChild(mkEl('span', 'stop-sub', subParts.join(' · ')));
+      var arrPrev = buildStopArrPreview(s);
+      if (arrPrev) txt.appendChild(arrPrev);
+      var walkRow = buildStopWalkRow(s);
+      if (walkRow) txt.appendChild(walkRow);
       card.appendChild(txt);
       if (s.dist !== null && s.dist !== undefined && isFinite(s.dist)) card.appendChild(mkEl('span', 'stop-dist', fmtDist(s.dist)));
       card.addEventListener('click', function(){ toggleStop(s); });
