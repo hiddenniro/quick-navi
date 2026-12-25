@@ -190,7 +190,7 @@ input:focus, input:focus-visible{ outline:none; }
 .sheet > .panel{ display:contents; }
 .panel{ min-width:0; max-width:100%; }
 .sheet > .panel[hidden]{ display:none !important; }
-.panel > .search-form{ order:2; }
+.panel > .search-form{ order:2; margin-top:2px; }   /* v33: 출발지·도착지 알약 사이 12px(기본 gap 10 + 2) — 중앙 ⇅ 버튼이 살짝 걸칠 틈 */
 .panel > .status{ order:5; }
 .panel > .cands{ order:6; }
 .panel > .chips, .panel > .seg{ order:7; }
@@ -227,7 +227,7 @@ input:focus, input:focus-visible{ outline:none; }
 #panel-bike > .app-grid.bike-b{ order:14; }
 
 /* ---------- 내 위치 확인 (연회색 알약 · 오른쪽 은은한 회색 ↻) ---------- */
-.myloc{ display:flex; flex-direction:column; gap:4px; }
+.myloc{ position:relative; display:flex; flex-direction:column; gap:4px; }   /* v33: position:relative — 중앙 ⇅ 플로팅 버튼의 기준 */
 .myloc-bar{
   display:flex; align-items:center; gap:6px; min-height:52px; padding:0 6px 0 0;
   border:0; border-radius:999px; background:var(--field); box-shadow:none;
@@ -267,12 +267,27 @@ input:focus, input:focus-visible{ outline:none; }
 .myloc-go:active{ transform:scale(.94); background:rgba(17,24,39,.06); }
 .myloc-go:disabled{ opacity:.6; cursor:default; }
 .myloc-go.is-busy .ic{ animation:qnspin .9s linear infinite; }
-/* v32: ⇅ 출발↔도착 바꾸기(↻ 바로 왼쪽 · 작은 34px 회색 아이콘) */
-.myloc-bar .myloc-swap{ width:34px; height:34px; color:#6B7280; }
-.myloc-swap .ic{ width:19px; height:19px; }
-.myloc-bar .myloc-go + .myloc-go{ margin-left:0; }
+/* v33: ⇅ 중앙 플로팅 스왑 버튼 — 출발지·도착지 두 알약 사이 가로 정중앙에 살짝 걸치는 34px 원형(플래그십 지도 앱 스타일)
+   · 기준: .myloc(position:relative) — 알약 바닥(52px) + 틈 12px의 절반(6px) = top 58px, left 50%
+   · z-index 10: 두 알약 위에 뜨되 자동완성 드롭다운(.ac-drop, z-index 30) 아래에 깔려 열리면 가려집니다 */
+.myloc-swap{
+  position:absolute; left:50%; top:58px; z-index:10; margin:0;
+  transform:translate(-50%, -50%);
+  width:34px; height:34px; padding:0; border-radius:50%; border:1px solid #E5E7EB;
+  background:#FFFFFF; color:#374151; box-shadow:0 2px 6px rgba(17,24,39,.08);
+  display:grid; place-items:center; cursor:pointer;
+  transition:color .15s ease, border-color .15s ease, background .15s ease;
+}
+.myloc-swap .ic{ width:18px; height:18px; transition:transform .25s ease; }
+.myloc-swap.is-flipped .ic{ transform:rotate(180deg); }
+.myloc-swap:hover{ color:#2563EB; border-color:#BFDBFE; }
+.myloc-swap:active{ color:#2563EB; border-color:#BFDBFE; transform:translate(-50%, -50%) scale(.94); }
 .myloc-bar:focus-within{ box-shadow:0 0 0 2px rgba(37,99,235,.28); }
-@media (prefers-color-scheme: dark){ .myloc-bar:focus-within{ box-shadow:0 0 0 2px rgba(96,165,250,.35); } }
+@media (prefers-color-scheme: dark){
+  .myloc-swap{ background:#191D24; border-color:#2F3746; color:#D1D5DB; box-shadow:0 2px 6px rgba(0,0,0,.35); }
+  .myloc-swap:hover, .myloc-swap:active{ color:#60A5FA; border-color:#3B82F6; }
+  .myloc-bar:focus-within{ box-shadow:0 0 0 2px rgba(96,165,250,.35); }
+}
 .myloc > .ac-drop{ order:1; margin-top:-2px; }
 .myloc-hint{ margin:0 6px; font-size:13px; font-weight:600; line-height:1.4; color:var(--poor-fg); word-break:keep-all; }
 .myloc-hint[hidden]{ display:none !important; }
@@ -1000,13 +1015,14 @@ input:focus, input:focus-visible{ outline:none; }
         <span id="myloc-badge" class="myloc-badge" hidden>출발</span>
         <input id="origin-q" class="myloc-input" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="출발지 (비우면 내 위치)" aria-label="출발지 (비우면 내 위치)">
         <button id="btn-origin-clear" class="myloc-clear" type="button" aria-label="출발지 지우기" title="지우기" hidden><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6 6.4 5z" fill="currentColor"/></svg></button>
-        <button id="btn-swap" class="myloc-go myloc-swap" type="button" aria-label="출발지와 도착지 바꾸기" title="출발 ↔ 도착">
-          <svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>
-        </button>
         <button id="btn-myloc-refresh" class="myloc-go" type="button" aria-label="내 위치 새로고침" title="새로고침">
           <svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>
         </button>
       </div>
+      <!-- v33: ⇅ 스왑 버튼 — 알약 오른쪽 안쪽에서 빼내 출발지·도착지 두 알약 사이 가로 정중앙에 살짝 걸치는 플로팅 원형 버튼 -->
+      <button id="btn-swap" class="myloc-swap" type="button" aria-label="출발지와 도착지 바꾸기" title="출발 ↔ 도착">
+        <svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>
+      </button>
       <p id="myloc-hint" class="myloc-hint" hidden></p>
     </section>
 
@@ -3495,6 +3511,12 @@ input:focus, input:focus-visible{ outline:none; }
   var originFocused = false;
   var originBlurTimer = null;
   function originIsCustom(){ return !!(state.origin && state.origin.isCustom); }
+  /* v33: 도착지 없이 ⇅ 했을 때의 ‘빈 커스텀 출발지’ — 이름·좌표 없이 입력 대기 상태 */
+  function originIsEmptyCustom(){
+    return !!(state.origin && state.origin.isCustom && !String(state.origin.name || '').trim() &&
+      (state.origin.lat === null || state.origin.lat === undefined) &&
+      (state.origin.lng === null || state.origin.lng === undefined));
+  }
   function updateOriginClear(){
     if (!originClear) return;
     var has = !!(originQ && normalizeQuery(originQ.value));
@@ -3503,17 +3525,19 @@ input:focus, input:focus-visible{ outline:none; }
   function paintMyloc(){
     if (!mylocBar) return;
     var custom = originIsCustom();
+    var oName = custom ? String(state.origin.name || '').trim() : '';
+    var emptyCustom = custom && !oName;   /* v33: 출발지만 비워 둔 빈 커스텀 상태 — 핀 아이콘 그대로, placeholder ‘출발지 입력’ */
     mylocBar.classList.toggle('is-origin', custom);
     mylocBar.classList.remove('is-error', 'is-poor');
-    if (mylocIc) mylocIc.hidden = custom;
-    if (originBadge) originBadge.hidden = !custom;
+    if (mylocIc) mylocIc.hidden = custom && !emptyCustom;
+    if (originBadge) originBadge.hidden = !custom || emptyCustom;
     var focused = document.activeElement === originQ;
     if (custom){
       mylocBar.classList.add('is-addr');
       if (originQ){
-        if (!focused) originQ.value = state.origin.name || '';
-        originQ.placeholder = '출발지 (비우면 내 위치)';
-        originQ.setAttribute('aria-label', '출발지 ' + (state.origin.name || ''));
+        if (!focused) originQ.value = oName;
+        originQ.placeholder = emptyCustom ? '출발지 입력' : '출발지 (비우면 내 위치)';
+        originQ.setAttribute('aria-label', oName ? ('출발지 ' + oName) : '출발지 입력');
       }
       if (mylocHint){ mylocHint.hidden = true; mylocHint.textContent = ''; }
       updateOriginClear();
@@ -3608,12 +3632,77 @@ input:focus, input:focus-visible{ outline:none; }
     var lng = (r && r.lng !== null && r.lng !== undefined && isFinite(Number(r.lng))) ? Number(r.lng) : null;
     return { name: (r && r.name) ? String(r.name).trim() : qv, lat: lat, lng: lng, place: pl };
   }
-  /* v32: ⇅ 출발지 ↔ 도착지 1탭 바꾸기 (스왑 직후 자동으로 네이버지도 직행하지 않음) */
+  /* v32: ⇅ 출발지 ↔ 도착지 1탭 바꾸기 (스왑 직후 자동으로 네이버지도 직행하지 않음)
+     v33: 도착지가 비어 있어도 ⇅ — 현재 출발지(내 위치 GPS 또는 커스텀 출발지)를 새 도착지로 내리고,
+          출발지 입력란은 빈 커스텀 상태(state.origin={name:'',lat:null,lng:null,isCustom:true} · placeholder ‘출발지 입력’)로
+          비워 사용자가 바로 새 출발지를 입력하게 합니다.
+          빈 출발지에서 다시 ⇅ → 도착지를 위로 올리고 도착지를 비움(도착지가 내 위치면 state.origin=null 복귀). */
   function swapOriginDest(){
     acClose();
+    if (originBlurTimer){ clearTimeout(originBlurTimer); originBlurTimer = null; }   /* ⇅ 클릭으로 인한 blur가 빈 출발지를 내 위치로 되돌리지 않게 */
     var dest = destSnapshot();
-    if (!dest){ showToast('도착지를 먼저 입력해 주세요'); return; }
     var old = originSnapshot();
+
+    /* v33: 빈 출발지 + 도착지 있음 → 도착지를 출발지로 올리고 도착지 비움 */
+    if (originIsEmptyCustom() && dest){
+      var backToGps = false;
+      if (dest.lat !== null && dest.lng !== null && geo && isFinite(geo.lat) && isFinite(geo.lng)){
+        var sameBack = haversine(dest.lat, dest.lng, geo.lat, geo.lng) < 30;
+        var bpl = dest.place;
+        if (sameBack && ((bpl && bpl.fromGps) || (gpsLoc.name && dest.name === gpsLoc.name))) backToGps = true;
+      }
+      state.origin = backToGps ? null : { name: dest.name, lat: dest.lat, lng: dest.lng, isCustom: true };
+      inputs.forEach(function(inp){ if (inp.value !== '') inp.value = ''; });
+      state.q = '';
+      state.placePromise = null;
+      state.busNearby = null;
+      state.place = null;
+      candsExpanded = false;
+      notices = { car: '', walk: '', bus: '', bike: '' };
+      if (busLive.mode === 'keyword'){ resetBusLive('', ''); renderBusLive(); }
+      if (originQ) originQ.value = state.origin ? state.origin.name : (gpsLoc.name || '');
+      originFocused = false;
+      paintMyloc();
+      refresh();
+      if (swapBtn) swapBtn.classList.toggle('is-flipped');
+      if (state.tab === 'bus' && !(state.busMode === 'stop' && state.q)) autoNearbyStops();
+      return;
+    }
+
+    /* v33: 도착지가 비어 있음 → 현재 출발지를 새 도착지로 내리고 출발지 입력란 비움 */
+    if (!dest){
+      if (!old.name && old.lat === null){
+        showToast(originIsEmptyCustom() ? '출발지를 먼저 입력해 주세요' : '내 위치를 먼저 확인해 주세요');
+        return;
+      }
+      var newQ0 = old.name;
+      state.origin = { name: '', lat: null, lng: null, isCustom: true };
+      inputs.forEach(function(inp){ if (inp.value !== newQ0) inp.value = newQ0; });
+      state.q = newQ0;
+      state.placePromise = null;
+      state.busNearby = null;
+      candsExpanded = false;
+      notices = { car: '', walk: '', bus: '', bike: '' };
+      if (busLive.mode === 'keyword'){ resetBusLive('', ''); renderBusLive(); }
+      if (old.lat !== null && old.lng !== null){
+        var sr0 = { name: newQ0, lat: old.lat, lng: old.lng, sub: '', area: '', label: newQ0, source: 'swap' };
+        var results0 = [sr0];
+        var nloc0 = searchLoc();   /* 빈 출발지 = ‘비우면 내 위치’ 기준 */
+        if (nloc0) applyLocDist(results0, nloc0);
+        state.place = { q: newQ0, status: 'ok', lat: old.lat, lng: old.lng, label: newQ0,
+          results: results0, selected: 0, locTag: geoTag(), sort: sortMode, hasNext: false, page: 1, loadingMore: false, srcQ: newQ0,
+          fromGps: !old.isCustom };
+      } else {
+        state.place = null;
+      }
+      if (originQ) originQ.value = '';
+      originFocused = false;
+      paintMyloc();
+      refresh();
+      if (swapBtn) swapBtn.classList.toggle('is-flipped');
+      return;
+    }
+
     if (!old.name && old.lat === null){ showToast('내 위치를 먼저 확인해 주세요'); return; }
     /* 1) 기존 도착지 → 새 출발지. 도착지가 막 GPS에서 바뀐 ‘내 위치’면 state.origin=null로 깔끔히 복귀 */
     var toGps = false;
@@ -3647,6 +3736,7 @@ input:focus, input:focus-visible{ outline:none; }
     originFocused = false;
     paintMyloc();
     refresh();
+    if (swapBtn) swapBtn.classList.toggle('is-flipped');
     if (state.tab === 'bus' && !(state.busMode === 'stop' && state.q)) autoNearbyStops();
   }
   function locateMe(resetOrigin){
