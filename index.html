@@ -593,12 +593,14 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   border-radius:16px; border:1px solid var(--line); background:var(--teal-soft-2);
 }
 .stop-live-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:38px; padding-left:2px; }
-/* v20: 주변 정류장 카드를 슬림하게 — 오른쪽 열에 거리 배지(위) + 초소형 도보 버튼 네이버·카카오(아래 나란히)
-   누르면 도착 패널 펼침과 분리돼 바로 도보 안내 (stopPropagation) */
+/* v20: 주변 정류장 카드를 슬림하게 — 오른쪽 열에 거리 배지(위) + 초소형 버튼(아래)
+   v22: 도보이동(항상) + 150m 이상만 버스이동 세로 배치. 누르면 도착 패널 펼침과 분리돼 바로 안내 (stopPropagation) */
 .stop-side{ flex:none; display:flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:4px; }
-.stop-walk-mini{ display:flex; align-items:center; gap:3px; }
+/* v22: 버튼 2개(도보이동·버스이동)를 세로로 쌓되 카드 높이가 커지지 않게 슬림 유지 */
+.stop-walk-mini{ display:flex; flex-direction:column; align-items:stretch; gap:4px; }
 .stop-walk-go{ position:relative; display:inline-flex; align-items:center; justify-content:center; height:24px; min-height:24px; padding:0 5px; border-radius:8px; border:1.5px solid var(--line); background:var(--field); color:var(--teal-deep); font-size:11px; font-weight:800; letter-spacing:-.05em; text-decoration:none; line-height:1; white-space:nowrap; }
-.stop-walk-go::after{ content:''; position:absolute; left:-1px; right:-1px; top:-7px; bottom:-7px; }
+.stop-walk-go::after{ content:''; position:absolute; left:-1px; right:-1px; top:-2px; bottom:-2px; }
+.stop-walk-go + .stop-walk-go::after{ top:-1px; }
 .stop-walk-go.is-naver{ border-color:#03C75A; }
 .stop-walk-go:active{ background:var(--teal-soft); }
 .stop-live-cap{ font-size:13.5px; font-weight:800; color:var(--muted); letter-spacing:-.01em; }
@@ -980,8 +982,9 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       </div>
       <p id="nav-status" class="status is-empty" aria-live="polite"></p>
       <div class="app-grid">
-        <a class="app tmap" data-nav="tmap" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-nav"/></svg></span><span class="app-txt"><span class="app-name">티맵</span><span class="app-sub">자동차 내비</span></span></a>
+        <!-- v22: 모든 탭 지도 버튼 1번째 자리를 네이버지도로 통일 -->
         <a class="app naver" data-nav="naver" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-n"/></svg></span><span class="app-txt"><span class="app-name">네이버지도</span><span class="app-sub">자동차 길찾기</span></span></a>
+        <a class="app tmap" data-nav="tmap" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-nav"/></svg></span><span class="app-txt"><span class="app-name">티맵</span><span class="app-sub">자동차 내비</span></span></a>
         <a class="app kakao" data-nav="kakao" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">카카오맵</span><span class="app-sub">자동차 길찾기</span></span></a>
         <a class="app google" data-nav="google" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">구글맵</span><span class="app-sub">해외 길찾기</span></span></a>
       </div>
@@ -1175,7 +1178,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     carmoa:      { name: '카모아',    sub: '렌터카 가격비교',     cat: 'share', kind: 'car', brand: 'carmoa', icon: '#i-compare' },
     nearby:      { name: '내 주변 정류장', pick: '내 주변 정류장', sub: '대중교통 탭', cat: 'etc', kind: 'nearby', brand: 'q-nearby', icon: '#i-pin' }
   };
-  var QF_ORDER = ['tmap', 'naver', 'kakao', 'google',
+  var QF_ORDER = ['naver', 'tmap', 'kakao', 'google',
     'kakaotaxi', 'uber', 'intercity', 'korail', 'srt', 'naverflight', 'skyscanner', 'koreanair',
     'ttareungi', 'gcoo', 'beam', 'swing', 'elecle', 'socar', 'greencar', 'turucar', 'lotterental', 'skrental', 'carmoa',
     'nearby'];
@@ -2083,6 +2086,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       tabs[k].setAttribute('aria-selected', String(on));
     });
     state.tab = which;
+    naverJump.token++;   // v22: 탭을 바꾸면 대기 중인 검색 직행은 취소
     try { localStorage.setItem(LAST_TAB_KEY, which); } catch(e){}
     if (sheetEl) sheetEl.dataset.tab = which;
     renderCands();
@@ -2602,6 +2606,36 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       els[k].href = (links && links[k]) ? links[k] : '#';
     });
   }
+
+  /* ---------- v22: 도착지 확정 직후 네이버지도 앱 길찾기로 직행 ----------
+     · 자동완성 항목 선택 · 후보 선택 · 검색 제출(좌표 확정 직후) 때만 사용자 액션 1회당 1번 이동합니다.
+     · 새로고침·탭 전환·위치 재측정 등에서는 절대 자동으로 열리지 않습니다.
+     · 대중교통 ‘정류장·도착 검색’ 모드(bus stop)에서는 튕기지 않습니다.
+     · 검증용 전역: window.naverAutoOpen = { enabled, count, last, log, hook }
+       (hook 함수를 넣으면 실제 이동 대신 그 함수를 url과 함께 호출) */
+  var naverJump = { enabled: true, count: 0, last: '', log: [], hook: null, token: 0 };
+  window.naverAutoOpen = naverJump;
+  function naverLinksFor(tab, q, place){
+    if (tab === 'car') return carLinks(q, place);
+    if (tab === 'walk') return walkLinks(q, place);
+    if (tab === 'bike') return bikeLinks(q, place);
+    return transitLinks(q, place);
+  }
+  function naverAutoJump(tab, q, place, source){
+    if (!naverJump.enabled || !q || !place || place.status !== 'ok') return '';
+    var links = naverLinksFor(tab, q, place);
+    var url = (links && links.naver) || '';
+    if (!url) return '';
+    naverJump.count++;
+    naverJump.last = url;
+    naverJump.log.push({ url: url, tab: tab, q: q, source: source, at: Date.now() });
+    if (typeof naverJump.hook === 'function'){
+      try { naverJump.hook(url, tab, q, source); } catch(e){}
+      return url;
+    }
+    try { window.location.href = url; } catch(e){}
+    return url;
+  }
   function setSaveState(btn, q){
     if (btn.parentNode && btn.parentNode.classList && btn.parentNode.classList.contains('tools')) btn.parentNode.hidden = !q;
     if (!q){ btn.hidden = true; return; }
@@ -2860,6 +2894,8 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     candsExpanded = false;
     useResults(qq, pl.results, idx, pl.locTag, meta);
     refresh();
+    /* v22: 후보 목록에서 도착지를 고르면 바로 네이버지도 앱 길찾기로 직행 (정류장 검색 모드는 제외) */
+    if (!(state.tab === 'bus' && state.busMode === 'stop')) naverAutoJump(state.tab, state.q, placeFor(state.q), 'candidate');
   }
   function candKey(r){
     if (!r) return '';
@@ -3155,7 +3191,9 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     useResults(newQ, results, 0, tag, { hasNext: hasNext, page: 1, srcQ: newQ });
     if (inp) inp.blur();
     refresh();
-    if (tab === 'bus' && state.busMode === 'stop') loadStopsByKeyword(newQ);
+    if (tab === 'bus' && state.busMode === 'stop'){ loadStopsByKeyword(newQ); return; }
+    /* v22: 자동완성에서 도착지를 고르면 좌표가 이미 확정돼 있으므로 바로 네이버지도 앱 길찾기로 직행 */
+    naverAutoJump(tab, state.q, placeFor(state.q), 'autocomplete');
   }
   document.addEventListener('pointerdown', function(e){
     if (!ac.open) return;
@@ -3173,14 +3211,28 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     var q = normalizeQuery(inp.value);
     if (!q){
       inp.focus();
-      var tab = inp === navQ ? 'car' : (inp === walkQ ? 'walk' : 'bus');
-      notices[tab] = '목적지를 먼저 입력하세요.';
+      var tab0 = inp === navQ ? 'car' : (inp === walkQ ? 'walk' : 'bus');
+      notices[tab0] = '목적지를 먼저 입력하세요.';
       refreshStatuses();
       return;
     }
+    var tab = inp === navQ ? 'car' : (inp === walkQ ? 'walk' : (inp === bikeQ ? 'bike' : 'bus'));
     setQuery(q);
     inp.blur();
-    startLookup(q);
+    var p = startLookup(q);
+    if (tab === 'bus' && state.busMode === 'stop') return;   // 정류장 검색 모드는 제자리에서 정류장 목록 표시
+    /* v22: 검색을 누르면 좌표 조회가 끝나는 즉시 네이버지도 앱 길찾기로 직행 — 사용자 액션 1회당 1번 */
+    var token = ++naverJump.token;
+    function afterLookup(){
+      if (token !== naverJump.token) return;          // 그새 다른 검색·탭 전환이 있었으면 취소
+      if (state.tab !== tab || state.q !== q) return;
+      var pl = placeFor(q);
+      if (!pl || pl.status !== 'ok') return;          // 15km+ 멀어요·못 찾음은 후보를 고를 때 이동
+      naverAutoJump(tab, q, pl, 'submit');
+    }
+    var now = placeFor(q);
+    if (now && now.status === 'ok'){ afterLookup(); return; }
+    if (p && typeof p.then === 'function') p.then(afterLookup, function(){});
   }
 
   navForm.addEventListener('submit', function(e){ e.preventDefault(); submitQuery(navQ); });
@@ -3432,7 +3484,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     return true;
   }
   /* 경기(/gg-stops) + TAGO(/stops) 정류소 병합: 같은 정류소(statusId·좌표 일치)는 경기 stationId를 남기고 TAGO 도시코드·노드ID를 보강
-     → 직선거리(Haversine) 오름차순으로 가까운 6곳 */
+     → 직선거리(Haversine) 오름차순으로 가까운 12곳 (v22: 6 → 12) */
   function mergeStops(ggList, tagoList, loc){
     var out = [], byId = {};
     function add(s){
@@ -3483,7 +3535,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       if (!dup) kept.push(s);
     });
     kept.sort(function(a, b){ return a.dist - b.dist; });
-    return kept.slice(0, 6);
+    return kept.slice(0, 12);   // v22: 6 → 12 (펼쳤을 때 최대 12곳)
   }
   function loadNearbyStops(loc){
     resetBusLive('nearby', '');
@@ -3678,24 +3730,36 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     });
     return wrap;
   }
-  /* v20(최종): 정류장 카드 오른쪽 열 — 위 거리 배지, 아래 초소형 ‘도보이동’ 버튼 1개(네이버지도 도보 길찾기)
-     · 정류장 실제 좌표로 nmap://route/walk (v19 walkLinks 그대로)
+  /* v22(최종): 정류장 카드 오른쪽 열 — 위 거리 배지, 아래 ‘도보이동’ 버튼(항상) + 150m 이상이면 ‘버스이동’ 버튼 추가
+     · 도보이동: 정류장 실제 좌표로 nmap://route/walk (v19 walkLinks 그대로)
+     · 버스이동(150m 이상만): 정류장 실제 좌표로 nmap://route/public (transitLinks — 환승 대중교통 길찾기)
      · 버튼 클릭·키 입력은 카드 펼침과 분리(stopPropagation) */
   function buildStopSide(stop){
     var side = mkEl('span', 'stop-side');
     if (stop.dist !== null && stop.dist !== undefined && isFinite(stop.dist)) side.appendChild(mkEl('span', 'stop-dist', fmtDist(stop.dist)));
     if (typeof stop.lat !== 'number' || !isFinite(stop.lat) || typeof stop.lng !== 'number' || !isFinite(stop.lng)) return side;
-    var wl = walkLinks(stop.name, { lat: stop.lat, lng: stop.lng });
+    var pt = { lat: stop.lat, lng: stop.lng };
+    var wl = walkLinks(stop.name, pt);
+    var tl = transitLinks(stop.name, pt);
+    /* v22(최종): 도보이동 버튼은 항상, 버스이동 버튼은 150m 이상 정류장에만 추가
+       · 도보이동 = 네이버지도 도보(nmap://route/walk) · 버스이동 = 네이버지도 대중교통 환승(nmap://route/public)
+       · 카드 클릭(도착 패널 열기/닫기)과 분리 — stopPropagation */
     var row = mkEl('span', 'stop-walk-mini');
-    var a = document.createElement('a');
-    a.className = 'stop-walk-go is-naver';
-    a.href = (wl && wl.naver) || '#';
-    a.textContent = '도보이동';
-    a.title = '네이버지도로 도보 길안내';
-    a.setAttribute('aria-label', stop.name + '까지 네이버지도 도보 길안내');
-    a.addEventListener('click', function(e){ e.stopPropagation(); });
-    a.addEventListener('keydown', function(e){ e.stopPropagation(); });
-    row.appendChild(a);
+    var btns = [['도보이동', 'stop-walk-go is-naver', wl && wl.naver, '도보 길안내']];
+    if (stop.dist !== null && stop.dist !== undefined && isFinite(stop.dist) && Number(stop.dist) >= 150){
+      btns.push(['버스이동', 'stop-walk-go stop-bus-go is-naver', tl && tl.naver, '대중교통 길안내']);
+    }
+    btns.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = it[1];
+      a.href = it[2] || '#';
+      a.textContent = it[0];
+      a.title = '네이버지도로 ' + it[3];
+      a.setAttribute('aria-label', stop.name + '까지 네이버지도 ' + it[3]);
+      a.addEventListener('click', function(e){ e.stopPropagation(); });
+      a.addEventListener('keydown', function(e){ e.stopPropagation(); });
+      row.appendChild(a);
+    });
     side.appendChild(row);
     return side;
   }
@@ -3785,7 +3849,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     if (need) loadArrivals(s, true);
     else renderBusLive();
   }
-  /* v19: 첫 화면에 보여 줄 주변 정류장 수 — 200m 이내 정류장 전부(최대 6곳). 0곳이면 가장 가까운 2곳. stops는 거리 오름차순 */
+  /* v19: 첫 화면에 보여 줄 주변 정류장 수 — 200m 이내 정류장 전부(v22: 최대 12곳). 0곳이면 가장 가까운 2곳. stops는 거리 오름차순 */
   function nearbyShownCount(){
     var stops = busLive.stops || [];
     var n = 0;
@@ -3875,7 +3939,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       if (open) item.appendChild(buildArrivalPanel(s));
       busLiveEl.appendChild(item);
     });
-    /* v17: 보이는 카드만 도착정보를 미리 받아 이름 옆에 종점 방면을 채웁니다 (기본 2곳 · 펼치면 나머지 4곳) */
+    /* v17: 보이는 카드만 도착정보를 미리 받아 이름 옆에 종점 방면을 채웁니다 (기본 200m 이내 · 펼치면 나머지, 최대 12곳) */
     shownStops.forEach(prefetchStopDir);
   }
 
