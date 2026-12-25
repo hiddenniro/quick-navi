@@ -736,7 +736,7 @@ input:focus, input:focus-visible{ outline:none; }
 .stop-note{ margin:0; padding:2px 2px 1px; font-size:13.5px; font-weight:600; color:var(--sub); line-height:1.45; word-break:keep-all; }
 .stop-note.is-err{ color:var(--warn); }
 
-/* ---------- v36: 주변 지하철역 · 서울 실시간 열차 도착 (1초 카운트다운 · 30초 자동 싱크) ---------- */
+/* ---------- v36: 주변 지하철역 · 서울 실시간 열차 도착 (1초 카운트다운 · v38: 60초 자동 싱크) ---------- */
 .sub-live{ display:flex; flex-direction:column; gap:8px; }
 .sub-live[hidden]{ display:none !important; }
 .sub-head .live-cap{ display:flex; align-items:center; gap:5px; }
@@ -3813,10 +3813,21 @@ input:focus, input:focus-visible{ outline:none; }
   var NEAR_PREVIEW = 2;   // 200m 안에 정류장이 없을 때 가장 가까운 2곳은 보여 줌 (v19)
   var NEAR_RADIUS_M = 200; // v19: 첫 화면에 200m 이하 정류장을 모두 표시, 200m 밖 나머지는 [N곳 더]로 접어 둠
   var busLive = { seq: 0, mode: '', keyword: '', status: 'idle', stops: [], openId: '', arrivals: {}, nearKey: '', expanded: false };
-  /* v30: 실시간 버스 — 1초 카운트다운(프론트 계산 · 추가 API 호출 0회) + 30초 서버 싱크(Cloudflare Worker 캐시 25s) */
-  var BUS_SYNC_MS = 30000;
+  /* v30: 실시간 버스 — 1초 카운트다운(프론트 계산 · 추가 API 호출 0회) + 서버 싱크
+     v38: 서버 자동 재동기화 30초 → 60초(무료 일일 한도 보호 · 화면의 1초 카운트다운은 그대로) */
+  var BUS_SYNC_MS = 60000;
+  var BUS_FRESH_MS = 55000;   // v38: 60초 싱크에 맞춘 ‘방금 받은 값’ 유효 시간(불필요한 재조회 방지)
   var BUS_SOON_SEC = 300;   // 5분 이하 강조(빨강)
   var busSync = { on: true, lastAt: 0 };
+  /* v38: 경기도 버스도착(/gg-arrivals · 일 1,000건)이 한도 초과(429)·오류로 실패하면 TAGO /arrivals(일 10,000건)로 자동 폴백
+     · 한 번 429를 맞으면 5분 동안 gg-arrivals를 건너뛰고 TAGO로 직행(실패 요청·콘솔 502 반복 0건)
+     · 회로 상태는 localStorage에 남겨 새로고침해도 남은 시간 동안 유지 */
+  var GG_CIRCUIT_MS = 5 * 60 * 1000;
+  var GG_CIRCUIT_BRIEF_MS = 60 * 1000;
+  var GG_CIRCUIT_KEY = 'qn_gg_circuit_v1';
+  var ggCircuitUntil = (function(){
+    try { var v = Number(JSON.parse(localStorage.getItem(GG_CIRCUIT_KEY) || 'null')); return (isFinite(v) && v > Date.now()) ? v : 0; } catch(e){ return 0; }
+  })();
   /* v20: 종점 방면 캐시 — 주변 정류장을 다시 불러오거나 탭을 오갈 때도 방면이 잠깐 사라지지 않게 localStorage에 30분 보관 */
   var DIR_CACHE_KEY = 'qn_stop_dirs_v1';
   var DIR_CACHE_TTL = 30 * 60 * 1000;
@@ -3856,7 +3867,22 @@ input:focus, input:focus-visible{ outline:none; }
   }
   function busFetchJson(path){
     return fetch(BUS_API + path, { headers: { 'Accept': 'application/json' } }).then(function(r){
-      if (!r.ok) throw new Error('bus ' + r.status);
+      if (!r.ok){
+        /* v38: Worker 오류 본문({error, status})을 읽어 업스트림 상태(429 등)를 구분한다 */
+        return r.text().then(function(t){
+          var body = null;
+          try { body = JSON.parse(t); } catch(e){}
+          var err = new Error('bus ' + r.status);
+          err.status = r.status;
+          err.apiError = (body && body.error) || '';
+          err.upstreamStatus = (body && Number(body.status)) || 0;
+          throw err;
+        }, function(){
+          var err = new Error('bus ' + r.status);
+          err.status = r.status;
+          throw err;
+        });
+      }
       return r.json();
     });
   }
@@ -3874,7 +3900,7 @@ input:focus, input:focus-visible{ outline:none; }
     busLive.arrivals = {};
     busLive.nearKey = '';
     busLive.expanded = false;
-    busSync.lastAt = Date.now();   // v30: 수동 ↻·새 목록 → 30초 동기화 기준 시각 리셋
+    busSync.lastAt = Date.now();   // v30: 수동 ↻·새 목록 → 자동 동기화 기준 시각 리셋
   }
   /* v12: 위치 좌표가 있으면 대중교통 탭을 열자마자 주변 정류장을 자동으로 한 번 불러옵니다 (중복 호출 방지) */
   function stopLocKey(loc){
@@ -3939,8 +3965,16 @@ input:focus, input:focus-visible{ outline:none; }
     });
     var kept = [];
     out.forEach(function(s){
-      var dup = kept.some(function(k){ return k.name === s.name && haversine(k.lat, k.lng, s.lat, s.lng) < 15; });
-      if (!dup) kept.push(s);
+      var dup = null;
+      for (var i = 0; i < kept.length; i++){
+        if (kept[i].name === s.name && haversine(kept[i].lat, kept[i].lng, s.lat, s.lng) < 15){ dup = kept[i]; break; }
+      }
+      if (!dup){ kept.push(s); return; }
+      /* v38: 이름·좌표가 같은 중복 TAGO 정류장을 버리기 전에 citycode·nodeid를 경기 정류장에 보존
+         (예: 서울 소재 경기 정류장 ↔ TAGO 인천 광역버스 정류장처럼 stationId 숫자가 다른 쌍도 폴백 가능) */
+      if (s.citycode && s.nodeid && !dup.citycode && !dup.nodeid && String(dup.key).charAt(0) === 'g'){
+        dup.citycode = s.citycode; dup.nodeid = s.nodeid;
+      }
     });
     kept.sort(function(a, b){ return a.dist - b.dist; });
     return kept.slice(0, 12);   // v22: 6 → 12 (펼쳤을 때 최대 12곳)
@@ -4062,39 +4096,176 @@ input:focus, input:focus-visible{ outline:none; }
       dest: ''
     };
   }
+  /* ---------- v38: TAGO /arrivals 자동 폴백 (gg-arrivals 429/502/오류 → 한도 10,000건 TAGO 직행) ---------- */
+  var TAGO_CITY_BY_NAME = null;
+  var tagoCityPromise = null;
+  var tagoStopCache = {};   // 'g<stationId>' → { citycode, nodeid } | { promise }
+  var tagoStopMiss = {};    // 'g<stationId>' → 마지막 실패 시각 (5분간은 다시 조회하지 않음)
+  function ggQuotaError(err){
+    if (!err) return false;
+    var s = Number(err.status) || 0, up = Number(err.upstreamStatus) || 0, code = String(err.ggCode || '');
+    return s === 429 || up === 429 || code === '22' || code === '429';
+  }
+  function noteGgFailure(err){
+    /* 429(한도 초과) → 5분 회로 차단 · 그 밖의 일시 오류 → 60초만 쉬었다가 다시 시도 */
+    var until = Date.now() + (ggQuotaError(err) ? GG_CIRCUIT_MS : GG_CIRCUIT_BRIEF_MS);
+    if (until > ggCircuitUntil){
+      ggCircuitUntil = until;
+      try { localStorage.setItem(GG_CIRCUIT_KEY, JSON.stringify(until)); } catch(e){}
+    }
+  }
+  /* 경기도 도시코드(/city-codes · Worker 24시간 캐시) — 31xxx(경기도)만 지역명으로 찾는다: '수원' → '수원시' 31010 */
+  function loadTagoCityCodes(){
+    if (TAGO_CITY_BY_NAME) return Promise.resolve(TAGO_CITY_BY_NAME);
+    if (tagoCityPromise) return tagoCityPromise;
+    tagoCityPromise = busFetchJson('/city-codes').then(function(j){
+      var b = j && j.response && j.response.body;
+      var list = asArray(b && b.items && b.items.item);
+      var map = {};
+      list.forEach(function(it){
+        var code = String((it && it.citycode) || '').trim();
+        var name = String((it && it.cityname) || '').trim();
+        if (/^31\d{3}$/.test(code) && name) map[name] = code;
+      });
+      TAGO_CITY_BY_NAME = map;
+      tagoCityPromise = null;
+      return map;
+    }, function(){ tagoCityPromise = null; return TAGO_CITY_BY_NAME || {}; });
+    return tagoCityPromise;
+  }
+  function guessTagoCityCode(region){
+    var r = String(region || '').trim();
+    if (!r || !TAGO_CITY_BY_NAME) return '';
+    if (TAGO_CITY_BY_NAME[r + '시']) return TAGO_CITY_BY_NAME[r + '시'];
+    if (TAGO_CITY_BY_NAME[r + '군']) return TAGO_CITY_BY_NAME[r + '군'];
+    if (TAGO_CITY_BY_NAME[r]) return TAGO_CITY_BY_NAME[r];
+    var hit = '', names = Object.keys(TAGO_CITY_BY_NAME);
+    for (var i = 0; i < names.length; i++){
+      if (names[i].indexOf(r) === 0){ hit = TAGO_CITY_BY_NAME[names[i]]; break; }
+    }
+    return hit;
+  }
+  /* 경기 정류장 → TAGO cityCode·nodeId. 병합 때 이미 붙었으면 0ms, 없으면 ‘GGB’+stationId(실측 일치) + 지역명 도시코드 추론,
+     그래도 없으면 좌표로 TAGO /stops 1회 조회(메모리 캐시) */
+  function resolveTagoStop(stop){
+    if (stop.citycode && stop.nodeid) return Promise.resolve({ citycode: stop.citycode, nodeid: stop.nodeid });
+    var ck = stop.stationId ? ('g' + stop.stationId) : stop.key;
+    var c = tagoStopCache[ck];
+    if (c && c.promise) return c.promise;
+    if (c && c.citycode && c.nodeid) return Promise.resolve(c);
+    if (tagoStopMiss[ck] && (Date.now() - tagoStopMiss[ck]) < 5 * 60 * 1000) return Promise.resolve(null);
+    var p = loadTagoCityCodes().then(function(){
+      var mapOk = !!(TAGO_CITY_BY_NAME && Object.keys(TAGO_CITY_BY_NAME).length);
+      var city = guessTagoCityCode(stop.region);
+      var node = stop.stationId ? ('GGB' + stop.stationId) : '';
+      if (city && node) return { citycode: city, nodeid: node };
+      /* 경기도(31xxx)가 아닌 지역(서울 등)의 정류장은 TAGO 경기 폴백 대상이 아니므로 /stops 를 헛되게 부르지 않는다 */
+      if (mapOk && stop.region) return null;
+      if (typeof stop.lat === 'number' && typeof stop.lng === 'number' && isFinite(stop.lat) && isFinite(stop.lng)){
+        return busFetchJson('/stops?lat=' + stop.lat.toFixed(5) + '&lng=' + stop.lng.toFixed(5) + '&numOfRows=30').then(function(j){
+          var b = j && j.response && j.response.body;
+          var list = asArray(b && b.items && b.items.item);
+          var digits = stop.stationId ? String(stop.stationId) : '';
+          var hit = null, best = 1e9;
+          list.forEach(function(it){
+            var nid = String((it && it.nodeid) || '').trim();
+            var code = String((it && it.citycode) || '').trim();
+            if (!nid || !code || !digits || nid.replace(/\D/g, '') !== digits) return;
+            var d = haversine(stop.lat, stop.lng, Number(it.gpslati), Number(it.gpslong));
+            if (isFinite(d) && d < 80 && d < best){ best = d; hit = { citycode: code, nodeid: nid }; }
+          });
+          return hit;
+        }, function(){ return null; });
+      }
+      return null;
+    });
+    tagoStopCache[ck] = { promise: p };
+    p.then(function(r){
+      if (r && r.citycode && r.nodeid){
+        stop.citycode = r.citycode; stop.nodeid = r.nodeid;   // 다음 호출부터 0ms
+        tagoStopCache[ck] = { citycode: r.citycode, nodeid: r.nodeid };
+      } else {
+        delete tagoStopCache[ck]; tagoStopMiss[ck] = Date.now();
+      }
+    }, function(){ delete tagoStopCache[ck]; tagoStopMiss[ck] = Date.now(); });
+    return p;
+  }
+  /* 경기 /gg-arrivals: resultCode가 0이 아니면(오류·한도) 실패로 던져 TAGO 폴백을 타게 한다 */
+  function ggArrivalRows(j){
+    var resp = j && j.response;
+    var rc = resp && resp.msgHeader && resp.msgHeader.resultCode;
+    if (rc !== undefined && rc !== null && String(rc) !== '0'){
+      var err = new Error('gg code ' + rc);
+      err.ggCode = String(rc);
+      throw err;
+    }
+    var mb = resp && resp.msgBody;
+    return asArray(mb && mb.busArrivalList).map(ggArrivalRow).filter(Boolean);
+  }
+  function fetchGgArrivals(stop){
+    return busFetchJson('/gg-arrivals?stationId=' + stop.stationId).then(ggArrivalRows);
+  }
+  /* 회로가 닫혀 있을 때는 첫 gg 요청 1건(탐침)만 먼저 보내 결과로 회로를 판단 — 12곳이 동시에 502를 맞는 스팸을 막는다 */
+  var ggProbe = null;
+  function fetchGgGated(stop){
+    if (Date.now() < ggCircuitUntil) return Promise.reject(new Error('gg circuit open'));
+    if (ggProbe) return ggProbe.then(function(r){
+      if (!r.ok || Date.now() < ggCircuitUntil) throw r.err || new Error('gg circuit open');
+      return fetchGgArrivals(stop);
+    });
+    var p = fetchGgArrivals(stop).then(function(rows){ ggProbe = null; return { ok: true, rows: rows }; },
+                                   function(err){ ggProbe = null; return { ok: false, err: err }; });
+    ggProbe = p;
+    return p.then(function(r){ if (r.ok) return r.rows; throw r.err; });
+  }
+  function fetchTagoArrivals(stop){
+    return resolveTagoStop(stop).then(function(t){
+      if (!t || !t.citycode || !t.nodeid) throw new Error('no tago stop id');
+      return busFetchJson('/arrivals?cityCode=' + enc(t.citycode) + '&nodeId=' + enc(t.nodeid)).then(function(j){
+        var resp = j && j.response;
+        var rc = resp && resp.header && resp.header.resultCode;
+        if (rc !== undefined && rc !== null && String(rc) !== '00'){
+          var err = new Error('tago code ' + rc);
+          err.ggCode = String(rc);
+          throw err;
+        }
+        var b = resp && resp.body;
+        return asArray(b && b.items && b.items.item).map(tagoArrivalRow).filter(Boolean);
+      });
+    });
+  }
   function loadArrivals(stop, force, prefetch, isRetry, silent){
     var prev = busLive.arrivals[stop.key];
-    if (prev && !force && prev.status === 'ok' && (Date.now() - prev.at) < 25000) return Promise.resolve(prev);
+    if (prev && !force && prev.status === 'ok' && (Date.now() - prev.at) < BUS_FRESH_MS) return Promise.resolve(prev);
     if (prev && !force && prev.status === 'loading') return Promise.resolve(prev);
     var seqNow = busLive.seq;
-    /* v30: silent = 30초 자동 싱크. 받아 둔 도착 정보를 그대로 보여 주며 조용히 새 값으로 바꿔 끼웁니다(‘불러오는 중’ 깜빡임 없음). 실패하면 기존 값 유지 */
+    /* v30: silent = 자동 싱크(v38: 60초). 받아 둔 도착 정보를 그대로 보여 주며 조용히 새 값으로 바꿔 끼웁니다(‘불러오는 중’ 깜빡임 없음). 실패하면 기존 값 유지 */
     var keep = !!(silent && prev && prev.status === 'ok');
     var a = keep ? prev : { status: 'loading', rows: [], at: 0, retried: !!isRetry };
     if (keep){ a.syncing = true; }
     else { busLive.arrivals[stop.key] = a; }
     if (!keep && busLive.openId === stop.key) renderBusLive();
     var p;
-    if (stop.stationId){
-      p = busFetchJson('/gg-arrivals?stationId=' + stop.stationId).then(function(j){
-        var mb = j && j.response && j.response.msgBody;
-        return asArray(mb && mb.busArrivalList).map(ggArrivalRow).filter(Boolean);
+    if (stop.stationId && Date.now() >= ggCircuitUntil){
+      /* v38: 경기도 도착정보 우선 → 실패(429/502/오류)하면 곧바로 TAGO /arrivals 자동 폴백 */
+      p = fetchGgGated(stop).then(function(rows){ a.src = 'gg'; return rows; }, function(err){
+        noteGgFailure(err);
+        return fetchTagoArrivals(stop).then(function(rows){ a.src = 'tago'; return rows; });
       });
-    } else if (stop.citycode && stop.nodeid){
-      p = busFetchJson('/arrivals?cityCode=' + enc(stop.citycode) + '&nodeId=' + enc(stop.nodeid)).then(function(j){
-        var b = j && j.response && j.response.body;
-        return asArray(b && b.items && b.items.item).map(tagoArrivalRow).filter(Boolean);
-      });
+    } else if (stop.stationId || (stop.citycode && stop.nodeid)){
+      /* v38: 회로 차단 중(최근 429)이거나 TAGO 전용 정류장 → TAGO /arrivals 직행 */
+      p = fetchTagoArrivals(stop).then(function(rows){ a.src = 'tago'; return rows; });
     } else {
       p = Promise.reject(new Error('no stop id'));
     }
     return p.then(function(rows){
       a.status = 'ok'; a.rows = rows; a.at = Date.now(); a.syncing = false;
-      busSync.lastAt = a.at;   // v30: 새 도착 정보를 받은 시각 = 다음 30초 싱크의 기준
+      busSync.lastAt = a.at;   // v30: 새 도착 정보를 받은 시각 = 다음 싱크의 기준
       if (busLive.openId === stop.key || prefetch) renderBusLive();
       return a;
     }, function(){
       if (keep){
-        /* v30: 조용한 싱크가 실패하면 지금 보이는 값 그대로 두고 다음 30초에 다시 시도 */
+        /* v30: 조용한 싱크가 실패하면 지금 보이는 값 그대로 두고 다음 싱크에 다시 시도 */
         a.syncing = false;
         return a;
       }
@@ -4136,11 +4307,11 @@ input:focus, input:focus-visible{ outline:none; }
     if (!stop) return;
     var prev = busLive.arrivals[stop.key];
     if (prev && prev.status === 'loading') return;
-    if (prev && prev.status === 'ok' && (Date.now() - prev.at) < 25000) return;
+    if (prev && prev.status === 'ok' && (Date.now() - prev.at) < BUS_FRESH_MS) return;
     if (prev && prev.status === 'error' && (Date.now() - prev.at) < 60000) return;
     loadArrivals(stop, false, true);
   }
-  /* ---------- v30: 1초 카운트다운 + 30초 서버 싱크 ----------
+  /* ---------- v30: 1초 카운트다운 + 서버 싱크(v38: 60초) ----------
      · 서버 도착 예정(분/초)을 받아온 시각(a.at)을 기준으로 남은 초를 매초 다시 계산해 화면 글자만 바꿉니다(추가 API 호출 0회).
      · 60초 이상 ‘3분 21초’ · 1~59초 ‘45초’ · 0초 이하 ‘곧 도착’ — 도착 패널과 정류장 카드 요약 줄 모두 */
   function arrRemainSec(row, at){
@@ -4223,7 +4394,7 @@ input:focus, input:focus-visible{ outline:none; }
     if (busLive.mode === 'nearby' && !busLive.expanded) return stops.slice(0, nearbyShownCount());
     return stops;
   }
-  /* 30초마다 보이는 카드의 도착 정보를 조용히 새로 받아 실제 남은 시간으로 재보정 */
+  /* v38: 60초마다 보이는 카드의 도착 정보를 조용히 새로 받아 실제 남은 시간으로 재보정 */
   function syncBusArrivals(){
     busSync.lastAt = Date.now();
     if (busLive.status !== 'ok' || !busLive.stops || !busLive.stops.length) return;
@@ -4249,7 +4420,7 @@ input:focus, input:focus-visible{ outline:none; }
   }
   setInterval(busSyncTick, 1000);
   document.addEventListener('visibilitychange', function(){
-    /* 화면·앱으로 돌아오면 30초가 지난 경우 즉시 한 번 맞추고 다시 매초 카운트 */
+    /* 화면·앱으로 돌아오면 동기화 주기(60초)가 지난 경우 즉시 한 번 맞추고 다시 매초 카운트 */
     if (document.visibilityState === 'visible') busSyncTick();
   });
   /* v19: 접힌 정류장 카드에 곧 오는 버스 요약(최대 3개) — v17 prefetch로 이미 받아 둔 busLive.arrivals를 그대로 씁니다(추가 호출 0회).
@@ -4397,7 +4568,7 @@ input:focus, input:focus-visible{ outline:none; }
     }
     busLive.openId = s.key;
     var a = busLive.arrivals[s.key];
-    var need = !a || a.status === 'error' || (a.status === 'ok' && (Date.now() - a.at) >= 25000);
+    var need = !a || a.status === 'error' || (a.status === 'ok' && (Date.now() - a.at) >= BUS_FRESH_MS);
     if (need) loadArrivals(s, true);
     else renderBusLive();
   }
@@ -4437,12 +4608,12 @@ input:focus, input:focus-visible{ outline:none; }
       });
       tools.appendChild(moreStops);
     }
-    /* v30: 작고 은은한 자동 갱신 배지 — 평소 ● 실시간(30초마다 서버 싱크), 탭하면 일시정지 ↔ 재개 */
+    /* v30: 작고 은은한 자동 갱신 배지 — 평소 ● 실시간(v38: 60초마다 서버 싱크), 탭하면 일시정지 ↔ 재개 */
     var syncBtn = mkEl('button', 'live-sync' + (busSync.on ? '' : ' is-off'));
     syncBtn.type = 'button';
     syncBtn.setAttribute('aria-pressed', String(busSync.on));
     syncBtn.setAttribute('aria-label', busSync.on ? '실시간 자동 갱신 켜짐 · 누르면 일시정지' : '자동 갱신 일시정지 · 누르면 다시 시작');
-    syncBtn.title = busSync.on ? '30초마다 자동 갱신 · 누르면 일시정지' : '일시정지 · 누르면 다시 시작';
+    syncBtn.title = busSync.on ? '60초마다 자동 갱신 · 누르면 일시정지' : '일시정지 · 누르면 다시 시작';
     syncBtn.appendChild(mkEl('span', 'live-sync-dot'));
     syncBtn.appendChild(mkEl('span', 'live-sync-txt', busSync.on ? '실시간' : '일시정지'));
     syncBtn.addEventListener('click', function(e){ e.stopPropagation(); toggleBusSync(); });
@@ -4453,7 +4624,7 @@ input:focus, input:focus-visible{ outline:none; }
     lrf.title = '새로고침';
     lrf.appendChild(iconSpan('', '#i-refresh'));
     lrf.addEventListener('click', function(){
-      busSync.lastAt = Date.now();   // v30: 수동 새로고침 → 30초 동기화 카운트다운 리셋
+      busSync.lastAt = Date.now();   // v30: 수동 새로고침 → 자동 동기화 카운트다운 리셋
       if (busLive.mode === 'keyword' && busLive.keyword) loadStopsByKeyword(busLive.keyword);
       else { var l = searchLoc() || state.busNearby; if (l) loadNearbyStops(l); }
     });
@@ -4513,9 +4684,10 @@ input:focus, input:focus-visible{ outline:none; }
      · 카카오 로컬 SW8(지하철역) 카테고리 검색: 반경 3km → 없으면 5km · 거리순 → 가까운 최대 3곳
      · 같은 역명이 호선별로 따로 오면(수원역 1호선 / 수원역 수인분당선) 역명 기준 1개 카드로 병합 + 호선 배지 여러 개
      · 역 카드 탭 → Worker /subway?station={역명} (끝의 ‘역’ 자동 정규화 · 25초 캐시) → 상행·내선 / 하행·외선 묶음 최대 6편
-     · v30과 동일: 1초 프론트 카운트다운(추가 API 0회) + 열려 있을 때만 30초마다 조용히 재동기화 · aria-live=off */
+     · v30과 동일: 1초 프론트 카운트다운(추가 API 0회) + 열려 있을 때만 v38: 60초마다 조용히 재동기화 · aria-live=off */
   var subLiveEl = $('#sub-live');
-  var SUB_SYNC_MS = 30000;
+  var SUB_SYNC_MS = 60000;   /* v38: 30초 → 60초 (무료 한도 보호 · 1초 카운트다운은 그대로) */
+  var SUB_FRESH_MS = 55000;
   var SUB_SOON_SEC = 60;
   var SUB_LINE_BY_CODE = {
     '1001': { label:'1호선', bg:'#0052A4', fg:'#fff' },
@@ -4829,10 +5001,10 @@ input:focus, input:focus-visible{ outline:none; }
   }
   function loadSubArrivals(st, force, silent){
     var prev = subLive.arrivals[st.key];
-    if (prev && !force && prev.status === 'ok' && (Date.now() - prev.at) < 25000) return Promise.resolve(prev);
+    if (prev && !force && prev.status === 'ok' && (Date.now() - prev.at) < SUB_FRESH_MS) return Promise.resolve(prev);
     if (prev && !force && prev.status === 'loading') return Promise.resolve(prev);
     var seqNow = subLive.seq;
-    /* silent = 30초 자동 재동기화. 받아 둔 도착 정보를 그대로 보여 주며 조용히 새 값으로 바꿔 끼웁니다(실패하면 기존 값 유지) */
+    /* silent = 자동 재동기화(v38: 60초). 받아 둔 도착 정보를 그대로 보여 주며 조용히 새 값으로 바꿔 끼웁니다(실패하면 기존 값 유지) */
     var keep = !!(silent && prev && prev.status === 'ok');
     var a = keep ? prev : { status:'loading', rows:[], at:0, syncing:false };
     if (keep) a.syncing = true;
@@ -4911,7 +5083,7 @@ input:focus, input:focus-visible{ outline:none; }
     subLive.openKey = st.key;
     var a = subLive.arrivals[st.key];
     var need = !a || a.status === 'error' || a.status === 'empty' || a.status === 'idle' ||
-      (a.status === 'ok' && (Date.now() - a.at) >= 25000);
+      (a.status === 'ok' && (Date.now() - a.at) >= SUB_FRESH_MS);
     if (need) loadSubArrivals(st, true);
     else renderSubLive();
   }
@@ -4956,7 +5128,7 @@ input:focus, input:focus-visible{ outline:none; }
     syncBtn.type = 'button';
     syncBtn.setAttribute('aria-pressed', String(subSync.on));
     syncBtn.setAttribute('aria-label', subSync.on ? '지하철 실시간 자동 갱신 켜짐 · 누르면 일시정지' : '지하철 자동 갱신 일시정지 · 누르면 다시 시작');
-    syncBtn.title = subSync.on ? '30초마다 자동 갱신 · 누르면 일시정지' : '일시정지 · 누르면 다시 시작';
+    syncBtn.title = subSync.on ? '60초마다 자동 갱신 · 누르면 일시정지' : '일시정지 · 누르면 다시 시작';
     syncBtn.appendChild(mkEl('span', 'live-sync-dot'));
     syncBtn.appendChild(mkEl('span', 'live-sync-txt', subSync.on ? '실시간' : '일시정지'));
     syncBtn.addEventListener('click', function(e){ e.stopPropagation(); toggleSubSync(); });
