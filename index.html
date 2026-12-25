@@ -232,19 +232,32 @@ input:focus, input:focus-visible{ outline:none; }
   display:flex; align-items:center; gap:6px; min-height:52px; padding:0 6px 0 0;
   border:0; border-radius:999px; background:var(--field); box-shadow:none;
 }
-.myloc-main{
-  flex:1 1 auto; min-width:0; min-height:48px; padding:8px 4px 8px 16px;
-  display:flex; align-items:center; gap:9px; border:0; border-radius:999px;
-  background:transparent; color:var(--text); font-family:inherit;
-  font-size:16px; font-weight:700; letter-spacing:-.02em; text-align:left; cursor:pointer;
-}
-.myloc-main:active{ background:rgba(17,24,39,.04); }
-.myloc-main:disabled{ opacity:.72; cursor:default; }
-.myloc-ic{ flex:none; width:24px; height:24px; color:var(--text); display:grid; place-items:center; }
+.myloc-ic{ flex:none; width:24px; height:24px; margin-left:14px; color:var(--text); display:grid; place-items:center; }
 .myloc-ic .ic{ width:22px; height:22px; }
-.myloc-label{ flex:1 1 auto; min-width:0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; line-height:1.3; word-break:keep-all; overflow-wrap:anywhere; }
-.myloc-bar.is-addr .myloc-label{ font-size:15px; font-weight:700; letter-spacing:-.025em; line-height:1.32; }
-.myloc-bar.is-error .myloc-label{ color:var(--muted); font-weight:600; font-size:14px; }
+.myloc-ic[hidden]{ display:none !important; }
+/* v32: 커스텀 출발지 배지(출발) */
+.myloc-badge{
+  flex:none; display:inline-flex; align-items:center; justify-content:center; margin-left:14px;
+  height:22px; padding:0 7px; border-radius:999px;
+  background:var(--teal-soft); color:var(--accent-text);
+  font-size:12px; font-weight:800; letter-spacing:-.02em; line-height:1;
+}
+.myloc-badge[hidden]{ display:none !important; }
+/* v32: 출발지 입력(평소 GPS 주소 자동 채움 · 지우면 placeholder) — v31 사각 아웃라인 제거 규칙 유지 */
+.myloc-input{
+  flex:1 1 auto; min-width:0; height:46px; border:0; background:transparent; color:var(--text);
+  padding:0 2px 0 1px; font-family:inherit; font-size:15px; font-weight:700; letter-spacing:-.025em; outline:none;
+}
+.myloc-input:focus, .myloc-input:focus-visible{ outline:none; box-shadow:none; }
+.myloc-input::placeholder{ color:var(--muted); font-weight:600; font-size:14px; letter-spacing:-.02em; }
+.myloc-input::-webkit-search-cancel-button{ -webkit-appearance:none; appearance:none; }
+.myloc-clear{
+  flex:none; width:26px; height:26px; margin-left:-4px; border-radius:50%; border:0; padding:0;
+  background:transparent; color:var(--muted); display:grid; place-items:center; cursor:pointer;
+}
+.myloc-clear[hidden]{ display:none !important; }
+.myloc-clear .ic{ width:15px; height:15px; }
+.myloc-clear:active{ background:rgba(17,24,39,.06); }
 .myloc-go{
   margin-left:auto; flex:none; width:40px; height:40px; border-radius:50%; border:0; padding:0;
   background:transparent; color:var(--muted); display:grid; place-items:center; cursor:pointer;
@@ -254,6 +267,13 @@ input:focus, input:focus-visible{ outline:none; }
 .myloc-go:active{ transform:scale(.94); background:rgba(17,24,39,.06); }
 .myloc-go:disabled{ opacity:.6; cursor:default; }
 .myloc-go.is-busy .ic{ animation:qnspin .9s linear infinite; }
+/* v32: ⇅ 출발↔도착 바꾸기(↻ 바로 왼쪽 · 작은 34px 회색 아이콘) */
+.myloc-bar .myloc-swap{ width:34px; height:34px; color:#6B7280; }
+.myloc-swap .ic{ width:19px; height:19px; }
+.myloc-bar .myloc-go + .myloc-go{ margin-left:0; }
+.myloc-bar:focus-within{ box-shadow:0 0 0 2px rgba(37,99,235,.28); }
+@media (prefers-color-scheme: dark){ .myloc-bar:focus-within{ box-shadow:0 0 0 2px rgba(96,165,250,.35); } }
+.myloc > .ac-drop{ order:1; margin-top:-2px; }
 .myloc-hint{ margin:0 6px; font-size:13px; font-weight:600; line-height:1.4; color:var(--poor-fg); word-break:keep-all; }
 .myloc-hint[hidden]{ display:none !important; }
 
@@ -902,6 +922,7 @@ input:focus, input:focus-visible{ outline:none; }
   <symbol id="i-install" viewBox="0 0 24 24"><path d="M17 1.01 7 1c-1.1 0-2 .9-2 2v7h2V5h10v14H7v-3H5v5c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM10 15h4v-3h2.5L12 7.5 7.5 12H10v3z"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-4 4.9V19h3v2H8v-2h3v-3.1A5 5 0 0 1 7 11h2a3 3 0 0 0 6 0h2z"/></symbol>
   <symbol id="i-plane" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M8 20V5M8 5L4.6 8.4M8 5l3.4 3.4M16 4v15M16 19l-3.4-3.4M16 19l3.4-3.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></symbol>
 </svg>
 
@@ -973,11 +994,14 @@ input:focus, input:focus-visible{ outline:none; }
       <button id="tab-order-btn" class="tab-order-btn" type="button" aria-haspopup="dialog" aria-controls="tab-order-modal"><span aria-hidden="true">⇄</span> 순서</button>
     </div>
 
-    <section class="myloc" aria-label="내 위치 확인">
+    <section class="myloc" aria-label="출발지">
       <div id="myloc-bar" class="myloc-bar">
-        <button id="btn-myloc" class="myloc-main" type="button" aria-label="내 위치 확인">
-          <span class="myloc-ic" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span>
-          <span id="myloc-label" class="myloc-label" aria-live="polite">내 위치 확인</span>
+        <span id="myloc-ic" class="myloc-ic" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span>
+        <span id="myloc-badge" class="myloc-badge" hidden>출발</span>
+        <input id="origin-q" class="myloc-input" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="출발지 (비우면 내 위치)" aria-label="출발지 (비우면 내 위치)">
+        <button id="btn-origin-clear" class="myloc-clear" type="button" aria-label="출발지 지우기" title="지우기" hidden><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6 6.4 5z" fill="currentColor"/></svg></button>
+        <button id="btn-swap" class="myloc-go myloc-swap" type="button" aria-label="출발지와 도착지 바꾸기" title="출발 ↔ 도착">
+          <svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>
         </button>
         <button id="btn-myloc-refresh" class="myloc-go" type="button" aria-label="내 위치 새로고침" title="새로고침">
           <svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>
@@ -1275,7 +1299,43 @@ input:focus, input:focus-visible{ outline:none; }
     return { lat: lat, lng: lng };
   }
 
+  /* v32: 커스텀 출발지(state.origin.isCustom + 좌표 있음)일 때만 출발지 파라미터를 넣은 딥링크를 만듭니다.
+     origin이 null(기본 내 위치)이면 null을 반환해 기존 URL 생성 로직을 100% 그대로 유지합니다.
+     · 네이버지도: nmap://route/car|public|walk|bicycle?slat&slng&sname&dlat&dlng&dname&appname (커스텀 출발지일 땐 자동차도 route/car)
+     · 카카오맵: kakaomap://route?sp={slat},{slng}&ep={dlat},{dlng}&by=CAR|PUBLICTRANSIT|FOOT|BICYCLE
+     · 티맵: tmap://route?startname&startx={slng}&starty={slat}&goalname&goalx&goaly
+     · 구글맵: https://www.google.com/maps/dir/?api=1&origin={slat},{slng}&destination={dlat},{dlng}&travelmode=… */
+  function customOrigin(){
+    var o = state.origin;
+    if (!o || !o.isCustom) return null;
+    if (o.lat === null || o.lng === null || typeof o.lat !== 'number' || typeof o.lng !== 'number' || !isFinite(o.lat) || !isFinite(o.lng)) return null;
+    return o;
+  }
+  function customOriginRoute(q, p, cfg){
+    var o = customOrigin();
+    if (!o || !p) return null;
+    var c = mapWithPlace(p);
+    var qe = enc(q);
+    var se = enc((o.name || '출발지').trim());
+    var oLat = o.lat.toFixed(7), oLng = o.lng.toFixed(7);
+    var common = 'slat=' + oLat + '&slng=' + oLng + '&sname=' + se + '&dlat=' + c.lat + '&dlng=' + c.lng + '&dname=' + qe + '&appname=' + APPNAME;
+    var out = {
+      naver: intent('nmap', 'com.nhn.android.nmap', cfg.naver + '?' + common,
+        'https://map.naver.com/p/directions/' + oLng + ',' + oLat + ',' + se + '/-/' + c.lng + ',' + c.lat + ',' + qe + ',,-/' + cfg.fallback),
+      kakao: intent('kakaomap', 'net.daum.android.map', 'route?sp=' + oLat + ',' + oLng + '&ep=' + c.lat + ',' + c.lng + '&by=' + cfg.kakaoBy,
+        'https://map.kakao.com/link/from/' + se + ',' + oLat + ',' + oLng + '/to/' + qe + ',' + c.lat + ',' + c.lng),
+      google: 'https://www.google.com/maps/dir/?api=1&origin=' + oLat + ',' + oLng + '&destination=' + c.lat + ',' + c.lng + '&travelmode=' + cfg.google
+    };
+    if (cfg.tmap){
+      out.tmap = intent('tmap', 'com.skt.tmap.ku',
+        'route?startname=' + se + '&startx=' + oLng + '&starty=' + oLat + '&goalname=' + qe + '&goalx=' + c.lng + '&goaly=' + c.lat, TMAP_STORE);
+    }
+    return out;
+  }
+
   function carLinks(q, p){
+    var cr = customOriginRoute(q, p, { naver: 'route/car', kakaoBy: 'CAR', google: 'driving', fallback: 'car', tmap: true });
+    if (cr) return cr;
     var qe = enc(q);
     var google = 'https://www.google.com/maps/dir/?api=1&destination=' + qe + '&travelmode=driving';
     if (p){
@@ -1300,6 +1360,8 @@ input:focus, input:focus-visible{ outline:none; }
   }
 
   function walkLinks(q, p){
+    var cr = customOriginRoute(q, p, { naver: 'route/walk', kakaoBy: 'FOOT', google: 'walking', fallback: 'walk' });
+    if (cr) return cr;
     var qe = enc(q);
     var google = 'https://www.google.com/maps/dir/?api=1&destination=' + qe + '&travelmode=walking';
     if (p){
@@ -1322,6 +1384,8 @@ input:focus, input:focus-visible{ outline:none; }
   }
 
   function transitLinks(q, p){
+    var cr = customOriginRoute(q, p, { naver: 'route/public', kakaoBy: 'PUBLICTRANSIT', google: 'transit', fallback: 'public' });
+    if (cr) return cr;
     var qe = enc(q);
     var google = 'https://www.google.com/maps/dir/?api=1&destination=' + qe + '&travelmode=transit';
     if (p){
@@ -1344,6 +1408,8 @@ input:focus, input:focus-visible{ outline:none; }
   }
 
   function bikeLinks(q, p){
+    var cr = customOriginRoute(q, p, { naver: 'route/bicycle', kakaoBy: 'BICYCLE', google: 'bicycling', fallback: 'bicycle' });
+    if (cr) return cr;
     var qe = enc(q);
     var google = 'https://www.google.com/maps/dir/?api=1&destination=' + qe + '&travelmode=bicycling';
     if (p){
@@ -1395,8 +1461,12 @@ input:focus, input:focus-visible{ outline:none; }
       accuracy: (typeof c.accuracy === 'number' && isFinite(c.accuracy)) ? c.accuracy : null
     };
   }
-  /* 검색 결과를 내 위치 기준 가까운 순으로: geo(내 위치 확인·내 주변 정류장으로 받은 좌표)가 있을 때만 */
+  /* 검색 결과를 출발지 기준 가까운 순으로: v32 state.origin(커스텀 출발지 좌표)이 있으면 그 좌표, 없으면 geo(내 위치) */
   function searchLoc(){
+    var o = state.origin;
+    if (o && o.isCustom && o.lat !== null && o.lng !== null && typeof o.lat === 'number' && typeof o.lng === 'number' && isFinite(o.lat) && isFinite(o.lng)){
+      return { lat: o.lat, lng: o.lng };
+    }
     if (!geo || typeof geo.lat !== 'number' || typeof geo.lng !== 'number' || !isFinite(geo.lat) || !isFinite(geo.lng)) return null;
     return { lat: geo.lat, lng: geo.lng };
   }
@@ -2626,7 +2696,7 @@ input:focus, input:focus-visible{ outline:none; }
   var busForm = $('#bus-form'), busQ = $('#bus-q'), busStatus = $('#bus-status'), nearbyBtn = $('#btn-nearby');
   var busModeRoute = $('#bus-mode-route'), busModeStop = $('#bus-mode-stop');
   var bikeForm = $('#bike-form'), bikeQ = $('#bike-q'), bikeStatus = $('#bike-status');
-  var mylocBtn = $('#btn-myloc'), mylocBar = $('#myloc-bar'), mylocLabel = $('#myloc-label'), mylocRefresh = $('#btn-myloc-refresh'), mylocHint = $('#myloc-hint');
+  var mylocBar = $('#myloc-bar'), originQ = $('#origin-q'), originClear = $('#btn-origin-clear'), originBadge = $('#myloc-badge'), mylocIc = $('#myloc-ic'), swapBtn = $('#btn-swap'), mylocRefresh = $('#btn-myloc-refresh'), mylocHint = $('#myloc-hint');
   var toastEl = $('#toast');
   var sortbarEl = $('#sortbar'), sortAccBtn = $('#sort-acc'), sortDistBtn = $('#sort-dist');
   var sortMode = SORT_DEFAULT;
@@ -2649,7 +2719,8 @@ input:focus, input:focus-visible{ outline:none; }
     place: null,        // { q, status: 'pending' | 'ok' | 'far' | 'fail', ... , locTag, sort }
     placePromise: null,
     busMode: 'route',   // 'route' (버스·지하철 길찾기) | 'stop' (버스정류장)
-    busNearby: null
+    busNearby: null,
+    origin: null        // v32: null = 현재 GPS 내 위치 · { name, lat, lng, isCustom: true } = 커스텀 출발지
   };
   var notices = { car: '', walk: '', bus: '', bike: '' };
   var busy = { nearby: false, myloc: false };
@@ -3074,6 +3145,7 @@ input:focus, input:focus-visible{ outline:none; }
   var acPending = {};
   var ac = { seq: 0, timer: null, tab: '', input: null, qShown: '', items: [], hasNext: false, composing: false, drop: null, open: false };
   var AC_TAB_DEFS = [
+    { tab: 'origin', form: mylocBar, input: originQ },   // v32: 출발지 입력 — #myloc-bar 바로 아래 드롭다운
     { tab: 'car', form: navForm, input: navQ },
     { tab: 'walk', form: walkForm, input: walkQ },
     { tab: 'bus', form: busForm, input: busQ },
@@ -3233,6 +3305,7 @@ input:focus, input:focus-visible{ outline:none; }
     var r = ac.items[idx];
     if (!r) return;
     var tab = ac.tab, inp = ac.input;
+    if (tab === 'origin'){ handleOriginPick(r); return; }   // v32: 출발지 자동완성 선택
     var list = ac.items.slice();
     var hasNext = ac.hasNext;
     var newQ = String(r.name || '').trim();
@@ -3412,16 +3485,51 @@ input:focus, input:focus-visible{ outline:none; }
     busEls[k].addEventListener('click', function(e){ mapClick('bus', busEls, k, transitLinks, e); });
   });
 
-  /* ---------- 📍 내 위치 확인 (상단 공통) ---------- */
-  /* v20: ‘내 위치 확인’ 바 하나로 통합 — 위치 전엔 ‘📍 내 위치 확인’, 후엔 같은 바에 도로명 주소(지번 제거)만 + 오른쪽 ‘↻’ 재측정 버튼 */
-  function showMyloc(text, isError, coords, accuracy, isAddr){
-    if (mylocBar){
-      mylocBar.classList.toggle('is-error', !!isError);
-      mylocBar.classList.toggle('is-addr', !!isAddr);
+  /* ---------- 📍 출발지 바 (상단 공통) ----------
+     v20: ‘내 위치 확인’ 바 하나로 통합 · v32: 편집 가능한 출발지 입력(카카오 자동완성 재사용) + ⇅ 출발↔도착 바꾸기
+     · 평소 state.origin=null → 현재 GPS 주소를 입력창에 자동으로 채웁니다.
+     · 입력창을 완전히 비우고 블러하거나 ↻ → state.origin=null(내 위치) 복귀 + 주소 다시 채움.
+     · 자동완성에서 장소를 고르면 state.origin={name,lat,lng,isCustom:true} 확정 → 지도 링크·주변 정류장 반영. */
+  var gpsLoc = { name: '', lat: null, lng: null };   // 마지막 GPS 주소 + 좌표 (스왑·내 위치 복귀에 사용)
+  var mylocInfo = { text: '', isError: false, coords: null, accuracy: null, isAddr: false };
+  var originFocused = false;
+  var originBlurTimer = null;
+  function originIsCustom(){ return !!(state.origin && state.origin.isCustom); }
+  function updateOriginClear(){
+    if (!originClear) return;
+    var has = !!(originQ && normalizeQuery(originQ.value));
+    originClear.hidden = !(has && (originFocused || originIsCustom()));
+  }
+  function paintMyloc(){
+    if (!mylocBar) return;
+    var custom = originIsCustom();
+    mylocBar.classList.toggle('is-origin', custom);
+    mylocBar.classList.remove('is-error', 'is-poor');
+    if (mylocIc) mylocIc.hidden = custom;
+    if (originBadge) originBadge.hidden = !custom;
+    var focused = document.activeElement === originQ;
+    if (custom){
+      mylocBar.classList.add('is-addr');
+      if (originQ){
+        if (!focused) originQ.value = state.origin.name || '';
+        originQ.placeholder = '출발지 (비우면 내 위치)';
+        originQ.setAttribute('aria-label', '출발지 ' + (state.origin.name || ''));
+      }
+      if (mylocHint){ mylocHint.hidden = true; mylocHint.textContent = ''; }
+      updateOriginClear();
+      return;
     }
-    if (mylocLabel) mylocLabel.textContent = text;
-    var ai = (!isError && coords) ? accInfo(accuracy) : null;
-    if (mylocBar) mylocBar.classList.toggle('is-poor', !!(ai && ai.poor));
+    var mi = mylocInfo;
+    var showGps = !mi.isError && !!gpsLoc.name;
+    mylocBar.classList.toggle('is-error', !!mi.isError);
+    mylocBar.classList.toggle('is-addr', !!mi.isAddr && showGps);
+    if (originQ){
+      if (!focused) originQ.value = showGps ? gpsLoc.name : '';
+      originQ.placeholder = mi.isError ? mi.text : ((mi.text && !showGps) ? mi.text : '출발지 (비우면 내 위치)');
+      originQ.setAttribute('aria-label', '출발지 (비우면 내 위치)');
+    }
+    var ai = (!mi.isError && mi.coords) ? accInfo(mi.accuracy) : null;
+    mylocBar.classList.toggle('is-poor', !!(ai && ai.poor));
     if (mylocHint){
       if (ai && ai.poor){
         mylocHint.hidden = false;
@@ -3431,12 +3539,131 @@ input:focus, input:focus-visible{ outline:none; }
         mylocHint.textContent = '';
       }
     }
+    updateOriginClear();
   }
-  function locateMe(){
+  function showMyloc(text, isError, coords, accuracy, isAddr){
+    mylocInfo = { text: text || '', isError: !!isError, coords: coords || null, accuracy: (typeof accuracy === 'number') ? accuracy : null, isAddr: !!isAddr };
+    if (!isError && coords && text && text !== '위치 수신 중…' && text !== '주소 확인 중…'){
+      gpsLoc = { name: text, lat: Number(coords.lat), lng: Number(coords.lng) };
+    }
+    paintMyloc();
+  }
+  /* 출발지가 바뀌었을 때(자동완성 선택·스왑·내 위치 복귀): 거리 배지 재계산 + 링크·주변 정류장 갱신 */
+  function applyOriginChange(){
+    var loc = searchLoc();
+    var pl = state.place;
+    if (pl && pl.status === 'ok' && pl.results){
+      if (loc) applyLocDist(pl.results, loc);
+      pl.locTag = geoTag();
+    }
+    state.busNearby = null;
+    if (state.busMode === 'stop' && !state.q) state.busNearby = searchLoc() || null;
+    paintMyloc();
+    refresh();
+    if (state.tab === 'bus' && !(state.busMode === 'stop' && state.q)) autoNearbyStops();
+  }
+  function handleOriginPick(r){
+    var name = String((r && r.name) || '').trim();
+    var lat = Number(r && r.lat), lng = Number(r && r.lng);
+    acClose();
+    if (!name || r.lat === null || r.lng === null || !isFinite(lat) || !isFinite(lng)){
+      paintMyloc();
+      return;
+    }
+    state.origin = { name: name, lat: lat, lng: lng, isCustom: true };
+    originFocused = false;
+    if (originQ){
+      originQ.value = name;
+      try { originQ.blur(); } catch(e){}
+    }
+    applyOriginChange();
+  }
+  function originSnapshot(){
+    if (originIsCustom()){
+      return {
+        name: String(state.origin.name || '').trim(),
+        lat: (state.origin.lat !== null && state.origin.lat !== undefined && isFinite(Number(state.origin.lat))) ? Number(state.origin.lat) : null,
+        lng: (state.origin.lng !== null && state.origin.lng !== undefined && isFinite(Number(state.origin.lng))) ? Number(state.origin.lng) : null,
+        isCustom: true
+      };
+    }
+    var lat = (geo && typeof geo.lat === 'number' && isFinite(geo.lat)) ? geo.lat : gpsLoc.lat;
+    var lng = (geo && typeof geo.lng === 'number' && isFinite(geo.lng)) ? geo.lng : gpsLoc.lng;
+    var nm = gpsLoc.name || (lat !== null && lng !== null ? Number(lat).toFixed(4) + ', ' + Number(lng).toFixed(4) : '');
+    return { name: nm,
+             lat: (lat !== null && typeof lat === 'number' && isFinite(lat)) ? lat : null,
+             lng: (lng !== null && typeof lng === 'number' && isFinite(lng)) ? lng : null,
+             isCustom: false };
+  }
+  function destSnapshot(){
+    var qv = normalizeQuery(state.q || (navQ ? navQ.value : ''));
+    if (!qv) return null;
+    var pl = placeFor(qv);
+    var r = null;
+    if (pl && pl.status === 'ok' && pl.results && pl.results.length){
+      var sel = (typeof pl.selected === 'number' && pl.selected >= 0) ? pl.selected : 0;
+      r = pl.results[sel] || null;
+    }
+    var lat = (r && r.lat !== null && r.lat !== undefined && isFinite(Number(r.lat))) ? Number(r.lat) : null;
+    var lng = (r && r.lng !== null && r.lng !== undefined && isFinite(Number(r.lng))) ? Number(r.lng) : null;
+    return { name: (r && r.name) ? String(r.name).trim() : qv, lat: lat, lng: lng, place: pl };
+  }
+  /* v32: ⇅ 출발지 ↔ 도착지 1탭 바꾸기 (스왑 직후 자동으로 네이버지도 직행하지 않음) */
+  function swapOriginDest(){
+    acClose();
+    var dest = destSnapshot();
+    if (!dest){ showToast('도착지를 먼저 입력해 주세요'); return; }
+    var old = originSnapshot();
+    if (!old.name && old.lat === null){ showToast('내 위치를 먼저 확인해 주세요'); return; }
+    /* 1) 기존 도착지 → 새 출발지. 도착지가 막 GPS에서 바뀐 ‘내 위치’면 state.origin=null로 깔끔히 복귀 */
+    var toGps = false;
+    if (dest.lat !== null && dest.lng !== null && geo && isFinite(geo.lat) && isFinite(geo.lng)){
+      var same = haversine(dest.lat, dest.lng, geo.lat, geo.lng) < 30;
+      var dpl = dest.place;
+      if (same && ((dpl && dpl.fromGps) || (gpsLoc.name && dest.name === gpsLoc.name))) toGps = true;
+    }
+    state.origin = toGps ? null : { name: dest.name, lat: dest.lat, lng: dest.lng, isCustom: true };
+    /* 2) 기존 출발지 → 새 도착지 (4개 입력창 · 검색 결과 상태 동기화) */
+    var newQ = old.name;
+    inputs.forEach(function(inp){ if (inp.value !== newQ) inp.value = newQ; });
+    state.q = newQ;
+    state.placePromise = null;
+    state.busNearby = null;
+    candsExpanded = false;
+    notices = { car: '', walk: '', bus: '', bike: '' };
+    if (busLive.mode === 'keyword'){ resetBusLive('', ''); renderBusLive(); }
+    if (old.lat !== null && old.lng !== null){
+      var sr = { name: newQ, lat: old.lat, lng: old.lng, sub: '', area: '', label: newQ, source: 'swap' };
+      var results = [sr];
+      var nloc = searchLoc();
+      if (nloc) applyLocDist(results, nloc);
+      state.place = { q: newQ, status: 'ok', lat: old.lat, lng: old.lng, label: newQ,
+        results: results, selected: 0, locTag: geoTag(), sort: sortMode, hasNext: false, page: 1, loadingMore: false, srcQ: newQ,
+        fromGps: !old.isCustom };
+    } else {
+      state.place = null;
+    }
+    if (originQ) originQ.value = state.origin ? state.origin.name : (gpsLoc.name || '');
+    originFocused = false;
+    paintMyloc();
+    refresh();
+    if (state.tab === 'bus' && !(state.busMode === 'stop' && state.q)) autoNearbyStops();
+  }
+  function locateMe(resetOrigin){
     if (busy.myloc) return;
     busy.myloc = true;
-    if (mylocBtn) mylocBtn.disabled = true;
     if (mylocRefresh){ mylocRefresh.disabled = true; mylocRefresh.classList.add('is-busy'); }
+    if (resetOrigin){
+      var hadCustom = originIsCustom();
+      if (hadCustom){
+        state.origin = null;
+        acClose();
+        if (originQ) originQ.value = gpsLoc.name || '';
+        paintMyloc();
+        refresh();
+      }
+      showToast('내 위치로 돌아왔어요');
+    }
     showMyloc('위치 수신 중…', false, null, null, false);
     getPreciseGeo().then(function(c){
       showMyloc('주소 확인 중…', false, c, c.accuracy, false);
@@ -3464,12 +3691,67 @@ input:focus, input:focus-visible{ outline:none; }
       showMyloc(msg, true, null, null, false);
     }).then(function(){
       busy.myloc = false;
-      if (mylocBtn) mylocBtn.disabled = false;
       if (mylocRefresh){ mylocRefresh.disabled = false; mylocRefresh.classList.remove('is-busy'); }
     });
   }
-  if (mylocBtn) mylocBtn.addEventListener('click', locateMe);
-  if (mylocRefresh) mylocRefresh.addEventListener('click', locateMe);
+  if (mylocRefresh) mylocRefresh.addEventListener('click', function(){ locateMe(true); });
+  if (swapBtn) swapBtn.addEventListener('click', swapOriginDest);
+  if (originClear){
+    originClear.addEventListener('click', function(){
+      acClose();
+      if (!originQ) return;
+      originQ.value = '';
+      originFocused = true;
+      try { originQ.focus(); } catch(e){}
+      updateOriginClear();
+    });
+  }
+  if (originQ){
+    originQ.addEventListener('focus', function(){
+      originFocused = true;
+      updateOriginClear();
+    });
+    originQ.addEventListener('input', function(){
+      updateOriginClear();
+      acOnInput(originQ);
+    });
+    originQ.addEventListener('compositionstart', function(){ ac.composing = true; });
+    originQ.addEventListener('compositionend', function(){ ac.composing = false; acOnInput(originQ); });
+    originQ.addEventListener('keydown', function(e){
+      if (e.key === 'Enter'){
+        e.preventDefault();
+        if (ac.open && ac.input === originQ && ac.items && ac.items.length){ acPick(0); return; }
+        try { originQ.blur(); } catch(err){}
+      } else if (e.key === 'Escape'){
+        acClose();
+      }
+    });
+    originQ.addEventListener('blur', function(){
+      originFocused = false;
+      /* blur 직후 바로 ✕를 숨기면 ✕ 클릭(mousedown→click)이 취소되므로 180ms 타이머에서 한 번에 처리합니다 */
+      if (originBlurTimer) clearTimeout(originBlurTimer);
+      originBlurTimer = setTimeout(function(){
+        originBlurTimer = null;
+        if (document.activeElement === originQ){ originFocused = true; updateOriginClear(); return; }
+        originFocused = false;
+        if (ac.open && ac.input === originQ) acClose();
+        var v = normalizeQuery(originQ.value);
+        if (!v){
+          if (originIsCustom()){
+            state.origin = null;
+            applyOriginChange();
+          } else {
+            paintMyloc();
+          }
+        } else {
+          /* 자동완성에서 고르지 않은 글자는 버리고 현재 출발지(내 위치 주소 또는 확정한 곳)로 되돌립니다 */
+          paintMyloc();
+        }
+        updateOriginClear();
+      }, 180);
+    });
+  }
+  paintMyloc();
 
   /* ---------- v11: 실시간 정류장·도착 (공공데이터 중계 Worker · API 키 없음 · 무료) ---------- */
   var busLiveEl = $('#bus-live');
@@ -4384,6 +4666,14 @@ input:focus, input:focus-visible{ outline:none; }
       var q = (state.q || '').trim();
       if (!q) return;
       /* 기본 동작(intent:// 이동)은 막지 않는다 — preventDefault 호출 금지 */
+      /* v32: 커스텀 출발지면 출발지·도착지를 함께 복사해 앱 입력 시 참고가 되게 (기본 내 위치는 기존처럼 도착지만) */
+      var o = customOrigin();
+      if (o){
+        var both = '출발: ' + (o.name || '출발지') + '\n도착: ' + q;
+        copyQuery(both);
+        showToast('출발·도착 복사됨 — 앱에 붙여넣기 하세요');
+        return;
+      }
       copyQuery(q);
       showToast('‘' + q + '’ 복사됨 — 앱에 붙여넣기 하세요');
     });
