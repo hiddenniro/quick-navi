@@ -175,6 +175,9 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 /* v12: 대중교통 탭 — 선택된 목적지 요약 바 → 실시간 버스·주변 정류장 → 길찾기·예매 순서 */
 .panel > .cand-bar{ order:6; }
 #panel-bus > .cand-bar{ order:4; }
+/* v13: 추천 대중교통 환승 경로 — 슬림 요약 바 바로 아래, 내 주변 정류장 위쪽 */
+#panel-bus > .bus-routes{ order:4; }
+.sheet[data-tab="bus"][data-cands="list"] #panel-bus > .bus-routes{ display:none !important; }
 #panel-bus > .seg{ order:5; }
 #panel-bus > .nearby{ order:5; }
 #panel-bus > .bus-live{ order:5; }
@@ -224,28 +227,10 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 .myloc-box[hidden]{ display:none !important; }
 .myloc-text{ margin:0; font-size:15px; font-weight:800; line-height:1.42; word-break:keep-all; }
 .myloc-box.is-error .myloc-text{ color:var(--muted); font-weight:700; font-size:14.5px; }
-.myloc-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; row-gap:6px; }
-.myloc-acc{
-  flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis;
-  font-size:13px; font-weight:800; line-height:1.2; white-space:nowrap;
-  padding:5px 10px; border-radius:999px; background:var(--chip); color:var(--text);
-}
-.myloc-acc[hidden]{ display:none !important; }
-.myloc-acc.is-good{ background:var(--ok-bg); color:var(--ok-fg); }
-.myloc-acc.is-mid{ background:var(--mid-bg); color:var(--mid-fg); }
-.myloc-acc.is-poor{ background:var(--poor-bg); color:var(--poor-fg); }
+/* v13: 내 위치 결과 상자는 현재 위치 주소만 (배지·다시 잡기·지도 미니 버튼 제거, 오차가 아주 클 때만 작은 경고) */
+.myloc-box{ gap:4px; padding:11px 14px; }
 .myloc-hint{ margin:0; font-size:13px; font-weight:700; line-height:1.4; color:var(--poor-fg); word-break:keep-all; }
 .myloc-hint[hidden]{ display:none !important; }
-.myloc-actions{ display:flex; gap:6px; margin-left:auto; flex:none; }
-.myloc-link{
-  flex:none; display:inline-flex; align-items:center; min-height:34px;
-  font-size:13px; font-weight:800; color:var(--accent-text); white-space:nowrap;
-  text-decoration:none; border:1.5px solid var(--line); border-radius:999px; padding:4px 12px;
-  background:var(--field); font-family:inherit; line-height:1.25; cursor:pointer;
-}
-.myloc-link[hidden]{ display:none !important; }
-.myloc-retry{ color:var(--text); }
-.myloc-box.is-poor .myloc-retry{ color:#fff; background:#B04A12; border-color:#B04A12; }
 
 /* ---------- 둥근 원형 아이콘 탭 4개 ---------- */
 .tabs{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px; }
@@ -364,8 +349,9 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 }
 .cand-bar[hidden]{ display:none !important; }
 .cand-bar .cand-check{ margin-right:0; width:22px; height:22px; font-size:13px; }
-.cand-bar-name{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:16.5px; font-weight:800; letter-spacing:-.025em; line-height:1.25; }
-.cand-bar .cand-dist{ flex:none; }
+/* v13: 검색창과 중복되는 이름을 빼고 거리만 남긴 슬림 요약 바 (✓ 31.9km · 멀어요 [다른 후보 14]) */
+.cand-bar-dist{ flex:none; font-size:16px; font-weight:900; color:var(--teal-deep); letter-spacing:-.01em; line-height:1.2; white-space:nowrap; }
+.cand-bar-far{ flex:none; font-size:14.5px; font-weight:800; color:var(--warn); letter-spacing:-.01em; white-space:nowrap; }
 .cand-bar-more{
   flex:none; min-height:44px; padding:0 12px; border-radius:999px; border:1.5px solid var(--scroll);
   background:var(--sheet); color:var(--teal-deep); font-family:inherit; font-size:14px; font-weight:800;
@@ -510,6 +496,46 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 .stop-note{ margin:0; padding:2px 2px 1px; font-size:13.5px; font-weight:700; color:var(--sub); line-height:1.45; word-break:keep-all; }
 .stop-note.is-err{ color:var(--warn); }
 
+/* ---------- v13: 추천 대중교통 환승 경로 (서울시 대중교통환승경로 API · Worker /route) ---------- */
+.bus-routes{ display:flex; flex-direction:column; gap:8px; }
+.bus-routes[hidden]{ display:none !important; }
+.routes-title{ margin:2px 4px 0; }
+.route-cards{ display:flex; flex-direction:column; gap:9px; }
+.route-card{
+  display:flex; flex-direction:column; gap:8px; padding:11px 12px 12px;
+  border:1.5px solid var(--line); border-radius:18px; background:var(--teal-soft-2); color:var(--text);
+  box-shadow:var(--shadow-card);
+}
+.route-top{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; row-gap:4px; }
+.route-time{ font-size:22px; font-weight:900; letter-spacing:-.02em; line-height:1.15; color:var(--text); }
+.route-kind{ flex:none; font-size:14px; font-weight:900; line-height:1.2; padding:5px 10px; border-radius:999px; white-space:nowrap; }
+.route-kind.is-direct{ background:var(--ok-bg); color:var(--ok-fg); }
+.route-kind.is-transfer{ background:var(--mid-bg); color:var(--mid-fg); }
+.route-dist{ margin-left:auto; flex:none; font-size:13.5px; font-weight:800; color:var(--muted); white-space:nowrap; }
+.route-legs{ display:flex; flex-direction:column; gap:6px; }
+.leg{
+  display:flex; flex-direction:column; justify-content:center; gap:4px; min-height:48px; padding:8px 10px;
+  border-radius:13px; background:var(--sheet); border:1px solid var(--line);
+}
+.leg-head{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; row-gap:4px; }
+.leg-route{ flex:none; font-size:15px; font-weight:900; letter-spacing:-.02em; line-height:1.25; padding:4px 10px; border-radius:999px; color:#fff; background:#0A7C77; white-space:nowrap; }
+.leg-route.is-sub{ background:#274B9F; }
+.leg-route.is-night{ background:#5E3A99; }
+.leg-nighttag{ flex:none; font-size:12.5px; font-weight:900; line-height:1.2; padding:3px 8px; border-radius:999px; background:#F1E8FF; color:#4B2580; white-space:nowrap; }
+@media (prefers-color-scheme: dark){ .leg-nighttag{ background:#2E2342; color:#D9C4FF; } }
+.leg-stops{ font-size:16px; font-weight:800; line-height:1.4; letter-spacing:-.02em; color:var(--text); word-break:keep-all; overflow-wrap:anywhere; }
+.leg-arrow{ color:var(--teal); font-weight:900; margin:0 3px; }
+.leg-transfer{ display:flex; align-items:center; gap:6px; padding:0 2px; font-size:13px; font-weight:800; color:var(--teal-deep); }
+.leg-transfer::before, .leg-transfer::after{ content:""; flex:1; height:1.5px; background:var(--line); }
+.routes-more{
+  width:100%; min-height:48px; border-radius:999px; border:1.5px dashed var(--scroll);
+  background:var(--teal-soft-2); color:var(--teal-deep); font-family:inherit; font-size:15.5px; font-weight:800;
+  letter-spacing:-.01em; cursor:pointer;
+}
+.routes-more:active{ background:var(--teal-soft); }
+.routes-note{ margin:0; padding:11px 12px; border-radius:14px; background:var(--teal-soft-2); border:1px solid var(--line); color:var(--muted); font-size:15px; font-weight:700; line-height:1.45; word-break:keep-all; }
+.routes-note.is-loading{ text-align:center; }
+
 .note{ margin:0; padding:10px 12px; border-radius:14px; background:var(--teal-soft-2); color:var(--muted); font-size:14px; font-weight:600; line-height:1.5; word-break:keep-all; }
 
 .toast{
@@ -632,15 +658,6 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       </button>
       <div id="myloc-box" class="myloc-box" hidden>
         <p id="myloc-text" class="myloc-text" aria-live="polite"></p>
-        <div class="myloc-row">
-          <span id="myloc-acc" class="myloc-acc" hidden></span>
-          <button id="myloc-retry" class="myloc-link myloc-retry" type="button" hidden>다시 잡기</button>
-          <div class="myloc-actions">
-            <a id="myloc-naver" class="myloc-link myloc-map" href="#" target="_blank" rel="noopener" hidden>네이버</a>
-            <a id="myloc-kakao" class="myloc-link myloc-map" href="#" target="_blank" rel="noopener" hidden>카카오</a>
-            <a id="myloc-google" class="myloc-link myloc-map" href="#" target="_blank" rel="noopener" hidden>구글</a>
-          </div>
-        </div>
         <p id="myloc-hint" class="myloc-hint" hidden></p>
       </div>
     </section>
@@ -703,6 +720,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
         <button class="go" type="submit">검색</button>
       </form>
       <div id="bus-cands" class="cands" hidden></div>
+      <div id="bus-routes" class="bus-routes" hidden aria-live="polite"></div>
       <div class="seg" role="group" aria-label="대중교통 탭 방식">
         <button id="bus-mode-route" class="seg-btn is-on" type="button" aria-pressed="true">대중교통 길찾기</button>
         <button id="bus-mode-stop" class="seg-btn" type="button" aria-pressed="false">정류장·도착 검색</button>
@@ -1652,6 +1670,8 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     renderCands();
     /* v12: 대중교통 탭을 열면 내 위치 좌표로 주변 정류장을 자동으로 한 번 불러옵니다 (중복 호출은 autoNearbyStops가 방지) */
     if (which === 'bus' && !(state.busMode === 'stop' && state.q)) autoNearbyStops();
+    /* v13: 대중교통 탭을 열면 내 위치 + 선택한 목적지로 추천 환승 경로를 자동 조회 */
+    if (which === 'bus') syncBusRoutes();
   }
   Object.keys(tabs).forEach(function(k){
     tabs[k].addEventListener('click', function(){ showTab(k); });
@@ -1723,9 +1743,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   var busForm = $('#bus-form'), busQ = $('#bus-q'), busStatus = $('#bus-status'), nearbyBtn = $('#btn-nearby');
   var busModeRoute = $('#bus-mode-route'), busModeStop = $('#bus-mode-stop');
   var bikeForm = $('#bike-form'), bikeQ = $('#bike-q'), bikeStatus = $('#bike-status');
-  var mylocBtn = $('#btn-myloc'), mylocBox = $('#myloc-box'), mylocText = $('#myloc-text');
-  var mylocAcc = $('#myloc-acc'), mylocHint = $('#myloc-hint'), mylocRetry = $('#myloc-retry');
-  var mylocNaver = $('#myloc-naver'), mylocKakao = $('#myloc-kakao'), mylocGoogle = $('#myloc-google');
+  var mylocBtn = $('#btn-myloc'), mylocBox = $('#myloc-box'), mylocText = $('#myloc-text'), mylocHint = $('#myloc-hint');
   var toastEl = $('#toast');
   var sortbarEl = $('#sortbar'), sortAccBtn = $('#sort-acc'), sortDistBtn = $('#sort-dist');
   var sortMode = SORT_DEFAULT;
@@ -1859,26 +1877,32 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     if (candsExpanded) return false;
     return !!candBarInfo(placeFor(state.q));
   }
+  /* v13: 검색창과 중복되는 목적지 이름은 빼고 거리만 남긴 슬림 요약 바 (✓ 31.9km [다른 후보 14], 15km 이상은 · 멀어요) */
   function buildCandBar(bar, pl, info){
     bar.innerHTML = '';
     var ck = document.createElement('span');
     ck.className = 'cand-check'; ck.textContent = '✓'; ck.setAttribute('aria-hidden', 'true');
     bar.appendChild(ck);
-    var nm = document.createElement('span');
-    nm.className = 'cand-bar-name'; nm.textContent = info.r.name || '';
-    bar.appendChild(nm);
     var dt = fmtDist(info.r.dist);
+    var distNum = Number(info.r.dist);
+    var far = isFinite(distNum) && distNum >= FAR_LIMIT;
     if (dt){
       var ds = document.createElement('span');
-      ds.className = 'cand-dist'; ds.textContent = dt;
+      ds.className = 'cand-bar-dist'; ds.textContent = dt;
       ds.setAttribute('aria-label', '거리 ' + dt);
       bar.appendChild(ds);
+    }
+    if (far){
+      var fw = document.createElement('span');
+      fw.className = 'cand-bar-far'; fw.textContent = '· 멀어요';
+      bar.appendChild(fw);
     }
     var btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'cand-bar-more'; btn.textContent = info.label;
     btn.setAttribute('aria-label', info.label + ' 펼쳐 보기');
     btn.addEventListener('click', function(){ candsExpanded = true; refresh(); });
     bar.appendChild(btn);
+    bar.setAttribute('aria-label', '선택한 목적지' + (dt ? ' 거리 ' + dt + (far ? ' 멀어요' : '') : '') + ', ' + info.label);
     bar.hidden = false;
   }
 
@@ -1976,6 +2000,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
 
     refreshStatuses();
     renderCands();
+    syncBusRoutes();
   }
 
   /* ---------- 목적지 위치 찾기 ---------- */
@@ -2243,6 +2268,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
   });
 
   /* ---------- 📍 내 위치 확인 (상단 공통) ---------- */
+  /* v13: 결과 상자는 현재 위치 주소만 심플하게 — 배지·다시 잡기·지도 미니 버튼은 걷어냄(재측정은 위 ‘내 위치 확인’ 바를 누르면 그대로 동작) */
   function showMyloc(text, isError, coords, accuracy){
     mylocBox.hidden = false;
     mylocBox.classList.toggle('is-error', !!isError);
@@ -2250,34 +2276,12 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     mylocBtn.setAttribute('aria-expanded', 'true');
     var ai = (!isError && coords) ? accInfo(accuracy) : null;
     mylocBox.classList.toggle('is-poor', !!(ai && ai.poor));
-    if (ai){
-      mylocAcc.textContent = ai.label;
-      mylocAcc.className = 'myloc-acc ' + ai.cls;
-      mylocAcc.hidden = false;
-      mylocAcc.setAttribute('aria-label', '위치 오차 ' + ai.label);
-      mylocHint.hidden = !ai.poor;
-      if (ai.poor) mylocHint.textContent = '오차가 커요 — 창가나 실외에서 ‘다시 잡기’를 눌러 주세요.';
+    if (ai && ai.poor){
+      mylocHint.hidden = false;
+      mylocHint.textContent = '위치 오차가 커요 — 창가나 실외에서 ‘내 위치 확인’을 한 번 더 눌러 주세요.';
     } else {
-      mylocAcc.hidden = true;
-      mylocAcc.textContent = '';
-      mylocAcc.className = 'myloc-acc';
       mylocHint.hidden = true;
-    }
-    mylocRetry.hidden = !!(isError);
-    if (coords){
-      var la = coords.lat.toFixed(6), ln = coords.lng.toFixed(6);
-      /* 내 위치 핀: 네이버지도 · 카카오맵 · 구글맵 (앱 있으면 앱, 없으면 웹 지도) */
-      mylocNaver.href = 'intent://place?lat=' + la + '&lng=' + ln + '&name=내+위치&appname=' + APPNAME +
-        '#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;S.browser_fallback_url=' +
-        'https%3A%2F%2Fmap.naver.com%2Fp%2F%3Fc%3D' + ln + '%2C' + la + '%2C16%2C0%2C0%2C0%2Cdh;end';
-      mylocKakao.href = 'intent://look?p=' + la + ',' + ln +
-        '#Intent;scheme=kakaomap;package=net.daum.android.map;S.browser_fallback_url=' +
-        'https%3A%2F%2Fmap.kakao.com%2Flink%2Fmap%2F%EB%82%B4%2520%EC%9C%84%EC%B9%98%2C' + la + '%2C' + ln + ';end';
-      mylocGoogle.href = 'https://www.google.com/maps/search/?api=1&query=' + la + ',' + ln;
-      mylocNaver.hidden = false; mylocKakao.hidden = false; mylocGoogle.hidden = false;
-    } else {
-      mylocNaver.hidden = true; mylocKakao.hidden = true; mylocGoogle.hidden = true;
-      mylocNaver.href = '#'; mylocKakao.href = '#'; mylocGoogle.href = '#';
+      mylocHint.textContent = '';
     }
   }
   function locateMe(){
@@ -2298,6 +2302,8 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
         state.place = null;
         state.placePromise = null;
         startLookup(state.q);
+      } else if (state.tab === 'bus') {
+        syncBusRoutes(true);   // v13: 위치가 새로 잡히면 추천 환승 경로도 다시 조회
       }
       return reverseGeocode(c.lat, c.lng).then(function(name){
         if (name) showMyloc('📍 현재 위치: ' + name, false, c, c.accuracy);
@@ -2316,7 +2322,6 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     });
   }
   mylocBtn.addEventListener('click', locateMe);
-  mylocRetry.addEventListener('click', locateMe);
 
   /* ---------- v11: 실시간 정류장·도착 (공공데이터 중계 Worker · API 키 없음 · 무료) ---------- */
   var busLiveEl = $('#bus-live');
@@ -2749,6 +2754,144 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
       nearbyBtn.disabled = false;
     });
   });
+
+  /* ---------- v13: 추천 대중교통 환승 경로 (서울특별시 대중교통환승경로 API · Worker /route) ----------
+     내 위치(geo)와 선택된 목적지(place.status==='ok')가 둘 다 있고 ‘대중교통 길찾기’ 모드일 때만 자동 조회합니다.
+     상위 3개를 먼저 보여 주고 [다른 경로 N개 더]로 펼칩니다. 낮 시간대에는 ‘새벽’ 심야 노선을 뒤로 살짝 내립니다. */
+  var busRoutesEl = $('#bus-routes');
+  var ROUTE_TOP = 3;
+  var busRoutes = { seq: 0, key: '', status: 'idle', all: [], expanded: false };
+
+  function round3(n){ return Number(n).toFixed(3); }
+  function destLocForRoutes(){
+    var pl = placeFor(state.q);
+    if (!pl || pl.status !== 'ok' || !isFinite(pl.lat) || !isFinite(pl.lng)) return null;
+    return { lat: Number(pl.lat), lng: Number(pl.lng) };
+  }
+  function routeLegNight(nm){ return /새벽|심야|^N\d/i.test(String(nm || '').trim()); }
+  function routeLegSubway(nm){
+    var n = String(nm || '').trim();
+    if (!n || /버스/.test(n)) return false;
+    return /(호선|선)$/.test(n) || /지하철|공항철도|신분당|수인분당|경의중앙|경춘|서해|에버라인|우이신설|신림선/.test(n);
+  }
+  function routeIsNight(r){ return (r.legs || []).some(function(l){ return routeLegNight(l.routeNm); }); }
+  function routeSort(list){
+    var h = new Date().getHours();
+    var nightNow = (h >= 22 || h < 6);
+    if (nightNow) return list.slice();
+    return list.map(function(r, i){ return { r: r, i: i, n: routeIsNight(r) ? 1 : 0 }; })
+      .sort(function(a, b){ return a.n - b.n || a.i - b.i; })
+      .map(function(x){ return x.r; });
+  }
+  function normalizeRouteList(j){
+    var items = j && j.msgBody && j.msgBody.itemList;
+    return asArray(items).map(function(it){
+      if (!it) return null;
+      var legs = asArray(it.pathList).map(function(l){
+        if (!l) return null;
+        var nm = String(l.routeNm || '').trim();
+        if (!nm) return null;
+        return { routeNm: nm, fname: String(l.fname || '').trim(), tname: String(l.tname || '').trim() };
+      }).filter(Boolean);
+      if (!legs.length) return null;
+      return { time: Number(it.time), distance: Number(it.distance), legs: legs };
+    }).filter(Boolean);
+  }
+  function syncBusRoutes(force){
+    if (!busRoutesEl) return;
+    var loc = searchLoc(), dst = destLocForRoutes();
+    if (state.tab !== 'bus' || state.busMode !== 'route' || !loc || !dst){
+      if (busRoutes.status !== 'idle' || busRoutes.key){
+        busRoutes.seq++;
+        busRoutes.key = ''; busRoutes.status = 'idle'; busRoutes.all = []; busRoutes.expanded = false;
+      }
+      renderBusRoutes();
+      return;
+    }
+    var key = round3(loc.lat) + ',' + round3(loc.lng) + '|' + round3(dst.lat) + ',' + round3(dst.lng);
+    if (!force && busRoutes.key === key && busRoutes.status !== 'idle') return;
+    busRoutes.seq++;
+    var seq = busRoutes.seq;
+    busRoutes.key = key; busRoutes.status = 'loading'; busRoutes.all = []; busRoutes.expanded = false;
+    renderBusRoutes();
+    busFetchJson('/route?startX=' + loc.lng.toFixed(4) + '&startY=' + loc.lat.toFixed(4) + '&endX=' + dst.lng.toFixed(4) + '&endY=' + dst.lat.toFixed(4))
+      .then(function(j){
+        if (seq !== busRoutes.seq) return;
+        var list = normalizeRouteList(j);
+        busRoutes.all = routeSort(list);
+        busRoutes.status = busRoutes.all.length ? 'ok' : 'empty';
+        renderBusRoutes();
+      }, function(){
+        if (seq !== busRoutes.seq) return;
+        busRoutes.status = 'error';
+        renderBusRoutes();
+      });
+  }
+  function buildRouteCard(r){
+    var card = mkEl('div', 'route-card');
+    var top = mkEl('div', 'route-top');
+    var time = Number(r.time);
+    if (isFinite(time) && time > 0) top.appendChild(mkEl('span', 'route-time', Math.round(time) + '분'));
+    var nLegs = r.legs.length;
+    top.appendChild(mkEl('span', 'route-kind ' + (nLegs <= 1 ? 'is-direct' : 'is-transfer'), nLegs <= 1 ? '직통' : ('환승 ' + (nLegs - 1) + '회')));
+    var distTxt = fmtDist(r.distance);
+    if (distTxt){
+      var dd = mkEl('span', 'route-dist', '이동 ' + distTxt);
+      dd.setAttribute('aria-label', '버스·지하철 이동 거리 ' + distTxt);
+      top.appendChild(dd);
+    }
+    card.appendChild(top);
+    var legsBox = mkEl('div', 'route-legs');
+    r.legs.forEach(function(leg, idx){
+      if (idx > 0) legsBox.appendChild(mkEl('div', 'leg-transfer', '환승'));
+      var row = mkEl('div', 'leg');
+      var head = mkEl('div', 'leg-head');
+      var night = routeLegNight(leg.routeNm);
+      head.appendChild(mkEl('span', 'leg-route' + (routeLegSubway(leg.routeNm) ? ' is-sub' : '') + (night ? ' is-night' : ''), leg.routeNm));
+      if (night) head.appendChild(mkEl('span', 'leg-nighttag', '심야'));
+      row.appendChild(head);
+      var stops = mkEl('div', 'leg-stops');
+      stops.appendChild(mkEl('span', 'leg-from', leg.fname || '출발'));
+      stops.appendChild(mkEl('span', 'leg-arrow', '→'));
+      stops.appendChild(mkEl('span', 'leg-to', leg.tname || '도착'));
+      row.appendChild(stops);
+      legsBox.appendChild(row);
+    });
+    card.appendChild(legsBox);
+    return card;
+  }
+  function renderBusRoutes(){
+    if (!busRoutesEl) return;
+    var loc = searchLoc(), dst = destLocForRoutes();
+    var visible = (state.tab === 'bus' && state.busMode === 'route' && !!loc && !!dst && busRoutes.status !== 'idle');
+    if (!visible){ busRoutesEl.hidden = true; busRoutesEl.innerHTML = ''; return; }
+    busRoutesEl.hidden = false;
+    busRoutesEl.innerHTML = '';
+    var title = mkEl('p', 'sec-label routes-title');
+    title.appendChild(iconSpan('', '#i-bus'));
+    title.appendChild(mkEl('span', '', '추천 대중교통 경로'));
+    busRoutesEl.appendChild(title);
+    if (busRoutes.status === 'loading'){
+      busRoutesEl.appendChild(mkEl('p', 'routes-note is-loading', '추천 경로 찾는 중…'));
+      return;
+    }
+    if (busRoutes.status === 'error' || busRoutes.status === 'empty'){
+      busRoutesEl.appendChild(mkEl('p', 'routes-note', '경로를 찾지 못했어요. 아래 지도 앱에서 확인해 주세요.'));
+      return;
+    }
+    var all = busRoutes.all || [];
+    var show = busRoutes.expanded ? all : all.slice(0, ROUTE_TOP);
+    var cards = mkEl('div', 'route-cards');
+    show.forEach(function(r){ cards.appendChild(buildRouteCard(r)); });
+    busRoutesEl.appendChild(cards);
+    if (all.length > ROUTE_TOP){
+      var more = mkEl('button', 'routes-more', busRoutes.expanded ? '접기' : ('다른 경로 ' + (all.length - ROUTE_TOP) + '개 더'));
+      more.type = 'button';
+      more.setAttribute('aria-label', busRoutes.expanded ? '다른 경로 접기' : '다른 경로 ' + (all.length - ROUTE_TOP) + '개 더 보기');
+      more.addEventListener('click', function(){ busRoutes.expanded = !busRoutes.expanded; renderBusRoutes(); });
+      busRoutesEl.appendChild(more);
+    }
+  }
 
   /* ---------- 공유이동수단 앱 바로 열기 (패키지 확인 완료) ---------- */
   var BIKE_APPS = {
