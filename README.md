@@ -1,9 +1,20 @@
 # 모두의 이동
 
-목적지를 입력하고 **자동차 · 대중교통 · 도보 · 공유이동** 탭에서 버튼을 누르면 설치된 지도·교통 앱이 바로 열리는 모바일용 웹앱입니다. (v17 — "★ 자주 쓰는 메뉴" 사용자 고정 바로가기, 새 앱 아이콘(파란 바탕 흰 핀 4종), `quick-navi-v17`)
+목적지를 입력하고 **자동차 · 대중교통 · 도보 · 공유이동** 탭에서 버튼을 누르면 설치된 지도·교통 앱이 바로 열리는 모바일용 웹앱입니다. (v18 — 예매·호출 링크 5종 수정(코레일+·SRT·티머니GO·스카이스캐너·대한항공), 티맵 택시 버튼 정리, 구글맵 `해외 길찾기`, 공유이동 탭 새 아이콘, `quick-navi-v18`)
 
 - 주소: https://hiddenniro.github.io/quick-navi/
-- 설치형 웹앱(manifest + 서비스워커, `sw.js` 캐시 `quick-navi-v17`). 히어로 배너 오른쪽 위 **앱 설치** 버튼: Android Chrome 은 `beforeinstallprompt` → 네이티브 1-탭 설치 창, 그 외(iOS 등)는 `공유(□↑) → 홈 화면에 추가` / `⋮ → 홈 화면에 추가` 안내 시트. 이미 홈 화면 앱(`display-mode: standalone`)으로 열렸으면 버튼을 숨깁니다.
+- 설치형 웹앱(manifest + 서비스워커, `sw.js` 캐시 `quick-navi-v18`). 히어로 배너 오른쪽 위 **앱 설치** 버튼: Android Chrome 은 `beforeinstallprompt` → 네이티브 1-탭 설치 창, 그 외(iOS 등)는 `공유(□↑) → 홈 화면에 추가` / `⋮ → 홈 화면에 추가` 안내 시트. 이미 홈 화면 앱(`display-mode: standalone`)으로 열렸으면 버튼을 숨깁니다.
+
+## v18 변경 (예매·호출 링크 5종 수정 · 티맵 택시 정리 · 공유이동 아이콘 · 구글맵 `해외 길찾기`)
+- **실기기에서 Play 스토어로 빠지거나 엉뚱한 화면이 열리던 `바로 예매 · 호출` 버튼 수정** — 원인은 host 없이 스킴만 넣은 intent(`intent://#Intent;scheme=…;package=…;end`)라 앱의 `scheme+host` 필터와 맞지 않았거나(코레일+·SRT·티머니GO), 이미 통합·종료된 앱을 가리켰기 때문(TMAP 택시). 모든 intent의 `S.browser_fallback_url`은 Play 스토어 대신 공식 모바일 웹 예매 화면으로 바꿨습니다.
+  - **KTX(코레일+)** → `intent://navigation?view=booking#Intent;scheme=korailtalk;package=com.korail.talk;S.browser_fallback_url=https://www.korail.com/ticket/search/general;end` — 코레일+ `DeepLinkActivity`가 `korailtalk://navigation?view=…`를 받아 `view=booking`을 예매 입력 화면으로 엶.
+  - **SRT** → `intent://main#Intent;scheme=srapp;package=kr.co.srail.newapp;S.browser_fallback_url=https://etk.srail.kr/hpg/hra/01/selectScheduleList.do?pageId=TK0101010000;end` — SRT `SRMainActivity`는 소문자 `srapp://main`을 받음(대문자 `SRApp`이라 매칭 실패했었음).
+  - **고속·시외(티머니GO)** → `intent://bus/schedule#Intent;scheme=tmoneytia;package=kr.co.tmoney.tia;S.browser_fallback_url=https://txbus.t-money.co.kr/;end` — 티머니GO `TGoDeepLinkActivity`의 `bus/schedule`(버스 조회 화면)로 들어가고, 앱 메인 화면만 열리던 문제를 고침.
+  - **스카이스캐너** → `https://www.skyscanner.co.kr/` · **대한항공** → `https://www.koreanair.com/` — 네이버 항공권(`https://flight.naver.com/`)처럼 공식 모바일 웹을 새 탭에서 바로 엶(Play 스토어 폴백 제거).
+  - **티맵 택시 버튼 삭제** — TMAP 택시는 2021년 종료 후 우티→2024년 **우버 택시**로 통합됐고 TMAP 앱(`com.skt.tmap.ku`)은 내비 전용입니다. 기존 `티맵 택시` 버튼이 `scheme=tmap`만 써서 내비로 열렸으므로 버튼을 빼고 `우버 택시`의 부제를 `구 티맵택시`로 바꿨습니다(★ 자주 쓰는 메뉴에서도 제거).
+- **구글맵 부제 `해외 길찾기`** — 자동차·대중교통·도보·자전거 탭의 구글맵 버튼과 ★ 자주 쓰는 메뉴의 구글맵 모두 작은 글씨를 `해외 길찾기`로 통일(예전 `자동차 길찾기` 등).
+- **공유이동 탭 아이콘 새로 그림(`#i-share`)** — 27px에서 뭉개지던 킥보드 단독 아이콘을 위 자동차 · 아래 왼쪽 자전거 · 아래 오른쪽 전동킥보드가 한눈에 구분되는 단색 벡터로 교체하고, 이 탭만 아이콘을 34px로 키웠습니다. `⇄ 순서` 시트의 공유이동 미리보기도 같은 아이콘을 씁니다.
+- 기존 v17 기능(★ 자주 쓰는 메뉴, 정류장 종점 방면, 노선 색상, 도착시간 빨강, `⇄ 순서`, 큰 음성 버튼) 회귀 없음.
 
 ## v17 변경 (★ 자주 쓰는 메뉴 · 새 앱 아이콘)
 - **★ 자주 쓰는 메뉴 (`모든 탭 공통 하단`, 메인 화면 빈 아래 공간에 배치)**: 사용자가 고른 앱을 **3열 둥근 버튼 그리드(최대 6개 = 3×2)** 로 고정합니다.
