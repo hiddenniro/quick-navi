@@ -166,8 +166,12 @@ input:focus, input:focus-visible{ outline:none; }
 #panel-bus > .nearby{ order:6; }
 #panel-bus > #bus-status{ order:7; }
 #panel-bus > .bus-live{ order:8; }
-#panel-bus > .seg{ order:9; }
-#panel-bus > .route-grid{ order:10; }
+#panel-bus > .sub-live{ order:9; }   /* v36: 주변 정류장(버스) 바로 아래 · 지도 앱 3버튼 위 */
+#panel-bus > .seg{ order:10; }
+#panel-bus > .route-grid{ order:11; }
+#panel-bus > .sec-label{ order:12; }
+#panel-bus > .copy-hint{ order:13; }
+#panel-bus > .app-grid.cols4{ order:14; }
 /* v12: 대중교통 탭 높이 컴팩트 — 첫 화면에 주변 정류장과 길찾기 버튼이 함께 들어오도록 */
 #panel-bus > .seg{ padding:2px; }
 #panel-bus > .seg .seg-btn{ min-height:42px; }
@@ -725,6 +729,45 @@ input:focus, input:focus-visible{ outline:none; }
 .stop-note{ margin:0; padding:2px 2px 1px; font-size:13.5px; font-weight:600; color:var(--sub); line-height:1.45; word-break:keep-all; }
 .stop-note.is-err{ color:var(--warn); }
 
+/* ---------- v36: 주변 지하철역 · 서울 실시간 열차 도착 (1초 카운트다운 · 30초 자동 싱크) ---------- */
+.sub-live{ display:flex; flex-direction:column; gap:8px; }
+.sub-live[hidden]{ display:none !important; }
+.sub-head .live-cap{ display:flex; align-items:center; gap:5px; }
+.sub-head-ic{ flex:none; display:inline-grid; place-items:center; width:18px; height:18px; color:var(--teal); }
+.sub-head-ic .ic{ width:18px; height:18px; }
+.sub-item{ display:flex; flex-direction:column; gap:6px; }
+.sub-lines{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:3px; min-width:0; }
+.sub-line{
+  flex:none; display:inline-flex; align-items:center; justify-content:center;
+  min-height:19px; padding:2px 7px; border-radius:6px;
+  font-size:11.5px; font-weight:800; line-height:1.15; letter-spacing:-.03em; white-space:nowrap;
+  background:#334155; color:#fff;
+}
+.sub-line.is-lg{ font-size:15.5px; min-width:56px; max-width:44%; padding:4px 8px; border-radius:10px; }
+.sub-group{ display:flex; flex-direction:column; gap:5px; }
+.sub-group + .sub-group{ margin-top:2px; }
+.sub-group-cap{ padding:1px 2px 0; font-size:12.5px; font-weight:800; color:var(--sub); letter-spacing:-.01em; line-height:1.2; }
+.sub-row{
+  display:flex; align-items:center; gap:9px; padding:7px 10px; border-radius:12px;
+  background:var(--card); min-height:48px;
+}
+.sub-row.is-soon{ background:#FEE2E2; }
+.sub-main{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.sub-dir{ font-size:14.5px; font-weight:800; color:var(--text); line-height:1.25; letter-spacing:-.02em; word-break:keep-all; }
+.sub-sub{ font-size:12px; font-weight:600; color:var(--sub); line-height:1.3; word-break:keep-all; }
+.sub-eta{ flex:none; max-width:48%; text-align:right; font-size:15.5px; font-weight:800; color:#D92D20; line-height:1.25; letter-spacing:-.02em; word-break:keep-all; font-variant-numeric:tabular-nums; }
+.sub-eta.is-count{ white-space:nowrap; font-size:16px; }
+.sub-eta.is-msg{ font-size:14px; line-height:1.3; white-space:normal; }
+.sub-eta.is-wait{ color:var(--muted); font-weight:600; }
+.sub-links{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:2px 2px 0; }
+.sub-link{
+  display:inline-flex; align-items:center; gap:3px; min-height:34px; padding:0 12px; border-radius:999px;
+  border:1px solid var(--line); background:var(--chip); color:var(--text);
+  font-size:13px; font-weight:800; letter-spacing:-.02em; text-decoration:none; line-height:1; white-space:nowrap;
+}
+.sub-link.is-naver{ background:var(--teal-soft); border-color:transparent; color:var(--accent-text); }
+.sub-link:active{ background:var(--field); }
+
 /* ---------- v16: 노선 유형별 색상 배지 (실시간 버스 도착) · 배지 글자 대비 WCAG 4.5:1 이상 ----------
    버스 — 직행좌석·광역·급행 빨강 / 간선·좌석 파랑 / 지선·일반·농어촌 초록 / 마을 연두 / 순환 노랑(검정 글자) /
           공항 하늘 / 광역급행(M버스) 남보라 / 심야 짙은 회색 · 유형을 모를 때만 기본 청록
@@ -1031,6 +1074,7 @@ input:focus, input:focus-visible{ outline:none; }
       <button id="btn-nearby" class="nearby" type="button"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span class="nearby-label">내 주변 정류장</span></button>
       <p id="bus-status" class="status is-empty" aria-live="polite"></p>
       <div id="bus-live" class="bus-live" hidden aria-live="polite"></div>
+      <div id="sub-live" class="sub-live" hidden aria-live="off"></div>
       <div class="route-grid">
         <a class="app naver" data-bus="naver" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-n"/></svg></span><span class="app-txt"><span class="app-name">네이버지도</span><span class="app-sub">대중교통 길찾기</span></span></a>
         <a class="app kakao" data-bus="kakao" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">카카오맵</span><span class="app-sub">대중교통 길찾기</span></span></a>
@@ -2175,6 +2219,7 @@ input:focus, input:focus-visible{ outline:none; }
     renderCands();
     /* v12: 대중교통 탭을 열면 내 위치 좌표로 주변 정류장을 자동으로 한 번 불러옵니다 (중복 호출은 autoNearbyStops가 방지) */
     if (which === 'bus' && !(state.busMode === 'stop' && state.q)) autoNearbyStops();
+    if (which === 'bus') autoNearbySubway();   /* v36: 정류장 키워드 검색 중에도 주변 지하철역은 위치 기준으로 표시 */
   }
   Object.keys(tabs).forEach(function(k){
     tabs[k].addEventListener('click', function(){ showTab(k); });
@@ -3859,6 +3904,7 @@ input:focus, input:focus-visible{ outline:none; }
     var loc = searchLoc();
     if (!loc) return false;
     var key = stopLocKey(loc);
+    autoNearbySubway();   /* v36: 같은 위치 기준 주변 지하철역도 함께 */
     if (busLive.mode === 'nearby' && busLive.nearKey === key &&
         (busLive.status === 'loading' || busLive.status === 'ok' || busLive.status === 'empty')) return false;
     loadNearbyStops(loc);
@@ -4482,6 +4528,511 @@ input:focus, input:focus-visible{ outline:none; }
     shownStops.forEach(prefetchStopDir);
   }
 
+  /* ---------- v36: 주변 지하철역 · 서울 실시간 열차 도착 ----------
+     · 카카오 로컬 SW8(지하철역) 카테고리 검색: 반경 3km → 없으면 5km · 거리순 → 가까운 최대 3곳
+     · 같은 역명이 호선별로 따로 오면(수원역 1호선 / 수원역 수인분당선) 역명 기준 1개 카드로 병합 + 호선 배지 여러 개
+     · 역 카드 탭 → Worker /subway?station={역명} (끝의 ‘역’ 자동 정규화 · 25초 캐시) → 상행·내선 / 하행·외선 묶음 최대 6편
+     · v30과 동일: 1초 프론트 카운트다운(추가 API 0회) + 열려 있을 때만 30초마다 조용히 재동기화 · aria-live=off */
+  var subLiveEl = $('#sub-live');
+  var SUB_SYNC_MS = 30000;
+  var SUB_SOON_SEC = 60;
+  var SUB_LINE_BY_CODE = {
+    '1001': { label:'1호선', bg:'#0052A4', fg:'#fff' },
+    '1002': { label:'2호선', bg:'#00A84D', fg:'#fff' },
+    '1003': { label:'3호선', bg:'#EF7C1C', fg:'#fff' },
+    '1004': { label:'4호선', bg:'#00A5DE', fg:'#fff' },
+    '1005': { label:'5호선', bg:'#996CAC', fg:'#fff' },
+    '1006': { label:'6호선', bg:'#CD7C2F', fg:'#fff' },
+    '1007': { label:'7호선', bg:'#747F00', fg:'#fff' },
+    '1008': { label:'8호선', bg:'#E6186C', fg:'#fff' },
+    '1009': { label:'9호선', bg:'#BDB092', fg:'#111827' },
+    '1075': { label:'수인분당', bg:'#FABE00', fg:'#111827' },
+    '1077': { label:'신분당', bg:'#D4003B', fg:'#fff' },
+    '1063': { label:'경의중앙', bg:'#77C4A3', fg:'#111827' },
+    '1065': { label:'공항철도', bg:'#0090D2', fg:'#fff' },
+    '1067': { label:'경춘', bg:'#178C72', fg:'#fff' },
+    '1092': { label:'우이신설', bg:'#B7C452', fg:'#111827' },
+    '1032': { label:'GTX-A', bg:'#9A6292', fg:'#fff' },
+    '1081': { label:'경강', bg:'#003DA5', fg:'#fff' },
+    '1093': { label:'서해', bg:'#81A914', fg:'#111827' },
+    '1094': { label:'신림', bg:'#6789CA', fg:'#fff' },
+    '1061': { label:'인천1', bg:'#7CA8D5', fg:'#111827' },
+    '1091': { label:'인천2', bg:'#ED8B00', fg:'#111827' },
+    'ever': { label:'에버라인', bg:'#509F22', fg:'#fff' }
+  };
+  /* 카카오 카테고리·장소 이름의 호선 표기 → 위 코드 */
+  var SUB_LINE_BY_NAME = {
+    '1호선':'1001', '2호선':'1002', '3호선':'1003', '4호선':'1004', '5호선':'1005',
+    '6호선':'1006', '7호선':'1007', '8호선':'1008', '9호선':'1009',
+    '수인분당선':'1075', '수인분당':'1075', '신분당선':'1077', '신분당':'1077',
+    '경의중앙선':'1063', '경의중앙':'1063', '공항철도':'1065', '경춘선':'1067', '경춘':'1067',
+    '우이신설선':'1092', '우이신설':'1092', 'GTX-A':'1032', '경강선':'1081', '경강':'1081',
+    '서해선':'1093', '서해':'1093', '신림선':'1094', '신림':'1094',
+    '인천1호선':'1061', '인천2호선':'1091', '용인에버라인':'ever', '에버라인':'ever'
+  };
+  var SUB_NAME_KEYS = Object.keys(SUB_LINE_BY_NAME).sort(function(a, b){ return b.length - a.length; });
+  var SUB_DEFAULT_LINE = { label:'지하철', bg:'#334155', fg:'#fff' };
+  var subLive = { seq:0, locKey:'', status:'idle', stations:[], openKey:'', arrivals:{}, lastAt:0 };
+  var subSync = { on:true };
+
+  function subLineInfo(code){
+    code = String(code || '');
+    if (SUB_LINE_BY_CODE[code]) return SUB_LINE_BY_CODE[code];
+    if (code.charAt(0) === '?') return { label: code.slice(1) || '지하철', bg:'#334155', fg:'#fff' };
+    return SUB_DEFAULT_LINE;
+  }
+  function subLineCodeFromText(txt){
+    var t = String(txt || '').replace(/\s+/g, '').replace(/^수도권/, '').trim();
+    if (!t) return '';
+    if (SUB_LINE_BY_NAME[t]) return SUB_LINE_BY_NAME[t];
+    for (var i = 0; i < SUB_NAME_KEYS.length; i++){
+      if (t.indexOf(SUB_NAME_KEYS[i]) !== -1) return SUB_LINE_BY_NAME[SUB_NAME_KEYS[i]];
+    }
+    if (/에버라인/.test(t)) return 'ever';
+    return '';
+  }
+  function subParseKakaoPlace(d){
+    var rawName = String((d && d.place_name) || '').trim();
+    if (!rawName) return null;
+    var lat = Number(d.y), lng = Number(d.x);
+    if (!isFinite(lat) || !isFinite(lng)) return null;
+    var catLast = String(d.category_name || '').split('>').pop().trim();
+    var code = subLineCodeFromText(catLast);
+    var station = rawName;
+    var toks = rawName.split(/\s+/);
+    if (toks.length > 1){
+      var last = toks[toks.length - 1];
+      var c2 = subLineCodeFromText(last);
+      if (c2){ code = c2; station = toks.slice(0, -1).join(' ').trim(); }
+    }
+    if (!station) station = rawName;
+    if (!code) code = '?' + (catLast || '지하철');
+    var dist = (d.distance !== undefined && d.distance !== null && d.distance !== '') ? Number(d.distance) : NaN;
+    if (!isFinite(dist)) dist = NaN;
+    return { station: station, code: code, lat: lat, lng: lng, dist: dist, id: String(d.id || '') };
+  }
+  function mergeSubwayStations(list, loc){
+    var byName = {}, out = [];
+    (list || []).forEach(function(it){
+      if (!it || !it.station) return;
+      var s = byName[it.station];
+      if (!s){
+        s = byName[it.station] = { key: it.station, name: it.station, lat: it.lat, lng: it.lng, dist: it.dist, lines: [], lineSeen: {} };
+        out.push(s);
+      }
+      if (it.code && !s.lineSeen[it.code]){ s.lineSeen[it.code] = 1; s.lines.push(it.code); }
+      if (isFinite(it.dist) && (!isFinite(s.dist) || it.dist < s.dist)){
+        s.dist = it.dist; s.lat = it.lat; s.lng = it.lng;
+      }
+    });
+    out.forEach(function(s){
+      if (!isFinite(s.dist) && loc) s.dist = Math.round(haversine(loc.lat, loc.lng, s.lat, s.lng));
+    });
+    out.sort(function(a, b){ return (a.dist || 0) - (b.dist || 0); });
+    return out.slice(0, 3);
+  }
+  function kakaoCategorySubway(loc, radius){
+    return new Promise(function(resolve, reject){
+      var done = false;
+      var timer = setTimeout(function(){ if (!done){ done = true; reject(new Error('kakao timeout')); } }, 6000);
+      try {
+        var svc = window.kakao.maps.services;
+        var opts = { location: new window.kakao.maps.LatLng(loc.lat, loc.lng), radius: radius, size: 15 };
+        if (svc.SortBy && svc.SortBy.DISTANCE) opts.sort = svc.SortBy.DISTANCE;
+        new window.kakao.maps.services.Places().categorySearch('SW8', function(data, status){
+          if (done) return; done = true; clearTimeout(timer);
+          var S = kakaoStatus();
+          if (status === S.OK || (data && data.length && status !== S.ZERO_RESULT)) resolve(data || []);
+          else if (status === S.ZERO_RESULT) resolve([]);
+          else reject(new Error('kakao ' + status));
+        }, opts);
+      } catch(e){ if (!done){ done = true; clearTimeout(timer); reject(e); } }
+    });
+  }
+  function resetSubLive(){
+    subLive.seq++;
+    subLive.locKey = '';
+    subLive.status = 'idle';
+    subLive.stations = [];
+    subLive.openKey = '';
+    subLive.arrivals = {};
+    subLive.lastAt = Date.now();
+  }
+  function loadNearbySubway(loc){
+    if (!subLiveEl || !loc) return;
+    resetSubLive();
+    subLive.locKey = stopLocKey(loc);
+    var seq = subLive.seq;
+    subLive.status = 'loading';
+    renderSubLive();
+    kakaoSdkReady().then(function(ok){
+      if (!ok) throw new Error('kakao not ready');
+      return kakaoCategorySubway(loc, 3000).then(function(list){
+        if (list && list.length) return list;
+        return kakaoCategorySubway(loc, 5000);
+      });
+    }).then(function(list){
+      if (seq !== subLive.seq) return;
+      var parsed = (list || []).map(subParseKakaoPlace).filter(Boolean);
+      var stations = mergeSubwayStations(parsed, loc);
+      subLive.stations = stations;
+      subLive.status = stations.length ? 'ok' : 'empty';
+      renderSubLive();
+    }, function(){
+      if (seq !== subLive.seq) return;
+      subLive.stations = [];
+      subLive.status = 'error';
+      renderSubLive();
+    });
+  }
+  function autoNearbySubway(){
+    var loc = searchLoc();
+    if (!loc) return false;
+    var key = stopLocKey(loc);
+    if (subLive.locKey === key && (subLive.status === 'loading' || subLive.status === 'ok' || subLive.status === 'empty')) return false;
+    loadNearbySubway(loc);
+    return true;
+  }
+  /* ---------- v36: 실시간 열차 도착 응답 정리 ---------- */
+  function subNextDirOf(trainLineNm){
+    var s = String(trainLineNm || '').replace(/\(급행\)/g, '').trim();
+    var i = s.indexOf(' - ');
+    var part = i !== -1 ? s.slice(i + 3) : s;
+    return part.replace(/방면\s*$/, '').trim();
+  }
+  function subArrivalRow(it){
+    if (!it) return null;
+    var code = String(it.subwayId || '').trim();
+    if (!code) return null;
+    var dir = String(it.updnLine || '').trim();
+    var group = (dir === '하행' || dir === '외선') ? 'down' : 'up';
+    var dest = String(it.bstatnNm || '').trim();
+    var lineNm = String(it.trainLineNm || '').trim();
+    var heading = dest ? (dest + '행') : '';
+    if (!heading){
+      var m = lineNm.match(/^(.+?행)/);
+      heading = m ? m[1] : lineNm;
+    }
+    var sttus = String(it.btrainSttus || '').trim();
+    var express = /급행/.test(lineNm) || /급행/.test(sttus);
+    var barvl = Number(it.barvlDt);
+    if (!isFinite(barvl)) barvl = 0;
+    barvl = Math.max(0, Math.round(barvl));
+    var msg = String(it.arvlMsg2 || '').trim();
+    var cd = String(it.arvlCd || '').trim();
+    var isCount = barvl > 0;
+    var soon = isCount ? (barvl <= SUB_SOON_SEC) : (cd === '0' || cd === '1' || /도착|진입/.test(msg));
+    return {
+      line: subLineInfo(code), lineCode: code, group: group,
+      heading: heading, nextDir: subNextDirOf(lineNm), express: express, sttus: sttus,
+      etaSec: isCount ? barvl : null, msg: msg, cd: cd, soon: soon,
+      rowNum: Number(it.rowNum) || 0
+    };
+  }
+  function subRemainSec(row, at){
+    if (!row || row.etaSec === null || row.etaSec === undefined) return null;
+    var elapsed = Math.floor((Date.now() - at) / 1000);
+    if (elapsed < 0) elapsed = 0;
+    return Math.max(0, row.etaSec - elapsed);
+  }
+  function subEtaText(sec){
+    if (sec <= 0) return '곧 도착';
+    if (sec >= 60) return Math.floor(sec / 60) + '분 ' + (sec % 60) + '초';
+    return sec + '초';
+  }
+  function paintSubEta(el, row, at, rowEl){
+    el._subRow = row; el._subAt = at; el._subRowEl = rowEl;
+    el.setAttribute('aria-live', 'off');
+    var sec = subRemainSec(row, at);
+    var soon = sec <= SUB_SOON_SEC;
+    el.textContent = subEtaText(sec);
+    el.className = 'sub-eta is-count ' + (soon ? 'is-soon' : 'is-run');
+    if (rowEl) rowEl.className = 'sub-row ' + (soon ? 'is-soon' : 'is-run');
+  }
+  function tickSubCountdowns(){
+    if (!subLiveEl) return;
+    var els = subLiveEl.querySelectorAll('.sub-eta');
+    for (var i = 0; i < els.length; i++){
+      var el = els[i]; var row = el._subRow; if (!row) continue;
+      var sec = subRemainSec(row, el._subAt); var soon = sec <= SUB_SOON_SEC;
+      var txt = subEtaText(sec);
+      if (el.textContent !== txt) el.textContent = txt;
+      var c = 'sub-eta is-count ' + (soon ? 'is-soon' : 'is-run');
+      if (el.className !== c) el.className = c;
+      if (el._subRowEl){
+        var rc = 'sub-row ' + (soon ? 'is-soon' : 'is-run');
+        if (el._subRowEl.className !== rc) el._subRowEl.className = rc;
+      }
+    }
+  }
+  function subRowScore(r){
+    if (r.etaSec !== null) return r.etaSec;
+    if (r.cd === '0') return 0;
+    if (r.cd === '1') return 1;
+    if (r.cd === '2') return 2;
+    if (r.cd === '5') return 5;
+    if (r.cd === '4') return 20;
+    if (r.cd === '3') return 30;
+    return 9000 + (r.rowNum || 0);
+  }
+  function subRowCmp(a, b){
+    var d = subRowScore(a) - subRowScore(b);
+    return d !== 0 ? d : ((a.rowNum || 0) - (b.rowNum || 0));
+  }
+  /* 상행·내선 / 하행·외선으로 묶고, 가까운 열차부터 그룹당 3편 · 전체 최대 6편 */
+  function subPickRows(rows){
+    var up = [], down = [];
+    (rows || []).forEach(function(r){ (r.group === 'down' ? down : up).push(r); });
+    up.sort(subRowCmp); down.sort(subRowCmp);
+    var pickedUp = up.slice(0, 3), pickedDown = down.slice(0, 3);
+    var ru = up.slice(3), rd = down.slice(3);
+    while (pickedUp.length + pickedDown.length < 6 && (ru.length || rd.length)){
+      var a = ru[0], b = rd[0];
+      if (a && (!b || subRowCmp(a, b) <= 0)) pickedUp.push(ru.shift());
+      else pickedDown.push(rd.shift());
+    }
+    pickedUp.sort(subRowCmp); pickedDown.sort(subRowCmp);
+    return { up: pickedUp, down: pickedDown };
+  }
+  function subRowEl(r, at){
+    var rowEl = mkEl('div', 'sub-row ' + (r.soon ? 'is-soon' : 'is-run'));
+    var badge = mkEl('span', 'sub-line is-lg', r.line.label);
+    badge.style.background = r.line.bg; badge.style.color = r.line.fg;
+    rowEl.appendChild(badge);
+    var main = mkEl('div', 'sub-main');
+    main.appendChild(mkEl('span', 'sub-dir', r.heading || '전동차'));
+    var subParts = [];
+    if (r.nextDir && r.nextDir !== r.heading) subParts.push(r.nextDir + ' 방면');
+    if (r.express) subParts.push('급행');
+    else if (r.sttus && r.sttus !== '일반') subParts.push(r.sttus);
+    if (subParts.length) main.appendChild(mkEl('span', 'sub-sub', subParts.join(' · ')));
+    rowEl.appendChild(main);
+    var eta = mkEl('span', 'sub-eta');
+    if (r.etaSec !== null){
+      eta.classList.add('is-count');
+      paintSubEta(eta, r, at, rowEl);
+    } else {
+      eta.classList.add('is-msg');
+      eta.textContent = r.msg || '도착 정보 없음';
+      if (!r.msg) eta.classList.add('is-wait');
+      eta.setAttribute('aria-live', 'off');
+    }
+    rowEl.appendChild(eta);
+    return rowEl;
+  }
+  function subHasEverline(st){ return !!st && (st.lines || []).indexOf('ever') !== -1; }
+  function subEverlineOnly(st){ return subHasEverline(st) && st.lines.every(function(c){ return c === 'ever'; }); }
+  function subKakaoMapLink(st){
+    if (typeof st.lat === 'number' && isFinite(st.lat) && typeof st.lng === 'number' && isFinite(st.lng)){
+      return 'https://map.kakao.com/link/map/' + enc(st.name) + ',' + st.lat + ',' + st.lng;
+    }
+    return 'https://map.kakao.com/link/search/' + enc(st.name);
+  }
+  function subLinkBtn(label, href, cls){
+    var a = document.createElement('a');
+    a.className = 'sub-link' + (cls ? ' ' + cls : '');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = label;
+    a.addEventListener('click', function(e){ e.stopPropagation(); });
+    return a;
+  }
+  function subUnsupported(p, st){
+    p.appendChild(mkEl('p', 'stop-note', '실시간 도착 미지원 노선이에요'));
+    var links = mkEl('div', 'sub-links');
+    if (subHasEverline(st)) links.appendChild(subLinkBtn('에버라인 실시간 보기 ↗', 'https://ever-line.co.kr/', 'is-naver'));
+    links.appendChild(subLinkBtn('카카오맵에서 보기', subKakaoMapLink(st)));
+    p.appendChild(links);
+    return p;
+  }
+  function loadSubArrivals(st, force, silent){
+    var prev = subLive.arrivals[st.key];
+    if (prev && !force && prev.status === 'ok' && (Date.now() - prev.at) < 25000) return Promise.resolve(prev);
+    if (prev && !force && prev.status === 'loading') return Promise.resolve(prev);
+    var seqNow = subLive.seq;
+    /* silent = 30초 자동 재동기화. 받아 둔 도착 정보를 그대로 보여 주며 조용히 새 값으로 바꿔 끼웁니다(실패하면 기존 값 유지) */
+    var keep = !!(silent && prev && prev.status === 'ok');
+    var a = keep ? prev : { status:'loading', rows:[], at:0, syncing:false };
+    if (keep) a.syncing = true;
+    else subLive.arrivals[st.key] = a;
+    if (!keep && subLive.openKey === st.key) renderSubLive();
+    if (subEverlineOnly(st)){
+      a.status = 'unsupported'; a.rows = []; a.at = Date.now(); a.syncing = false;
+      if (subLive.openKey === st.key) renderSubLive();
+      return Promise.resolve(a);
+    }
+    return fetch(BUS_API + '/subway?station=' + enc(st.name), { headers: { 'Accept': 'application/json' } }).then(function(r){
+      if (!r.ok) throw new Error('subway ' + r.status);
+      return r.json();
+    }).then(function(j){
+      var rows = asArray(j && j.realtimeArrivalList).map(subArrivalRow).filter(Boolean);
+      if (seqNow !== subLive.seq || subLive.arrivals[st.key] !== a) return a;
+      a.status = rows.length ? 'ok' : 'empty';
+      a.rows = rows; a.at = Date.now(); a.syncing = false;
+      subLive.lastAt = a.at;
+      if (subLive.openKey === st.key) renderSubLive();
+      return a;
+    }, function(){
+      if (seqNow !== subLive.seq || subLive.arrivals[st.key] !== a) return a;
+      if (keep){ a.syncing = false; return a; }
+      a.status = 'error'; a.rows = []; a.at = Date.now(); a.syncing = false;
+      if (subLive.openKey === st.key) renderSubLive();
+      return a;
+    });
+  }
+  function buildSubPanel(st){
+    var p = mkEl('div', 'stop-panel sub-panel');
+    var head = mkEl('div', 'stop-live-head');
+    head.appendChild(mkEl('span', 'stop-live-cap', '실시간 열차 도착'));
+    var a = subLive.arrivals[st.key];
+    var rf = mkEl('button', 'stop-refresh' + ((a && a.status === 'loading') ? ' is-busy' : ''));
+    rf.type = 'button';
+    rf.setAttribute('aria-label', '실시간 열차 도착 새로고침');
+    rf.title = '새로고침';
+    rf.appendChild(iconSpan('', '#i-refresh'));
+    rf.addEventListener('click', function(e){ e.stopPropagation(); loadSubArrivals(st, true); });
+    head.appendChild(rf);
+    p.appendChild(head);
+    if (!a || a.status === 'loading'){
+      p.appendChild(mkEl('p', 'stop-note', '실시간 도착 정보 불러오는 중…'));
+      return p;
+    }
+    if (a.status === 'error'){
+      p.appendChild(mkEl('p', 'stop-note is-err', '실시간 정보를 불러오지 못했습니다 · 아래 지도 앱으로 확인'));
+      var lk = mkEl('div', 'sub-links');
+      lk.appendChild(subLinkBtn('카카오맵에서 보기', subKakaoMapLink(st)));
+      p.appendChild(lk);
+      return p;
+    }
+    if (a.status === 'empty' || a.status === 'unsupported') return subUnsupported(p, st);
+    var pick = subPickRows(a.rows || []);
+    function addGroup(label, list){
+      if (!list.length) return;
+      var g = mkEl('div', 'sub-group');
+      g.appendChild(mkEl('span', 'sub-group-cap', label));
+      list.forEach(function(r){ g.appendChild(subRowEl(r, a.at)); });
+      p.appendChild(g);
+    }
+    addGroup('상행 · 내선', pick.up);
+    addGroup('하행 · 외선', pick.down);
+    var links = mkEl('div', 'sub-links');
+    links.appendChild(subLinkBtn('카카오맵에서 보기', subKakaoMapLink(st)));
+    p.appendChild(links);
+    return p;
+  }
+  function toggleSubway(st){
+    if (subLive.openKey === st.key){
+      subLive.openKey = '';
+      renderSubLive();
+      return;
+    }
+    subLive.openKey = st.key;
+    var a = subLive.arrivals[st.key];
+    var need = !a || a.status === 'error' || a.status === 'empty' || a.status === 'idle' ||
+      (a.status === 'ok' && (Date.now() - a.at) >= 25000);
+    if (need) loadSubArrivals(st, true);
+    else renderSubLive();
+  }
+  function subScreenReady(){
+    return state.tab === 'bus' && document.visibilityState === 'visible' &&
+      !!(subLiveEl && !subLiveEl.hidden) && subLive.status === 'ok';
+  }
+  /* 매초: 화면에 그려진 카운트다운 글자·색만 바꿉니다(추가 API 0회 · DOM 재생성 없음) */
+  function subSyncTick(){
+    if (!subScreenReady()) return;
+    tickSubCountdowns();
+    if (!subSync.on || !subLive.openKey) return;   /* 열려 있을 때만 */
+    if (Date.now() - subLive.lastAt < SUB_SYNC_MS) return;
+    var st = null;
+    (subLive.stations || []).forEach(function(s){ if (s.key === subLive.openKey) st = s; });
+    if (!st) return;
+    subLive.lastAt = Date.now();
+    loadSubArrivals(st, true, true);
+  }
+  setInterval(subSyncTick, 1000);
+  function toggleSubSync(){
+    subSync.on = !subSync.on;
+    if (subSync.on && subLive.openKey && Date.now() - subLive.lastAt >= SUB_SYNC_MS) subLive.lastAt = 0;
+    renderSubLive();
+  }
+  function renderSubLive(){
+    if (!subLiveEl) return;
+    if (subLive.status === 'idle'){
+      subLiveEl.hidden = true;
+      subLiveEl.innerHTML = '';
+      return;
+    }
+    subLiveEl.hidden = false;
+    subLiveEl.innerHTML = '';
+    var head = mkEl('div', 'live-head sub-head');
+    var cap = mkEl('span', 'live-cap');
+    cap.appendChild(iconSpan('sub-head-ic', '#i-train'));
+    cap.appendChild(mkEl('span', '', '주변 지하철역'));
+    head.appendChild(cap);
+    var tools = mkEl('span', 'live-tools');
+    var syncBtn = mkEl('button', 'live-sync' + (subSync.on ? '' : ' is-off'));
+    syncBtn.type = 'button';
+    syncBtn.setAttribute('aria-pressed', String(subSync.on));
+    syncBtn.setAttribute('aria-label', subSync.on ? '지하철 실시간 자동 갱신 켜짐 · 누르면 일시정지' : '지하철 자동 갱신 일시정지 · 누르면 다시 시작');
+    syncBtn.title = subSync.on ? '30초마다 자동 갱신 · 누르면 일시정지' : '일시정지 · 누르면 다시 시작';
+    syncBtn.appendChild(mkEl('span', 'live-sync-dot'));
+    syncBtn.appendChild(mkEl('span', 'live-sync-txt', subSync.on ? '실시간' : '일시정지'));
+    syncBtn.addEventListener('click', function(e){ e.stopPropagation(); toggleSubSync(); });
+    tools.appendChild(syncBtn);
+    var rf = mkEl('button', 'live-refresh' + (subLive.status === 'loading' ? ' is-busy' : ''));
+    rf.type = 'button';
+    rf.setAttribute('aria-label', '주변 지하철역 새로고침');
+    rf.title = '새로고침';
+    rf.appendChild(iconSpan('', '#i-refresh'));
+    rf.addEventListener('click', function(){
+      var l = searchLoc();
+      if (l) loadNearbySubway(l);
+    });
+    tools.appendChild(rf);
+    head.appendChild(tools);
+    subLiveEl.appendChild(head);
+    if (subLive.status === 'loading'){
+      subLiveEl.appendChild(mkEl('p', 'stop-note', '가까운 지하철역 찾는 중…'));
+      return;
+    }
+    if (subLive.status === 'error'){
+      subLiveEl.appendChild(mkEl('p', 'stop-note is-err', '주변 지하철역을 불러오지 못했어요 · 아래 지도 앱으로 확인'));
+      return;
+    }
+    if (subLive.status === 'empty'){
+      subLiveEl.appendChild(mkEl('p', 'stop-note', '주변 3km 안에 지하철역이 없어요 · 아래 지도 앱으로 확인'));
+      return;
+    }
+    (subLive.stations || []).forEach(function(st){
+      var item = mkEl('div', 'sub-item');
+      var open = subLive.openKey === st.key;
+      var card = mkEl('div', 'stop-card sub-card' + (open ? ' is-open' : ''));
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-expanded', String(open));
+      card.dataset.subKey = st.key;
+      card.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){ e.preventDefault(); toggleSubway(st); } });
+      card.appendChild(iconSpan('stop-ic', '#i-train'));
+      var txt = mkEl('span', 'stop-txt');
+      txt.appendChild(mkEl('span', 'stop-name', st.name));
+      var lines = mkEl('span', 'sub-lines');
+      (st.lines || []).forEach(function(code){
+        var inf = subLineInfo(code);
+        var b = mkEl('span', 'sub-line', inf.label);
+        b.style.background = inf.bg; b.style.color = inf.fg;
+        lines.appendChild(b);
+      });
+      txt.appendChild(lines);
+      card.appendChild(txt);
+      card.appendChild(buildStopSide(st));
+      card.addEventListener('click', function(){ toggleSubway(st); });
+      item.appendChild(card);
+      if (open) item.appendChild(buildSubPanel(st));
+      subLiveEl.appendChild(item);
+    });
+  }
+
   /* ---------- 버스 탭: 길찾기 / 정류장 전환 ---------- */
   function setBusMode(mode){
     state.busMode = mode;
@@ -4526,6 +5077,7 @@ input:focus, input:focus-visible{ outline:none; }
       nearLabelEl.textContent = old;
       refresh();
       loadNearbyStops(c);
+      loadNearbySubway(c);   /* v36: 주변 지하철역도 같은 좌표로 새로 조회 */
     }).catch(function(){
       state.busMode = 'stop';
       state.busNearby = null;
