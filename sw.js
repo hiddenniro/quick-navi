@@ -1,5 +1,5 @@
-// 모두의 이동 — 재방문 시 캐시로 즉시 열고, 새 버전은 뒤에서 조용히 받아 두는 서비스워커 (v50: stale-while-revalidate)
-var CACHE = 'quick-navi-v50';
+// 모두의 이동 — 재방문 시 캐시로 즉시 열고, 새 버전은 뒤에서 조용히 받아 두는 서비스워커 (v51: stale-while-revalidate)
+var CACHE = 'quick-navi-v51';
 var ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './og-image.png', './logo-title-light.png', './logo-title-light.webp', './logo-title-light-540.webp', './hero-illust.webp', './icons3d.webp'];
 
 self.addEventListener('install', function(e){

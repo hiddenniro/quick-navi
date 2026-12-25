@@ -765,6 +765,19 @@ input:focus, input:focus-visible{ outline:none; }
 }
 .near-chip:active{ transform:scale(.97); }
 .near-chip.is-on, .near-chip[aria-pressed="true"]{ background:#2563EB; border-color:#2563EB; color:#FFFFFF; font-weight:800; }
+/* v51: 칩 옆 작은 개수 — 종료 축제를 뺀 실제 노출 개수와 일치 */
+.near-chip-cnt{ margin-left:5px; font-size:12.5px; font-weight:700; letter-spacing:-.01em; opacity:.6; }
+.near-chip.is-on .near-chip-cnt{ opacity:.9; }
+.near-chip-cnt[hidden]{ display:none !important; }
+@media (max-width:389px){
+  #near-car-chips .near-chip{ padding:0 10px; font-size:13px; }
+  #near-car-chips .near-chip-cnt{ margin-left:3px; font-size:11.5px; }
+}
+@media (max-width:339px){
+  #near-car-chips{ gap:4px; }
+  #near-car-chips .near-chip{ padding:0 8px; font-size:12.5px; }
+  #near-car-chips .near-chip-cnt{ margin-left:2px; font-size:11px; }
+}
 .near-list{ display:flex; flex-direction:column; gap:8px; min-width:0; }
 .near-place{
   display:flex; align-items:center; gap:10px; width:100%; min-width:0; min-height:76px; padding:13px 14px 13px 16px;
@@ -1441,10 +1454,10 @@ body.share-fs-lock{ overflow:hidden !important; }
       <section id="near-car" class="near-box" aria-labelledby="near-car-title">
         <p id="near-car-title" class="sec-label near-label"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>내 근처 가볼 만한 곳</span><span id="near-car-src" class="near-src" hidden>수원시청 기준</span></p>
         <div id="near-car-chips" class="near-chips" role="group" aria-label="가볼 만한 곳 분류">
-          <button type="button" class="near-chip is-on" data-near-cat="all" aria-pressed="true">전체</button>
-          <button type="button" class="near-chip" data-near-cat="sight" aria-pressed="false">명소</button>
-          <button type="button" class="near-chip" data-near-cat="festival" aria-pressed="false">축제·행사</button>
-          <button type="button" class="near-chip" data-near-cat="culture" aria-pressed="false">문화시설</button>
+          <button type="button" class="near-chip is-on" data-near-cat="all" aria-pressed="true">전체<span class="near-chip-cnt" hidden></span></button>
+          <button type="button" class="near-chip" data-near-cat="sight" aria-pressed="false">명소<span class="near-chip-cnt" hidden></span></button>
+          <button type="button" class="near-chip" data-near-cat="festival" aria-pressed="false">축제·행사<span class="near-chip-cnt" hidden></span></button>
+          <button type="button" class="near-chip" data-near-cat="culture" aria-pressed="false">문화시설<span class="near-chip-cnt" hidden></span></button>
         </div>
         <div id="near-car-list" class="near-list"></div>
       </section>
@@ -7845,6 +7858,13 @@ body.share-fs-lock{ overflow:hidden !important; }
     if (t < it.start) return 'soon';
     return 'done';
   }
+  /* v51: 종료된 축제(end < 오늘) — 전체·축제·행사 목록 모두에서 숨김(진행 중·예정만 표시) */
+  function tourFestEnded(it){
+    if (!it || String(it.type || '') !== '15') return false;
+    var end = String(it.end || '');
+    if (!/^\d{8}$/.test(end)) return false;
+    return end < tourTodayYmd();
+  }
   function tourFestDates(it){
     if (!it || !it.start || !it.end) return '';
     var y1 = it.start.slice(0, 4), y2 = it.end.slice(0, 4);
@@ -7864,6 +7884,7 @@ body.share-fs-lock{ overflow:hidden !important; }
       if (!isFinite(lat) || !isFinite(lng)) return;
       var d = haversine(loc.lat, loc.lng, lat, lng);
       var type = String(x.type || '12');
+      if (tourFestEnded(x)) return;   /* v51: 종료(end < 오늘) 축제는 숨김 */
       out.push({
         id: String(x.id || ''), type: type,
         name: String(x.title || ''), title: String(x.title || ''),
@@ -7875,7 +7896,10 @@ body.share-fs-lock{ overflow:hidden !important; }
       });
     });
     out.sort(function(a, b){ return (a.dist === null ? 1e9 : a.dist) - (b.dist === null ? 1e9 : b.dist); });
-    return { district: j.district || '', region: j.region || '', counts: j.counts || {}, items: out };
+    /* v51: counts 도 숨긴 뒤 실제 노출 개수 기준으로 다시 셈 */
+    var counts = { sight: 0, festival: 0, culture: 0 };
+    out.forEach(function(x){ if (x.type === '12') counts.sight++; else if (x.type === '15') counts.festival++; else if (x.type === '14') counts.culture++; });
+    return { district: j.district || '', region: j.region || '', counts: counts, items: out };
   }
   function nearBuildTourCard(it, onClick){
     var b = mkEl('button', 'near-place tour-card');
@@ -7913,9 +7937,23 @@ body.share-fs-lock{ overflow:hidden !important; }
   }
 
   function nearPaintChips(){
+    var stc = nearState.car, dc = (stc.status === 'ok' && stc.data) ? stc.data : null;
+    var cnts = dc ? (dc.counts || {}) : null, tot = dc ? (dc.items || []).length : 0;
     $$('#near-car-chips .near-chip').forEach(function(b){
-      var on = b.getAttribute('data-near-cat') === nearState.car.cat;
+      var on = b.getAttribute('data-near-cat') === stc.cat;
       b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on));
+      var cntEl = b.querySelector('.near-chip-cnt');
+      if (cntEl){
+        if (cnts){
+          var c = b.getAttribute('data-near-cat');
+          var n = c === 'all' ? tot : (Number(cnts[c]) || 0);
+          cntEl.textContent = String(n); cntEl.hidden = false;
+          b.setAttribute('data-count', String(n));
+        } else {
+          cntEl.textContent = ''; cntEl.hidden = true;
+          b.removeAttribute('data-count');
+        }
+      }
     });
     $$('#near-walk-chips .near-chip').forEach(function(b){
       var on = b.getAttribute('data-walk-mode') === state.walkMode;
@@ -7942,6 +7980,7 @@ body.share-fs-lock{ overflow:hidden !important; }
   }
   function nearPaintCar(){
     var st = nearState.car, el = $('#near-car-list'), src = $('#near-car-src');
+    nearPaintChips();
     if (src){
       if (st.district && st.status !== 'error'){ src.hidden = false; src.textContent = st.district + (st.loc && st.loc.fb ? ' · 수원시청 기준' : ''); }
       else { src.hidden = true; src.textContent = ''; }
@@ -7957,8 +7996,8 @@ body.share-fs-lock{ overflow:hidden !important; }
     }
     var items = nearCarItems(st.cat);
     if (!items.length){
-      nearNote(el, st.district + (st.cat === 'festival' ? '에 등록된 축제·행사가 없어요.'
-        : st.cat === 'culture' ? '에서 문화시설을 찾지 못했어요.'
+      if (st.cat === 'festival'){ nearNote(el, '현재 진행 중이거나 예정된 축제가 없어요.'); return; }   /* v51: 종료 축제 숨김 후 0건 안내 */
+      nearNote(el, st.district + (st.cat === 'culture' ? '에서 문화시설을 찾지 못했어요.'
         : st.cat === 'sight' ? '에서 명소를 찾지 못했어요.' : '에서 가볼 만한 곳을 찾지 못했어요.'));
       return;
     }
