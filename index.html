@@ -197,12 +197,15 @@ input:focus, input:focus-visible{ outline:none; }
 #panel-bus > .route-grid .badge .ic{ width:17px; height:17px; }
 #panel-bus > .route-grid .app-name{ font-size:16px; line-height:1.15; }
 #panel-bus > .route-grid .app-sub{ font-size:12.5px; line-height:1.15; }
-#panel-bike > .sec-label.lr{ order:9; }
-#panel-bike > .route-grid{ order:10; }
+/* v42: 공유이동 탭 맨 위 실시간 지도 카드 → 공유자전거·킥보드 → 카셰어링·렌터카 (자전거 길찾기는 도보·자전거 탭으로 이동) */
+#panel-bike > .share-map-card{ order:10; }
 #panel-bike > .sec-label.lb{ order:11; }
 #panel-bike > .app-grid.bike-a{ order:12; }
 #panel-bike > .sec-label.lc{ order:13; }
 #panel-bike > .app-grid.bike-b{ order:14; }
+/* v42: 도보·자전거 탭 — 도보 길찾기 + 바로 열기 아래에 ‘자전거 내비’ 3버튼 */
+#panel-walk > .sec-label.lbike{ order:11; }
+#panel-walk > .route-grid.bike-dir{ order:12; }
 
 /* ---------- 내 위치 확인 (연회색 알약 · 오른쪽 은은한 회색 ↻) ---------- */
 .myloc{ position:relative; display:flex; flex-direction:column; gap:4px; }   /* v33: position:relative — 중앙 ⇅ 플로팅 버튼의 기준 */
@@ -284,6 +287,8 @@ input:focus, input:focus-visible{ outline:none; }
 /* v18: 공유이동 탭 아이콘은 자동차·자전거·킥보드 3종이 함께 들어가 27px에서는 뭉개져서 조금 크게(32px) */
 #tab-bike .tab-ic .ic{ width:32px; height:32px; }
 .tab-label{ line-height:1.2; }
+/* v42: ‘도보’ → ‘도보·자전거’ — 6글자여도 320~390px에서 한 줄 유지(이 탭 라벨만 살짝 작게) */
+#tab-walk .tab-label{ font-size:clamp(11px, 3.35vw, 13px); letter-spacing:-.05em; }
 .tab.is-active{ background:transparent; border-bottom-color:var(--teal); color:var(--teal); font-weight:800; box-shadow:none; }
 .tab.is-active .tab-ic{ background:transparent; color:var(--teal); box-shadow:none; }
 .tab:active .tab-ic{ transform:scale(.94); }
@@ -408,6 +413,7 @@ input:focus, input:focus-visible{ outline:none; }
 .order-item .order-ic .ic{ width:22px; height:22px; }
 /* v18: 순서 시트 미리보기의 공유이동(자동차·자전거·킥보드) 아이콘은 22px에서는 작아 조금 크게 */
 .order-item[data-key="bike"] .order-ic .ic{ width:26px; height:26px; }
+.order-item[data-key="walk"] .order-name{ font-size:13px; letter-spacing:-.05em; }
 .order-item .badge{ width:34px; height:34px; border-radius:10px; }
 .order-item .badge .ic{ width:19px; height:19px; }
 .order-name{ white-space:nowrap; line-height:1.2; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
@@ -641,11 +647,7 @@ input:focus, input:focus-visible{ outline:none; }
 /* v41(2): 공유이동(share) 탭에서는 검색 영역(출발지 바·⇅·도착지 검색창·음성/검색 버튼·후보·정렬)을 숨겨 앱 목록이 위로 올라옵니다.
    다른 탭(자동차·대중교통·도보)으로 돌아오면 showTab이 sheet.dataset.tab을 바꾸는 즉시 그대로 표시됩니다(JS·상태 변경 0). */
 .sheet[data-tab="bike"] > .myloc,
-.sheet[data-tab="bike"] > .sortbar,
-.sheet[data-tab="bike"] #bike-form,
-.sheet[data-tab="bike"] #bike-cands,
-.sheet[data-tab="bike"] #bike-status,
-.sheet[data-tab="bike"] #panel-bike > .cand-bar{ display:none !important; }
+.sheet[data-tab="bike"] > .sortbar{ display:none !important; }
 
 /* ---------- 섹션 라벨 · 복사 안내 ---------- */
 .sec-label{ margin:4px 4px -2px; display:flex; align-items:center; gap:8px; font-size:16px; font-weight:800; color:var(--text); letter-spacing:-.02em; word-break:keep-all; }
@@ -922,6 +924,63 @@ input:focus, input:focus-visible{ outline:none; }
   .tab-ic{ width:30px; height:30px; }
   .go{ padding:0 16px; font-size:16.5px; }
 }
+
+/* ---------- v42: 공유이동 실시간 지도 카드 · 필터 칩 · 핀 · 하단 상세 시트 ---------- */
+.share-map-card{ display:flex; flex-direction:column; gap:8px; min-width:0; }
+.share-map-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 2px; min-width:0; }
+.share-map-title{ flex:1 1 auto; min-width:0; margin:0; display:flex; align-items:center; gap:6px; font-size:16px; font-weight:800; color:var(--text); letter-spacing:-.02em; white-space:nowrap; }
+.share-map-live{ flex:none; width:8px; height:8px; border-radius:50%; background:#12B76A; box-shadow:0 0 0 3px rgba(18,183,106,.18); }
+.share-map-center{ min-width:0; overflow:hidden; text-overflow:ellipsis; font-size:12.5px; font-weight:700; color:var(--muted); letter-spacing:-.01em; }
+.share-map-recenter{ flex:none; display:inline-flex; align-items:center; gap:4px; min-height:34px; padding:0 11px; border-radius:999px; border:1px solid var(--line); background:var(--chip); color:var(--muted); font-family:inherit; font-size:13.5px; font-weight:700; letter-spacing:-.02em; cursor:pointer; }
+.share-map-recenter .ic{ width:16px; height:16px; }
+.share-map-recenter:active{ background:var(--field); }
+.share-map{ position:relative; width:100%; height:260px; border-radius:18px; overflow:hidden; background:var(--field); z-index:0; }
+.share-map-fallback{ display:flex; align-items:center; justify-content:center; height:100%; padding:0 18px; text-align:center; font-size:14px; font-weight:600; color:var(--sub); line-height:1.5; word-break:keep-all; }
+.share-chips{ display:flex; align-items:center; gap:6px; overflow-x:auto; overflow-y:hidden; padding:1px 0; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.share-chips::-webkit-scrollbar{ display:none; }
+.share-chip{ flex:none; display:inline-flex; align-items:center; justify-content:center; min-height:36px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:var(--chip); color:var(--text); font-family:inherit; font-size:14px; font-weight:700; letter-spacing:-.02em; line-height:1; white-space:nowrap; cursor:pointer; transition:background .12s ease, color .12s ease, border-color .12s ease; }
+.share-chip:active{ transform:scale(.97); }
+.share-chip[aria-pressed="true"]{ background:#2563EB; border-color:#2563EB; color:#FFFFFF; font-weight:800; }
+.share-map-status{ margin:0 4px; font-size:13.5px; font-weight:600; color:var(--sub); line-height:1.4; letter-spacing:-.01em; word-break:keep-all; }
+.share-map-status.is-warn{ color:var(--warn); }
+.share-map-note{ margin:-2px 4px 0; font-size:11.5px; font-weight:500; color:#9CA3AF; line-height:1.4; word-break:keep-all; }
+@media (max-width:359px){
+  .share-map-title{ font-size:15px; }
+  .share-map-center{ font-size:11.5px; }
+  .share-map-recenter{ font-size:12.5px; padding:0 9px; }
+  .share-chip{ font-size:13.5px; padding:0 12px; }
+  .share-map-status{ font-size:12.5px; }
+}
+/* 핀(CustomOverlay) */
+.share-here{ width:16px; height:16px; border-radius:50%; background:#2563EB; border:3px solid #FFFFFF; box-shadow:0 0 0 4px rgba(37,99,235,.22); box-sizing:border-box; }
+.share-pin{ display:inline-flex; align-items:center; gap:4px; height:27px; padding:0 8px 0 6px; border-radius:999px; border:1.5px solid #FFFFFF; background:#2563EB; color:#FFFFFF; font-family:inherit; font-size:11.5px; font-weight:800; letter-spacing:-.02em; line-height:1; white-space:nowrap; box-shadow:0 2px 6px rgba(17,24,39,.22); cursor:pointer; }
+.share-pin.is-bike{ background:#16A34A; width:30px; height:30px; padding:0; justify-content:center; border-radius:999px; font-size:12px; }
+.share-pin.is-selected{ box-shadow:0 0 0 3px rgba(37,99,235,.35), 0 2px 6px rgba(17,24,39,.22); }
+.share-pin.is-bike.is-selected{ box-shadow:0 0 0 3px rgba(22,163,74,.35), 0 2px 6px rgba(17,24,39,.22); }
+.share-pin-ic{ font-size:11px; line-height:1; }
+/* 하단 미니 시트 */
+.share-sheet{ position:fixed; left:0; right:0; bottom:0; z-index:130; display:flex; justify-content:center; padding:0 10px calc(10px + env(safe-area-inset-bottom)); pointer-events:none; }
+.share-sheet[hidden]{ display:none !important; }
+.share-sheet-in{ pointer-events:auto; width:100%; max-width:500px; max-height:70vh; overflow-y:auto; background:var(--sheet); border-radius:20px; border:1px solid var(--line); box-shadow:0 -8px 28px rgba(17,24,39,.18); padding:14px 14px 12px; display:flex; flex-direction:column; gap:8px; }
+.share-sheet-head{ display:flex; align-items:center; gap:8px; min-width:0; }
+.share-badge{ flex:none; display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; font-size:12px; font-weight:800; letter-spacing:-.02em; color:#FFFFFF; background:#2563EB; }
+.share-badge.is-bike{ background:#16A34A; }
+.share-badge.is-greencar{ background:#6B7280; }
+.share-sheet-title{ flex:1 1 auto; min-width:0; margin:0; font-size:17px; font-weight:800; color:var(--text); letter-spacing:-.02em; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.share-sheet-close{ flex:none; width:36px; height:36px; border-radius:50%; border:0; background:var(--field); color:var(--muted); font-family:inherit; font-size:15px; font-weight:800; cursor:pointer; }
+.share-sheet-sub{ margin:0; font-size:13.5px; font-weight:600; color:var(--sub); line-height:1.4; word-break:keep-all; }
+.share-sheet-body{ display:flex; flex-direction:column; gap:6px; }
+.share-kv{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14.5px; font-weight:800; color:var(--text); }
+.share-kv .k{ flex:none; color:var(--muted); font-weight:600; font-size:13.5px; }
+.share-kv .v{ min-width:0; text-align:right; }
+.share-cars{ display:flex; flex-direction:column; gap:4px; }
+.share-car{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 9px; border-radius:10px; background:var(--field); font-size:13.5px; font-weight:700; color:var(--text); line-height:1.3; }
+.share-car .n{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.share-car .p{ flex:none; font-weight:800; }
+.share-sheet-actions{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:2px; }
+.share-sheet-btn{ display:inline-flex; align-items:center; justify-content:center; min-height:46px; border-radius:14px; border:0; background:var(--field); color:var(--text); font-family:inherit; font-size:15.5px; font-weight:800; letter-spacing:-.02em; text-decoration:none; cursor:pointer; }
+.share-sheet-btn.primary{ background:#2563EB; color:#FFFFFF; }
+.share-sheet-btn[hidden]{ display:none !important; }
 </style>
 </head>
 <body>
@@ -994,7 +1053,7 @@ input:focus, input:focus-visible{ outline:none; }
       </button>
       <button id="tab-walk" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-walk">
         <span class="tab-ic"><svg class="ic" aria-hidden="true"><use href="#i-walk"/></svg></span>
-        <span class="tab-label">도보</span>
+        <span class="tab-label">도보·자전거</span>
       </button>
       <button id="tab-bike" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-bike">
         <span class="tab-ic"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg></span>
@@ -1093,6 +1152,13 @@ input:focus, input:focus-visible{ outline:none; }
           <button class="ao-btn" type="button" data-ao-app="kakao" aria-pressed="false" aria-label="카카오맵으로 바로 열기">카카오</button>
         </span>
       </div>
+      <!-- v42: ‘자전거 길찾기’ → ‘자전거 내비’ — 도보 탭 아래쪽으로 이동 (검색어·출발지·도착지 좌표 그대로 연동) -->
+      <p class="sec-label lbike"><svg class="ic" aria-hidden="true"><use href="#i-bike"/></svg><span>자전거 내비</span></p>
+      <div class="route-grid bike-dir" aria-label="자전거 내비">
+        <a class="app naver" data-bike-dir="naver" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-n"/></svg></span><span class="app-txt"><span class="app-name">네이버지도</span><span class="app-sub">자전거 길찾기</span></span></a>
+        <a class="app kakao" data-bike-dir="kakao" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">카카오맵</span><span class="app-sub">자전거 길찾기</span></span></a>
+        <a class="app google" data-bike-dir="google" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">구글맵</span><span class="app-sub">해외 길찾기</span></span></a>
+      </div>
     </section>
 
     <section id="panel-bus" class="panel" role="tabpanel" aria-labelledby="tab-bus" hidden>
@@ -1141,19 +1207,21 @@ input:focus, input:focus-visible{ outline:none; }
     </section>
 
     <section id="panel-bike" class="panel" role="tabpanel" aria-labelledby="tab-bike" hidden>
-      <p class="sec-label lr"><svg class="ic" aria-hidden="true"><use href="#i-bike"/></svg><span>자전거 길찾기</span></p>
-      <form id="bike-form" class="search-form" autocomplete="off" novalidate>
-        <span class="search-ic" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span>
-        <input id="bike-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="도착지" aria-label="자전거 목적지">
-        <button class="mic-btn" type="button" data-mic="bike" aria-label="음성으로 검색" hidden><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><span class="mic-txt" aria-hidden="true">음성</span></button>
-        <button class="go" type="submit">검색</button>
-      </form>
-      <div id="bike-cands" class="cands" hidden></div>
-      <p id="bike-status" class="status is-empty" aria-live="polite"></p>
-      <div class="route-grid">
-        <a class="app naver" data-bike="naver" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-n"/></svg></span><span class="app-txt"><span class="app-name">네이버지도</span><span class="app-sub">자전거 길찾기</span></span></a>
-        <a class="app kakao" data-bike="kakao" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">카카오맵</span><span class="app-sub">자전거 길찾기</span></span></a>
-        <a class="app google" data-bike="google" href="#"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="app-txt"><span class="app-name">구글맵</span><span class="app-sub">해외 길찾기</span></span></a>
+      <!-- v42: 실시간 공유이동 지도 — 카카오 지도 JS SDK(무료·키 없음) · ‘공유이동’ 탭을 열 때만 지연 초기화 -->
+      <div id="share-map-card" class="share-map-card" aria-label="실시간 공유이동 지도">
+        <div class="share-map-head">
+          <p class="share-map-title"><span class="share-map-live" aria-hidden="true"></span><span>실시간 공유이동</span><span id="share-map-center" class="share-map-center"></span></p>
+          <button id="share-map-recenter" class="share-map-recenter" type="button" aria-label="내 위치로 지도 옮기기"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><span>내 위치</span></button>
+        </div>
+        <div id="share-map" class="share-map" role="application" aria-label="주변 공유이동 지도"></div>
+        <div class="share-chips" role="group" aria-label="공유이동 업체 필터">
+          <button class="share-chip is-on" type="button" data-share-filter="all" aria-pressed="true">전체</button>
+          <button class="share-chip" type="button" data-share-filter="socar" aria-pressed="false">쏘카</button>
+          <button class="share-chip" type="button" data-share-filter="bike" aria-pressed="false">따릉이</button>
+          <button class="share-chip" type="button" data-share-filter="greencar" aria-pressed="false">그린카</button>
+        </div>
+        <p id="share-map-status" class="share-map-status" aria-live="polite">공유이동 탭을 열면 주변 정보를 불러와요</p>
+        <p class="share-map-note">※ 빔·스윙·씽씽·투루카 등 미공개 업체는 아래 앱에서 바로 확인하세요.</p>
       </div>
       <p class="sec-label lb"><svg class="ic" aria-hidden="true"><use href="#i-scooter"/></svg><span>공유자전거 · 전동킥보드</span><button id="bike-order-btn" class="sec-order-btn" type="button" aria-haspopup="dialog" aria-controls="tab-order-modal"><span aria-hidden="true">⇄</span> 순서</button></p>
       <div class="app-grid cols3 bike-a">
@@ -1191,6 +1259,22 @@ input:focus, input:focus-visible{ outline:none; }
   </main>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<!-- v42: 공유이동 핀 상세 — 하단 미니 시트 -->
+<div id="share-sheet" class="share-sheet" role="dialog" aria-modal="false" aria-labelledby="share-sheet-title" hidden>
+  <div class="share-sheet-in">
+    <div class="share-sheet-head">
+      <span id="share-sheet-badge" class="share-badge">쏘카</span>
+      <p id="share-sheet-title" class="share-sheet-title"></p>
+      <button id="share-sheet-close" class="share-sheet-close" type="button" aria-label="상세 닫기">✕</button>
+    </div>
+    <p id="share-sheet-sub" class="share-sheet-sub"></p>
+    <div id="share-sheet-body" class="share-sheet-body"></div>
+    <div class="share-sheet-actions">
+      <a id="share-sheet-reserve" class="share-sheet-btn primary" href="#" target="_blank" rel="noopener">예약</a>
+      <a id="share-sheet-go" class="share-sheet-btn" href="#">길찾기</a>
+    </div>
+  </div>
+</div>
 <div id="install-modal" class="install-modal" role="dialog" aria-modal="true" aria-labelledby="install-title" hidden>
   <div class="install-sheet">
     <p id="install-title" class="install-title">홈 화면에 추가</p>
@@ -2293,6 +2377,9 @@ input:focus, input:focus-visible{ outline:none; }
     /* v39: 1초 카운트다운·대기 중인 미리 조회는 대중교통 탭을 볼 때만 돌고, 탭을 옮기면 즉시 멈춥니다 */
     if (which === 'bus'){ countdownSchedule(); resumeBusPrefetch(); }
     else countdownPause();
+    /* v42: 공유이동 탭을 열 때만 지도를 지연 초기화(다른 탭 초기 로딩 지연 0ms) · 다른 탭으로 가면 핀 상세 시트 닫기 */
+    if (which === 'bike') shareShowTab();
+    else shareCloseSheet();
   }
   Object.keys(tabs).forEach(function(k){
     tabs[k].addEventListener('click', function(){ showTab(k); });
@@ -2306,7 +2393,7 @@ input:focus, input:focus-visible{ outline:none; }
       def: ['car', 'bus', 'walk', 'bike'],
       items: {
         car: { label: '자동차', icon: '#i-car' }, bus: { label: '대중교통', icon: '#i-bus' },
-        walk: { label: '도보', icon: '#i-walk' }, bike: { label: '공유이동', icon: '#i-share' }
+        walk: { label: '도보·자전거', icon: '#i-walk' }, bike: { label: '공유이동', icon: '#i-share' }
       }
     },
     bike: {
@@ -2768,19 +2855,18 @@ input:focus, input:focus-visible{ outline:none; }
   var walkForm = $('#walk-form'), walkQ = $('#walk-q'), walkStatus = $('#walk-status');
   var busForm = $('#bus-form'), busQ = $('#bus-q'), busStatus = $('#bus-status'), nearbyBtn = $('#btn-nearby');
   var busModeRoute = $('#bus-mode-route'), busModeStop = $('#bus-mode-stop');
-  var bikeForm = $('#bike-form'), bikeQ = $('#bike-q'), bikeStatus = $('#bike-status');
   var mylocBar = $('#myloc-bar'), originQ = $('#origin-q'), originClear = $('#btn-origin-clear'), originBadge = $('#myloc-badge'), mylocIc = $('#myloc-ic'), swapBtn = $('#btn-swap'), mylocRefresh = $('#btn-myloc-refresh'), mylocHint = $('#myloc-hint');
   var toastEl = $('#toast');
   var sortbarEl = $('#sortbar'), sortAccBtn = $('#sort-acc'), sortDistBtn = $('#sort-dist');
   var sortMode = SORT_DEFAULT;
-  var candEls = { car: $('#car-cands'), walk: $('#walk-cands'), bus: $('#bus-cands'), bike: $('#bike-cands') };
-  var inputs = [navQ, walkQ, bikeQ, busQ];
+  var candEls = { car: $('#car-cands'), walk: $('#walk-cands'), bus: $('#bus-cands') };
+  var inputs = [navQ, walkQ, busQ];
 
-  var navEls = {}, walkEls = {}, busEls = {}, bikeEls = {}, bikeAppEls = {}, transitAppEls = {}, carAppEls = {};
+  var navEls = {}, walkEls = {}, busEls = {}, bikeDirEls = {}, bikeAppEls = {}, transitAppEls = {}, carAppEls = {};
   $$('[data-nav]').forEach(function(a){ navEls[a.dataset.nav] = a; });
   $$('[data-walk]').forEach(function(a){ walkEls[a.dataset.walk] = a; });
   $$('[data-bus]').forEach(function(a){ busEls[a.dataset.bus] = a; });
-  $$('[data-bike]').forEach(function(a){ bikeEls[a.dataset.bike] = a; });
+  $$('[data-bike-dir]').forEach(function(a){ bikeDirEls[a.dataset.bikeDir] = a; });
   $$('[data-bike-app]').forEach(function(a){ bikeAppEls[a.dataset.bikeApp] = a; });
   $$('[data-car-app]').forEach(function(a){ carAppEls[a.dataset.carApp] = a; });
   $$('[data-transit-app]').forEach(function(a){ transitAppEls[a.dataset.transitApp] = a; });
@@ -2940,21 +3026,6 @@ input:focus, input:focus-visible{ outline:none; }
       return { text: '', empty: true };
     }
 
-    if (tab === 'bike'){
-      if (!q) return { text: '', empty: true };
-      var bp = placeFor(q);
-      if (bp){
-        if (bp.status === 'pending') return { text: '📍 위치를 찾는 중…', empty: false };
-        if (bp.status === 'far') return { text: FAR_MSG, empty: false, warn: true };
-        if (bp.status === 'ok'){
-          if (candBarShown('bike')) return { text: '', empty: true };
-          return { text: '📍 ' + bp.label + (bp.results && bp.results.length > 1 ? ' · 후보 ' + bp.results.length + '개' : ''), empty: false };
-        }
-        return { text: '‘' + q + '’ 못 찾음 · 앱에서 직접 검색', empty: false };
-      }
-      return { text: '', empty: true };
-    }
-
     if (!q) return { text: '', empty: true };
     var pl = placeFor(q);
     if (pl){
@@ -2978,7 +3049,6 @@ input:focus, input:focus-visible{ outline:none; }
   function refreshStatuses(){
     paintStatus(navStatus, statusInfo('car'));
     paintStatus(walkStatus, statusInfo('walk'));
-    paintStatus(bikeStatus, statusInfo('bike'));
     paintStatus(busStatus, statusInfo('bus'));
   }
 
@@ -3108,7 +3178,7 @@ input:focus, input:focus-visible{ outline:none; }
     setLinks(navEls, q ? carLinks(q, place) : null);
     setLinks(qfNavEls, q ? carLinks(q, place) : null);   // v17: ★ 자주 쓰는 메뉴에 고정된 길찾기 버튼
     setLinks(walkEls, q ? walkLinks(q, place) : null);
-    setLinks(bikeEls, q ? bikeLinks(q, place) : null);
+    setLinks(bikeDirEls, q ? bikeLinks(q, place) : null);
 
     if (state.busMode === 'stop'){
       var sl = state.busNearby ? stopLinks('', state.busNearby) : (q ? stopLinks(q, null) : null);
@@ -3270,7 +3340,7 @@ input:focus, input:focus-visible{ outline:none; }
       state.placePromise = null;
       state.busNearby = null;
       candsExpanded = false;
-      notices = { car: '', walk: '', bus: '', bike: '' };
+      notices = { car: '', walk: '', bus: '' };
       /* v12: 검색어가 바뀌면 키워드 정류장 목록만 비웁니다 — 자동으로 띄운 주변 정류장 목록은 유지 */
       if (busLive.mode === 'keyword'){ resetBusLive('', ''); renderBusLive(); }
     }
@@ -3299,8 +3369,7 @@ input:focus, input:focus-visible{ outline:none; }
     { tab: 'origin', form: mylocBar, input: originQ },   // v32: 출발지 입력 — #myloc-bar 바로 아래 드롭다운
     { tab: 'car', form: navForm, input: navQ },
     { tab: 'walk', form: walkForm, input: walkQ },
-    { tab: 'bus', form: busForm, input: busQ },
-    { tab: 'bike', form: bikeForm, input: bikeQ }
+    { tab: 'bus', form: busForm, input: busQ }
   ];
   function acTabOfInput(inp){
     for (var i = 0; i < AC_TAB_DEFS.length; i++){ if (AC_TAB_DEFS[i].input === inp) return AC_TAB_DEFS[i].tab; }
@@ -3467,7 +3536,7 @@ input:focus, input:focus-visible{ outline:none; }
     state.placePromise = null;
     state.busNearby = null;
     candsExpanded = false;
-    notices = { car: '', walk: '', bus: '', bike: '' };
+    notices = { car: '', walk: '', bus: '' };
     if (busLive.mode === 'keyword'){ resetBusLive('', ''); renderBusLive(); }
     var loc = searchLoc();
     var tag = locTagOf(loc);
@@ -3507,7 +3576,7 @@ input:focus, input:focus-visible{ outline:none; }
       refreshStatuses();
       return;
     }
-    var tab = inp === navQ ? 'car' : (inp === walkQ ? 'walk' : (inp === bikeQ ? 'bike' : 'bus'));
+    var tab = inp === navQ ? 'car' : (inp === walkQ ? 'walk' : 'bus');
     setQuery(q);
     inp.blur();
     var p = startLookup(q);
@@ -3528,7 +3597,6 @@ input:focus, input:focus-visible{ outline:none; }
 
   navForm.addEventListener('submit', function(e){ e.preventDefault(); submitQuery(navQ); });
   walkForm.addEventListener('submit', function(e){ e.preventDefault(); submitQuery(walkQ); });
-  bikeForm.addEventListener('submit', function(e){ e.preventDefault(); submitQuery(bikeQ); });
   busForm.addEventListener('submit', function(e){
     e.preventDefault();
     acClose();
@@ -3571,7 +3639,7 @@ input:focus, input:focus-visible{ outline:none; }
   function mapClick(tab, els, key, linksFn, e){
     var el = els[key];
     var q = state.q;
-    var inp = tab === 'car' ? navQ : (tab === 'walk' ? walkQ : (tab === 'bike' ? bikeQ : busQ));
+    var inp = tab === 'car' ? navQ : (tab === 'walk' ? walkQ : busQ);
 
     if (!q){
       if (tab === 'bus' && state.busMode === 'stop'){
@@ -3629,8 +3697,8 @@ input:focus, input:focus-visible{ outline:none; }
   Object.keys(walkEls).forEach(function(k){
     walkEls[k].addEventListener('click', function(e){ mapClick('walk', walkEls, k, walkLinks, e); });
   });
-  Object.keys(bikeEls).forEach(function(k){
-    bikeEls[k].addEventListener('click', function(e){ mapClick('bike', bikeEls, k, bikeLinks, e); });
+  Object.keys(bikeDirEls).forEach(function(k){
+    bikeDirEls[k].addEventListener('click', function(e){ mapClick('walk', bikeDirEls, k, bikeLinks, e); });
   });
   Object.keys(busEls).forEach(function(k){
     busEls[k].addEventListener('click', function(e){ mapClick('bus', busEls, k, transitLinks, e); });
@@ -3706,6 +3774,7 @@ input:focus, input:focus-visible{ outline:none; }
       gpsLoc = { name: text, lat: Number(coords.lat), lng: Number(coords.lng) };
     }
     paintMyloc();
+    try { shareOnLocationChange(); } catch(e){}
   }
   /* 출발지가 바뀌었을 때(자동완성 선택·스왑·내 위치 복귀): 거리 배지 재계산 + 링크·주변 정류장 갱신 */
   function applyOriginChange(){
@@ -3720,6 +3789,7 @@ input:focus, input:focus-visible{ outline:none; }
     paintMyloc();
     refresh();
     if (state.tab === 'bus' && !(state.busMode === 'stop' && state.q)) autoNearbyStops();
+    try { shareOnLocationChange(); } catch(e){}
   }
   function handleOriginPick(r){
     var name = String((r && r.name) || '').trim();
@@ -5800,13 +5870,13 @@ input:focus, input:focus-visible{ outline:none; }
   paintSortbar();
 
   /* ---------- v11 똑똑한 무료 규칙 음성 인식 (브라우저 내장 SpeechRecognition 결과를 한국어 의도 규칙으로 해석 · 0원) ---------- */
-  var VOICE_TAB_LABEL = { car: '자동차', bus: '대중교통', walk: '도보', bike: '공유이동' };
+  var VOICE_TAB_LABEL = { car: '자동차', bus: '대중교통', walk: '도보·자전거', bike: '공유이동' };
   var VOICE_SORT_RE = /^(가까운|근처|주변)$/;
   var VOICE_FILLER_RE = /^(가자|가고|가고싶어|싶어|갈래|길찾기|길찾아줘|찾아줘|찾아|보여줘|어디야|어디에|있어|타러|타고|타는|가줘|가세요|해줘|부탁해|부탁해요|좀|내|으로|로|까지|에서)$/;
   var VOICE_TAB_RES = [
     { tab: 'bus', re: /^(고속버스|시외버스|버스|지하철|전철|기차|ktx|srt|택시)(로|으로|를|을|는|은|타고|타러|타는|편|편으로|나|거나|쪽)?$/ },
-    { tab: 'walk', re: /^(걸어서|걸어|걸어가|도보|도보로|산책|산책으로|뚜벅이|뚜벅뚜벅)(으로|로)?$/ },
-    { tab: 'bike', re: /^(따릉이|자전거|킥보드|전동|전동킥보드|전기자전거|쏘카|그린카|투루카|렌트카|렌터카|카모아|공유)(로|으로|를|을|는|은|타고|타러|타는|편|편으로)?$/ },
+    { tab: 'walk', re: /^(걸어서|걸어|걸어가|도보|도보로|산책|산책으로|뚜벅이|뚜벅뚜벅|자전거|싸이클)(으로|로)?$/ },
+    { tab: 'bike', re: /^(따릉이|킥보드|전동|전동킥보드|전기자전거|쏘카|그린카|투루카|렌트카|렌터카|카모아|공유)(로|으로|를|을|는|은|타고|타러|타는|편|편으로)?$/ },
     { tab: 'car', re: /^(차로|차|차타고|차로가|차로가줘|자가용|자동차|승용차|운전|운전해서|내비|네비|드라이브)(로|으로|를|을|는|은|타고|편|편으로)?$/ }
   ];
   function voiceTabOf(tok){
@@ -5817,7 +5887,7 @@ input:focus, input:focus-visible{ outline:none; }
     return '';
   }
   /* 문장 예) "수원역 버스 타러 가자" → { tab:'bus', q:'수원역' } · "가까운 병원" → { wantDist:true, q:'병원' }
-            "강남역 차로" → { tab:'car', q:'강남역' } · "따릉이" → { tab:'bike', q:'' } (탭 전환만) */
+            "강남역 차로" → { tab:'car', q:'강남역' } · "따릉이" → { tab:'bike', q:'' } · "자전거" → { tab:'walk', q:'' } (탭 전환만) */
   function parseVoiceIntent(raw){
     var text = String(raw || '').replace(/\s+/g, ' ').trim();
     var out = { tab: '', q: '', wantDist: false, text: text };
@@ -5889,7 +5959,7 @@ input:focus, input:focus-visible{ outline:none; }
     micBtns.forEach(function(b){ b.setAttribute('aria-pressed', String(!!(on && b === btn))); });
   }
   function inputOfTab(tab){
-    return tab === 'car' ? navQ : (tab === 'walk' ? walkQ : (tab === 'bus' ? busQ : bikeQ));
+    return tab === 'car' ? navQ : (tab === 'walk' ? walkQ : (tab === 'bus' ? busQ : walkQ));
   }
   function startVoice(tab, btn){
     if (!SpeechRec) return;
@@ -6322,6 +6392,334 @@ input:focus, input:focus-visible{ outline:none; }
     pfAcClose();
   }, true);
   renderPlaceFavs();
+
+  /* ---------- v42: 공유이동 탭 실시간 지도 (카카오 지도 JS SDK · ‘공유이동’ 탭을 열 때만 지연 초기화) ----------
+     · 데이터: Worker /socar (쏘카 공개 무인증 MCP, 2분 캐시 · 지금부터 2시간 기준 요금)
+               Worker /bike  (서울 따릉이 실시간 대여소, 60초 캐시 · 서울 밖 좌표는 업스트림 호출 없이 inSeoul:false)
+     · 그린카(TAGO 15098557)는 공공데이터포털 활용신청 미승인 → 핀 0개 · 솔직 안내(가짜 핀 금지)
+     · 반경: 쏘카 2km · 따릉이 1.5km · 지도 중심: 내 위치(또는 커스텀 출발지) → 없으면 수원시청
+     · 검증용 전역: window.qnShare { inited, fail, filter, center, pins, counts, socar, bike, greencar, selected, fetches } */
+  var SHARE_DEFAULT_CENTER = { lat: 37.2635, lng: 127.0286, name: '수원시청' };
+  var SHARE_SOCAR_RADIUS = 2000;
+  var SHARE_BIKE_RADIUS = 1500;
+  var SHARE_MAX_PINS = 12;   // 업체별 지도 핀 최대 12곳(가까운 순) — 밀집 지역에서도 한눈에 보이게
+  var SHARE_LABEL = { socar: '쏘카', bike: '따릉이', greencar: '그린카' };
+  var shareMapEl = $('#share-map'), shareStatusEl = $('#share-map-status'), shareCenterEl = $('#share-map-center');
+  var shareChipEls = $$('.share-chip'), shareRecenterEl = $('#share-map-recenter');
+  var shareSheetEl = $('#share-sheet'), shareSheetBadge = $('#share-sheet-badge'), shareSheetTitle = $('#share-sheet-title'),
+      shareSheetSub = $('#share-sheet-sub'), shareSheetBody = $('#share-sheet-body'), shareSheetClose = $('#share-sheet-close'),
+      shareSheetReserve = $('#share-sheet-reserve'), shareSheetGo = $('#share-sheet-go');
+  var share = {
+    inited: false, fail: '', kakao: null, map: null, center: null, filter: 'all',
+    overlays: [], pins: [], counts: { socar: 0, bike: 0, greencar: 0 }, selected: null,
+    socar: { state: 'idle', data: null, locKey: '', error: '' },
+    bike: { state: 'idle', data: null, locKey: '', error: '' },
+    greencar: { state: 'unavailable', reason: 'public_api_not_approved' },
+    fetches: []
+  };
+  window.qnShare = share;
+
+  function shareLocKey(c){ return c.lat.toFixed(3) + ',' + c.lng.toFixed(3); }
+  function shareCenterNow(){
+    var loc = searchLoc();
+    if (loc){
+      return { lat: loc.lat, lng: loc.lng, gps: true, custom: !!(state.origin && state.origin.isCustom) };
+    }
+    return { lat: SHARE_DEFAULT_CENTER.lat, lng: SHARE_DEFAULT_CENTER.lng, gps: false, custom: false };
+  }
+  function shareCenterName(c){
+    if (!c) return '';
+    if (c.gps){
+      if (state.origin && state.origin.isCustom && state.origin.name) return String(state.origin.name).trim();
+      var n = String(gpsLoc.name || '').trim();
+      if (n){
+        var parts = n.split(/\s+/).filter(Boolean);
+        if (parts.length >= 2 && /특별시$|광역시$/.test(parts[0])) return parts[0].replace(/특별시$|광역시$/, '') + ' ' + parts[1];
+        if (parts.length >= 2 && /도$/.test(parts[0])) return parts[1] + ((parts[2] && /[구군]$/.test(parts[2])) ? ' ' + parts[2] : '');
+        return parts.length > 2 ? parts.slice(0, 2).join(' ') : n;
+      }
+      return '내 위치';
+    }
+    return SHARE_DEFAULT_CENTER.name;
+  }
+  function sharePaintCenter(){
+    if (shareCenterEl) shareCenterEl.textContent = shareCenterName(share.center || shareCenterNow()) + ' 기준';
+  }
+  function shareStatusInfo(){
+    var f = share.filter, nm = shareCenterName(share.center || shareCenterNow());
+    var s = share.socar, b = share.bike;
+    if (share.fail === 'sdk') return { text: '지도를 불러오지 못했어요 — 아래 앱 버튼에서 바로 확인하세요.', warn: true };
+    if (f === 'greencar') return { text: '그린카 차고지는 공공데이터포털 활용신청 승인 후 표시됩니다. (현재 미승인 · 가짜 핀 없음)', warn: true };
+    if (f === 'socar'){
+      if (s.state === 'error') return { text: '쏘카 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.', warn: true };
+      if (s.state !== 'ok' || !s.data) return { text: '쏘카 실시간 정보를 불러오는 중…' };
+      var zs = s.data.zones || [];
+      var sz = Math.min(zs.length, SHARE_MAX_PINS);
+      return { text: nm + ' 반경 2km · 쏘카 ' + zs.length + '곳' + (zs.length > SHARE_MAX_PINS ? ' 중 가까운 ' + sz + '곳 표시' : '') + (s.data.totalCars ? ' · 차량 ' + s.data.totalCars + '대' : '') + ' · 지금부터 2시간 기준 요금' };
+    }
+    if (f === 'bike'){
+      if (b.state === 'error') return { text: '따릉이 실시간 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.', warn: true };
+      if (b.state !== 'ok' || !b.data) return { text: '따릉이 실시간 대여소를 불러오는 중…' };
+      if (b.data.inSeoul === false) return { text: nm + '은(는) 서울이 아니라 따릉이 실시간 대여소가 없어요.' };
+      var st = b.data.stations || [];
+      if (!st.length) return { text: nm + ' 반경 1.5km 안에 따릉이 대여소가 없어요.' };
+      var bikes = 0; st.forEach(function(x){ bikes += (Number(x.bikes) || 0); });
+      var sb = Math.min(st.length, SHARE_MAX_PINS);
+      return { text: nm + ' 반경 1.5km · 따릉이 대여소 ' + st.length + '곳' + (st.length > SHARE_MAX_PINS ? ' 중 가까운 ' + sb + '곳 표시' : '') + ' · 남은 자전거 ' + bikes + '대' };
+    }
+    var parts = [];
+    if (s.state === 'error') parts.push('쏘카 불러오기 실패');
+    else if (s.state === 'ok' && s.data) parts.push('쏘카 ' + (s.data.zones || []).length + '곳' + ((s.data.zones || []).length > SHARE_MAX_PINS ? ' 중 ' + SHARE_MAX_PINS + '곳' : ''));
+    else parts.push('쏘카 확인 중…');
+    if (b.state === 'error') parts.push('따릉이 불러오기 실패');
+    else if (b.state === 'ok' && b.data) parts.push(b.data.inSeoul === false ? '따릉이는 서울만' : '따릉이 ' + (b.data.stations || []).length + '곳' + ((b.data.stations || []).length > SHARE_MAX_PINS ? ' 중 ' + SHARE_MAX_PINS + '곳' : ''));
+    else parts.push('따릉이 확인 중…');
+    return { text: nm + ' 기준 · ' + parts.join(' · ') };
+  }
+  function shareRenderStatus(){
+    if (!shareStatusEl) return;
+    var info = shareStatusInfo();
+    shareStatusEl.textContent = info.text;
+    shareStatusEl.classList.toggle('is-warn', !!info.warn);
+    sharePaintCenter();
+  }
+  function sharePinPrice(p){
+    if (!isFinite(p) || p <= 0) return '';
+    if (p >= 10000){ var w = p / 10000; return (w >= 10 ? Math.round(w) : w.toFixed(1)) + '만'; }
+    return Math.round(p).toLocaleString('ko-KR') + '원';
+  }
+  function sharePinEl(kind, item){
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'share-pin' + (kind === 'bike' ? ' is-bike' : '');
+    btn.setAttribute('data-share-pin', kind + ':' + item.id);
+    if (kind === 'socar'){
+      btn.textContent = '쏘 ' + (item.minPrice ? sharePinPrice(item.minPrice) : '쏘카');
+      btn.setAttribute('aria-label', '쏘카 ' + item.name + ' · ' + (item.minPrice ? Number(item.minPrice).toLocaleString('ko-KR') + '원' : '요금 정보 없음'));
+    } else {
+      btn.textContent = String(Number(item.bikes) || 0);
+      btn.setAttribute('aria-label', '따릉이 ' + item.name + ' · 남은 자전거 ' + (Number(item.bikes) || 0) + '대');
+    }
+    return btn;
+  }
+  function sharePaintSelected(){
+    $$('.share-pin').forEach(function(el){
+      var on = !!(share.selected && el.getAttribute('data-share-pin') === (share.selected.kind + ':' + share.selected.id));
+      el.classList.toggle('is-selected', on);
+    });
+  }
+  function shareRender(){
+    if (!share.map || !share.kakao){ shareRenderStatus(); return; }
+    var k = share.kakao;
+    share.overlays.forEach(function(o){ try { o.setMap(null); } catch(e){} });
+    share.overlays = []; share.pins = [];
+    var c = share.center || shareCenterNow();
+    var hereEl = mkEl('div', 'share-here'); hereEl.setAttribute('aria-hidden', 'true');
+    var hereOv = new k.CustomOverlay({ position: new k.LatLng(c.lat, c.lng), content: hereEl, xAnchor: 0.5, yAnchor: 0.5, zIndex: 2 });
+    hereOv.setMap(share.map); share.overlays.push(hereOv);
+    var counts = { socar: 0, bike: 0, greencar: 0 };
+    var bounds = new k.LatLngBounds();
+    bounds.extend(new k.LatLng(c.lat, c.lng));
+    var any = false;
+    function addPin(kind, item, zIndex){
+      var la = Number(item.lat), ln = Number(item.lng);
+      if (!isFinite(la) || !isFinite(ln)) return;
+      var el = sharePinEl(kind, item);
+      el.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); shareOpenPin(kind, item); });
+      var ov = new k.CustomOverlay({ position: new k.LatLng(la, ln), content: el, xAnchor: 0.5, yAnchor: 1, zIndex: zIndex });
+      ov.setMap(share.map); share.overlays.push(ov);
+      counts[kind]++; any = true;
+      bounds.extend(new k.LatLng(la, ln));
+      share.pins.push({ kind: kind, id: item.id, name: item.name, lat: la, lng: ln, distanceMeters: item.distanceMeters });
+    }
+    if ((share.filter === 'all' || share.filter === 'socar') && share.socar.data && share.socar.data.zones){
+      share.socar.data.zones.slice(0, SHARE_MAX_PINS).forEach(function(z, i){ addPin('socar', z, 3 + i); });
+    }
+    if ((share.filter === 'all' || share.filter === 'bike') && share.bike.data && share.bike.data.stations){
+      share.bike.data.stations.slice(0, SHARE_MAX_PINS).forEach(function(st, i){ addPin('bike', st, 3 + i); });
+    }
+    share.counts = counts;
+    try {
+      if (any) share.map.setBounds(bounds, 30, 30, 30, 30);
+      else share.map.setCenter(new k.LatLng(c.lat, c.lng));
+    } catch(e){}
+    sharePaintSelected();
+    shareRenderStatus();
+  }
+  function shareKv(k, v){
+    var row = mkEl('div', 'share-kv');
+    row.appendChild(mkEl('span', 'k', k));
+    row.appendChild(mkEl('span', 'v', v));
+    return row;
+  }
+  function shareOpenPin(kind, item){
+    if (!item) return;
+    share.selected = { kind: kind, id: item.id };
+    sharePaintSelected();
+    if (!shareSheetEl) return;
+    shareSheetBadge.className = 'share-badge' + (kind === 'bike' ? ' is-bike' : '');
+    shareSheetBadge.textContent = SHARE_LABEL[kind] || kind;
+    shareSheetTitle.textContent = item.name || '';
+    shareSheetBody.innerHTML = '';
+    var dist = fmtDist(item.distanceMeters);
+    if (kind === 'socar'){
+      var hours = (share.socar.data && share.socar.data.hours) || 2;
+      shareSheetSub.textContent = (item.address ? item.address + ' · ' : '') + (dist ? dist + ' · ' : '') + '지금부터 ' + hours + '시간 기준 요금';
+      shareSheetBody.appendChild(shareKv('남은 차량', (Number(item.carCount) || 0) + '대' + (item.minPrice ? ' · 최저 ' + Number(item.minPrice).toLocaleString('ko-KR') + '원' : '')));
+      if (item.cars && item.cars.length){
+        var box = mkEl('div', 'share-cars');
+        item.cars.slice(0, 3).forEach(function(car){
+          var row = mkEl('div', 'share-car');
+          row.appendChild(mkEl('span', 'n', car.name + (car.fuel ? ' · ' + car.fuel : '') + (car.seats ? ' · ' + car.seats + '인승' : '')));
+          row.appendChild(mkEl('span', 'p', car.priceLabel || (car.price ? Number(car.price).toLocaleString('ko-KR') + '원' : '요금 문의')));
+          box.appendChild(row);
+        });
+        shareSheetBody.appendChild(box);
+      }
+      var cheapest = (item.cars || []).filter(function(c){ return c.reserveUrl; })[0];
+      if (shareSheetReserve){
+        if (cheapest){
+          shareSheetReserve.href = cheapest.reserveUrl;
+          shareSheetReserve.setAttribute('target', '_blank');
+          shareSheetReserve.textContent = '쏘카 예약';
+          shareSheetReserve.hidden = false;
+        } else {
+          shareSheetReserve.hidden = true;
+        }
+      }
+    } else if (kind === 'bike'){
+      shareSheetSub.textContent = '서울 공공자전거' + (dist ? ' · ' + dist : '');
+      var bikes = Number(item.bikes) || 0, racks = Number(item.racks) || 0;
+      shareSheetBody.appendChild(shareKv('남은 자전거', bikes + '대'));
+      shareSheetBody.appendChild(shareKv('거치대', racks + '대' + ((racks - bikes) > 0 ? ' · 빈 자리 ' + (racks - bikes) + '개' : '')));
+      if (shareSheetReserve){
+        shareSheetReserve.href = appIntent('com.dki.spb_android', 'bikeseoul');
+        shareSheetReserve.removeAttribute('target');
+        shareSheetReserve.textContent = '따릉이에서 대여';
+        shareSheetReserve.hidden = false;
+      }
+    }
+    var links = walkLinks(item.name || '', { lat: Number(item.lat), lng: Number(item.lng) });
+    if (shareSheetGo){
+      shareSheetGo.href = (links && links.naver) || '#';
+      shareSheetGo.removeAttribute('target');
+      shareSheetGo.textContent = '길찾기';
+    }
+    shareSheetEl.hidden = false;
+  }
+  function shareCloseSheet(){
+    if (shareSheetEl) shareSheetEl.hidden = true;
+    share.selected = null;
+    sharePaintSelected();
+  }
+  function shareSetFilter(f){
+    if (['all', 'socar', 'bike', 'greencar'].indexOf(f) === -1) return;
+    share.filter = f;
+    shareChipEls.forEach(function(btn){
+      var on = btn.getAttribute('data-share-filter') === f;
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+    shareCloseSheet();
+    shareRender();
+  }
+  function shareFetch(kind, c, key){
+    var st = share[kind];
+    st.state = 'loading'; st.error = ''; st.locKey = key;
+    var radius = kind === 'socar' ? SHARE_SOCAR_RADIUS : SHARE_BIKE_RADIUS;
+    var url = BUS_API + '/' + kind + '?lat=' + c.lat.toFixed(4) + '&lng=' + c.lng.toFixed(4) + '&radius=' + radius;
+    share.fetches.push({ kind: kind, key: key, url: url });
+    shareRenderStatus();
+    fetch(url, { headers: { 'Accept': 'application/json' } }).then(function(r){
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function(j){
+      if (!j || j.ok !== true) throw new Error('bad');
+      if (shareLocKey(share.center || shareCenterNow()) !== key) return;
+      st.data = j; st.state = 'ok'; st.locKey = key;
+      shareRender();
+    }).catch(function(){
+      if (shareLocKey(share.center || shareCenterNow()) !== key) return;
+      st.state = 'error'; st.data = null; st.locKey = key; st.error = 'error';
+      shareRender();
+    });
+  }
+  function shareLoad(){
+    if (!share.map) return;
+    var c = share.center || shareCenterNow();
+    var key = shareLocKey(c);
+    ['socar', 'bike'].forEach(function(kind){
+      var st = share[kind];
+      if (st.locKey === key && (st.state === 'ok' || st.state === 'loading')) return;
+      shareFetch(kind, c, key);
+    });
+    shareRender();
+  }
+  function shareSetCenter(c){
+    share.center = c;
+    sharePaintCenter();
+    if (share.map && share.kakao){ try { share.map.setCenter(new share.kakao.LatLng(c.lat, c.lng)); } catch(e){} }
+    if (share.inited) shareLoad();
+    shareRenderStatus();
+  }
+  function shareOnLocationChange(){
+    if (!share.inited) return;
+    var c = shareCenterNow();
+    var cur = share.center;
+    if (!cur){ shareSetCenter(c); return; }
+    if (shareLocKey(cur) !== shareLocKey(c)){ shareSetCenter(c); return; }
+    share.center = c;
+    shareRenderStatus();
+  }
+  function ensureShareMap(){
+    if (share.inited){ shareShowTab(); return; }
+    share.inited = true;
+    share.center = shareCenterNow();
+    shareRenderStatus();
+    kakaoSdkReady().then(function(ok){
+      if (!ok){
+        share.fail = 'sdk';
+        if (shareMapEl) shareMapEl.innerHTML = '<div class="share-map-fallback">지도를 불러오지 못했어요.<br>아래 앱 버튼에서 바로 확인하세요.</div>';
+        shareRenderStatus();
+        return;
+      }
+      try {
+        share.kakao = window.kakao.maps;
+        var k = share.kakao, c = share.center || shareCenterNow();
+        if (!shareMapEl) return;
+        share.map = new k.Map(shareMapEl, { center: new k.LatLng(c.lat, c.lng), level: 6, draggable: true, scrollwheel: false });
+        shareLoad();
+      } catch(e){
+        share.fail = 'map';
+        if (shareMapEl) shareMapEl.innerHTML = '<div class="share-map-fallback">지도를 표시하지 못했어요.</div>';
+        shareRenderStatus();
+      }
+    });
+  }
+  function shareShowTab(){
+    if (!share.inited){ ensureShareMap(); return; }
+    if (share.map){ try { share.map.relayout(); } catch(e){} }
+    shareOnLocationChange();
+    if (share.map && share.socar.state === 'idle') shareLoad();
+  }
+  shareChipEls.forEach(function(btn){
+    btn.addEventListener('click', function(){ shareSetFilter(btn.getAttribute('data-share-filter')); });
+  });
+  if (shareSheetClose) shareSheetClose.addEventListener('click', shareCloseSheet);
+  if (shareRecenterEl){
+    shareRecenterEl.addEventListener('click', function(){
+      showToast('내 위치를 확인하는 중…');
+      getGeo(true).then(function(c){
+        shareSetCenter({ lat: c.lat, lng: c.lng, gps: true, custom: false });
+        showToast('내 위치 기준으로 지도를 옮겼어요');
+      }, function(){
+        showToast('위치를 확인할 수 없어요 — 위치 권한을 확인해 주세요');
+      });
+    });
+  }
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && shareSheetEl && !shareSheetEl.hidden) shareCloseSheet();
+  });
 
   /* ---------- init ---------- */
   renderQfav();
