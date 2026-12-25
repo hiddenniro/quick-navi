@@ -3165,7 +3165,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{ outline:3px solid rg
     if (!s) return '';
     if (/^N\d/i.test(s) || /새벽|심야/.test(s)) return 'night';
     if (/^M\d/i.test(s)) return 'm';
-    if (/마을/.test(s)) return 'maeul';
+    if (/마을/.test(s) || /^[가-힣][가-힣A-Za-z]*\s*\d/.test(s)) return 'maeul';   // ‘마을’ 또는 서울 마을버스 ‘서초09’
     if (/공항/.test(s)) return 'air';
     var m = s.match(/\d+/);
     if (!m) return '';
