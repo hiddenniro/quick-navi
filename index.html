@@ -177,7 +177,7 @@ input:focus, input:focus-visible{ outline:none; }
 .panel > .cand-bar{ order:6; }
 #panel-bus > .cand-bar{ order:4; }
 #panel-bus > .cands{ order:5; }
-#panel-bus > .card-row{ order:6; }   /* v57: 교통카드 3종 균등 한 줄(티머니·기후 · 이즐 · K-패스) — 상단 ‘주변 정류장’ 버튼은 숨김 */
+#panel-bus > .stop-search-bar{ order:6; }   /* v59: 주변 정류장 바로 위 슬림 ‘도착지 정류장 검색’ 바 (기존 교통카드 3종 자리) */
 #panel-bus > #bus-status{ order:8; }
 #panel-bus > .bus-live{ order:9; }
 #panel-bus > .sub-live{ order:10; }   /* v36: 주변 정류장(버스) 바로 아래 · 지도 앱 3버튼 위 */
@@ -187,7 +187,8 @@ input:focus, input:focus-visible{ outline:none; }
    · 상단 줄 50:50 두 탭(높이 44px) · 활성 탭 = 흰 배경 + 위/좌/우 1px 테두리 + 아래 테두리 없음(본체와 끊김 없이 한 덩어리) · 비활성 탭 = #F1F5F9 + 아래 구분선
    · 왼쪽 탭(기본) = 5×2 차량·예매 10종 아이콘 · 오른쪽 탭 = 같은 카드 본체가 정류장 검색 UI로 전환 ---------- */
 .book-card{ display:flex; flex-direction:column; min-width:0; box-sizing:border-box; }
-.book-tabs{ display:grid; grid-template-columns:1fr 1fr; align-items:stretch; min-width:0; }
+/* v59: 왼쪽 ~42% 컴팩트 ‘🎫 예매·호출’ | 오른쪽 ~58% 넉넉한 ‘💳 교통카드 (티머니·이즐·K-패스)’ */
+.book-tabs{ display:grid; grid-template-columns:minmax(0,42fr) minmax(0,58fr); align-items:stretch; min-width:0; }
 .book-tab{ display:flex; align-items:center; justify-content:center; gap:5px; min-width:0; min-height:44px; padding:0 8px; border:1px solid #E2E8F0; border-bottom:1px solid #E2E8F0; border-radius:16px 16px 0 0; background:#F1F5F9; color:#64748B; font-family:inherit; font-size:clamp(13px, 4.05vw, 16px); font-weight:700; letter-spacing:-.03em; line-height:1.1; white-space:nowrap; cursor:pointer; box-sizing:border-box; transition:background .12s ease, color .12s ease; }
 .book-tab .ic{ width:17px; height:17px; flex:none; }
 .book-tab + .book-tab{ border-left:0; }
@@ -195,20 +196,47 @@ input:focus, input:focus-visible{ outline:none; }
 .book-pane{ background:#FFFFFF; border:1px solid #E2E8F0; border-top:0; border-radius:0 0 18px 18px; padding:8px; min-width:0; box-sizing:border-box; box-shadow:0 1px 2px rgba(15,23,42,.04); }
 .book-pane[hidden]{ display:none !important; }
 .book-card .app-grid.book5{ width:100%; }
-.book-search{ height:52px; }
-.book-search .field{ font-size:16.5px; }
-.book-stop-hint{ margin:8px 4px 2px; font-size:12.5px; font-weight:600; line-height:1.4; color:var(--sub); letter-spacing:-.01em; word-break:keep-all; }
-.book-stop-hint b{ color:var(--text); font-weight:800; }
+/* v59: 오른쪽 ‘교통카드 (티머니·이즐·K-패스)’ 탭 — 글자를 살짝 줄여 390/360 한 줄 · 320px(≤359)는 ‘교통카드’만 */
+.book-tab-cards{ font-size:clamp(11px, 3.1vw, 12.5px); letter-spacing:-.04em; padding:0 4px; gap:4px; }
+.book-tab-cards .ic{ width:15px; height:15px; }
+.book-tab-cards .bt-short{ display:none; }
+/* v59: 교통카드 탭 본체 — 기존 교통카드 3종(티머니·기후 · 이즐 · K-패스)을 큰 타일 버튼 3개로 (같은 딥링크·웹링크 유지) */
+.book-cards{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; min-width:0; }
+.book-cards .card-pill{
+  flex-direction:column; gap:6px; height:78px; padding:0 4px; border-radius:16px; border:0; background:var(--card); box-shadow:none;
+  font-size:14.5px; font-weight:800; letter-spacing:-.045em;
+}
+.book-cards .card-pill .card-pill-ic{ width:34px; height:34px; }
+.book-cards .card-pill:active{ background:var(--field); }
 @media (max-width:359px){
   .book-tab{ padding:0 3px; gap:4px; letter-spacing:-.04em; }
   .book-tab .ic{ width:14px; height:14px; }
+  .book-tab-cards .bt-full{ display:none; }
+  .book-tab-cards .bt-short{ display:inline; }
+  .book-tab-cards{ font-size:13px; letter-spacing:-.02em; }
+  .book-cards{ gap:6px; }
+  .book-cards .card-pill{ height:74px; font-size:13px; }
 }
 html[data-theme="dark"] .book-tab{ background:#1F2631; border-color:#2A2F3A; color:#9CA3AF; }
 html[data-theme="dark"] .book-tab.is-on{ background:#161B23; color:#F3F4F6; border-bottom-color:transparent; }
 html[data-theme="dark"] .book-pane{ background:#161B23; border-color:#2A2F3A; box-shadow:none; }
 html[data-theme="dark"] .book-card .app{ background:#1F2631; box-shadow:inset 0 0 0 1px #2E3644; }
 html[data-theme="dark"] .book-card .app:active{ background:#283040; }
-html[data-theme="dark"] .book-search{ background:#1F2631; }
+html[data-theme="dark"] .book-cards .card-pill{ background:#1F2631; box-shadow:inset 0 0 0 1px #2E3644; }
+html[data-theme="dark"] .book-cards .card-pill:active{ background:#283040; }
+/* v59: 대중교통 탭 — 주변 정류장 바로 위 슬림 ‘🔍 도착지 정류장 검색’ 바 */
+.stop-search-bar{
+  width:100%; min-height:52px; padding:0 14px; border:0; border-radius:16px; background:var(--field); color:var(--sub);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  font-family:inherit; font-size:16.5px; font-weight:700; letter-spacing:-.02em; line-height:1.1; cursor:pointer; box-sizing:border-box;
+  transition:background .12s ease, transform .06s ease;
+}
+.stop-search-bar .ic{ width:19px; height:19px; flex:none; color:var(--muted); }
+.stop-search-bar:active{ background:var(--line); transform:scale(.99); }
+.stop-search-bar.is-on{ background:var(--teal-soft); color:var(--accent-text); }
+.stop-search-bar.is-on .ic{ color:var(--teal); }
+html[data-theme="dark"] .stop-search-bar{ background:#1F2631; color:#9CA3AF; }
+html[data-theme="dark"] .stop-search-bar.is-on{ background:#172033; color:#93C5FD; }
 #panel-bus > .nearby{ min-height:44px; }
 #panel-bus > .bus-live{ gap:5px; }
 #panel-bus > .route-grid .app{ min-height:72px; padding:6px 4px 5px; gap:4px; }
@@ -282,6 +310,7 @@ html[data-theme="dark"] .book-search{ background:#1F2631; }
   display:grid; place-items:center; cursor:pointer;
   transition:color .15s ease, border-color .15s ease, background .15s ease;
 }
+.myloc-swap[hidden]{ display:none !important; }   /* v59: 경유지 줄이 펼쳐지면 ⇅ 숨김(줄과 겹침 0) */
 .myloc-swap .ic{ width:18px; height:18px; transition:transform .25s ease; }
 .myloc-swap.is-flipped .ic{ transform:rotate(180deg); }
 .myloc-swap:hover{ color:#2563EB; border-color:#BFDBFE; }
@@ -375,6 +404,57 @@ html[data-theme="dark"] .book-search{ background:#1F2631; }
   .fav-gear{ padding:0 8px; font-size:12px; gap:2px; }
   .fav-gear .fav-gear-ic{ font-size:14px; }
 }
+/* v59: ‘+ 경유지’ — ‘+ 자주 가는 장소’ 알약 바로 오른쪽 옆의 연한 파란 알약(높이 32px 그대로 · ⚙ 내비·설정은 오른쪽 끝 고정) */
+.wp-add{
+  flex:none; display:inline-flex; align-items:center; justify-content:center; gap:2px; height:32px; padding:0 10px;
+  border-radius:999px; border:1px solid #DBEAFE; background:#EFF6FF; color:#2563EB;
+  font-family:inherit; font-size:13px; font-weight:800; letter-spacing:-.02em; line-height:1; white-space:nowrap; cursor:pointer;
+  transition:background .12s ease, transform .06s ease;
+}
+.wp-add .wp-add-plus{ font-size:17px; font-weight:800; line-height:1; }
+.wp-add:active{ background:#DBEAFE; transform:scale(.97); }
+.wp-add:disabled, .wp-add.is-max{ opacity:.42; cursor:default; transform:none; }
+html[data-theme="dark"] .wp-add{ background:#172554; border-color:#1E40AF; color:#93C5FD; }
+@media (max-width:359px){
+  .fav-row{ gap:5px; }
+  .fav-row .fav-add{ padding:0 8px; font-size:12px; gap:1px; }
+  .fav-row .fav-add .fav-add-plus{ font-size:15px; }
+  .wp-add{ padding:0 8px; font-size:12px; gap:1px; }
+  .wp-add .wp-add-plus{ font-size:15px; }
+}
+/* v59: 경유지 펼침 줄 (최대 5곳) — 출발지와 도착지 사이 · 왼쪽 초록 원형 번호 + 카카오 자동완성 입력 + 오른쪽 ↑ ↓ × 원형 버튼 3개 */
+.sheet > .wp-box{ order:1; display:flex; flex-direction:column; gap:6px; min-width:0; }
+.wp-box[hidden]{ display:none !important; }
+.wp-row{
+  display:flex; align-items:center; gap:5px; min-height:48px; padding:0 6px 0 10px; border-radius:16px;
+  background:var(--field); min-width:0; box-sizing:border-box;
+}
+.wp-row[hidden]{ display:none !important; }
+.wp-row:focus-within{ box-shadow:0 0 0 2px rgba(37,99,235,.28); }
+.wp-num{
+  flex:none; width:22px; height:22px; margin-right:2px; border-radius:50%; background:#22C55E; color:#FFFFFF;
+  font-size:12.5px; font-weight:800; line-height:1; display:grid; place-items:center;
+}
+.wp-q{
+  flex:1 1 auto; min-width:0; height:44px; border:0; background:transparent; color:var(--text);
+  padding:0 2px; font-family:inherit; font-size:16px; font-weight:700; letter-spacing:-.025em; outline:none;
+}
+.wp-q:focus, .wp-q:focus-visible{ outline:none; box-shadow:none; }
+.wp-q::placeholder{ color:var(--muted); font-weight:600; font-size:15px; letter-spacing:-.02em; }
+.wp-q::-webkit-search-cancel-button{ -webkit-appearance:none; appearance:none; }
+.wp-btn{
+  flex:none; width:30px; height:30px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--chip); color:var(--text);
+  font-family:inherit; font-size:15px; font-weight:800; line-height:1; display:grid; place-items:center; cursor:pointer;
+  transition:background .12s ease, transform .06s ease;
+}
+.wp-btn:active{ background:var(--field); transform:scale(.94); }
+.wp-btn:disabled{ opacity:.3; cursor:default; transform:none; }
+.wp-btn.wp-del{ font-size:17px; font-weight:700; color:var(--sub); }
+.wp-box > .ac-drop{ order:0; margin:-2px 2px 2px; }
+/* 공유이동 탭은 검색 영역(출발지·경유지·정렬)을 숨김 — v41 규칙과 같은 방식 */
+.sheet[data-tab="bike"] > .wp-box, .sheet[data-tab="bike"] #wp-add{ display:none !important; }
+html[data-theme="dark"] .wp-num{ background:#16A34A; }
+html[data-theme="dark"] .wp-btn{ background:#1F2631; border-color:#2E3644; }
 /* v25: 1탭 자주 가는 장소 추가·편집 시트 */
 .pf-sheet{ gap:10px; max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow-y:auto; }
 .pf-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -843,6 +923,37 @@ html[data-theme="dark"] .book-search{ background:#1F2631; }
   .gas-prods .near-chip{ padding:0 9px; font-size:12.5px; }
   .gas-sort-btn{ padding:0 7px; font-size:11.5px; }
 }
+/* ---------- v59: 주유소 정유사 필터 칩 줄 — 유종·정렬 줄 바로 아래 · 전체(진한 활성 알약) | ● SK | ● GS | ● S-OIL | ● 현대 | ● 알뜰 ----------
+   · localStorage qn_gas_brand_v1 · 이미 받은 /gas 응답에서 클라이언트 즉시 필터(추가 API 0건)
+   · 390/360 한 줄에 모두 보이고 320px는 가로 스크롤(overflow-x:auto, 페이지 넘침 0) */
+.gas-brands{ display:flex; align-items:center; gap:5px; min-width:0; overflow-x:auto; overflow-y:hidden; padding:1px 0 2px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.gas-brands::-webkit-scrollbar{ display:none; }
+.gas-brands[hidden]{ display:none !important; }
+.gas-brand{
+  flex:none; display:inline-flex; align-items:center; justify-content:center; gap:4px; height:32px; padding:0 8px;
+  border-radius:999px; border:1px solid var(--line); background:var(--chip); color:var(--text);
+  font-family:inherit; font-size:13px; font-weight:700; letter-spacing:-.03em; line-height:1; white-space:nowrap; cursor:pointer;
+  transition:background .12s ease, color .12s ease, transform .06s ease;
+}
+.gas-brand .gb-dot{ width:7px; height:7px; border-radius:50%; flex:none; display:inline-block; }
+.gas-brand.is-on, .gas-brand[aria-pressed="true"]{ background:#111827; border-color:#111827; color:#FFFFFF; font-weight:800; }
+.gas-brand.is-on .gb-dot{ box-shadow:0 0 0 1.5px rgba(255,255,255,.75); }
+.gas-brand:active{ transform:scale(.97); }
+@media (max-width:389px){ .gas-brands{ gap:5px; } .gas-brand{ padding:0 8px; font-size:12.5px; gap:3px; } }
+@media (max-width:359px){ .gas-brands{ gap:4px; } .gas-brand{ padding:0 7px; font-size:12px; gap:3px; } }
+html[data-theme="dark"] .gas-brand{ background:#1F2631; border-color:#2E3644; color:#E5E7EB; }
+html[data-theme="dark"] .gas-brand.is-on, html[data-theme="dark"] .gas-brand[aria-pressed="true"]{ background:#F3F4F6; border-color:#F3F4F6; color:#111827; }
+/* 카드 정유사 컬러 뱃지 알약 — 상표명 앞에 (알뜰 주황 · SK 빨강 · GS 초록 · S-OIL 노랑 · 현대 파랑 · 자가 회색) */
+.gas-card .np-meta.gas-meta{ display:flex; align-items:center; gap:5px; min-width:0; }
+.gas-meta-txt{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.gas-badge{ flex:none; display:inline-flex; align-items:center; justify-content:center; height:19px; padding:0 6px; border-radius:6px; background:#e2e8f0; color:#1F2937; font-size:11.5px; font-weight:800; letter-spacing:-.02em; line-height:1; white-space:nowrap; }
+.gas-badge.gb-alttal{ background:#f97316; color:#FFFFFF; }
+.gas-badge.gb-sk{ background:#ef4444; color:#FFFFFF; }
+.gas-badge.gb-gs{ background:#10b981; color:#FFFFFF; }
+.gas-badge.gb-soil{ background:#f59e0b; color:#FFFFFF; }
+.gas-badge.gb-hyundai{ background:#2563eb; color:#FFFFFF; }
+.gas-badge.gb-etc{ background:#e2e8f0; color:#1F2937; }
+html[data-theme="dark"] .gas-badge.gb-etc{ background:#334155; color:#E2E8F0; }
 .near-place.gas-card{ gap:10px; min-height:70px; padding:11px 14px 11px 11px; }
 .gas-rank{ flex:none; width:30px; height:30px; border-radius:999px; display:grid; place-items:center; background:var(--field); color:var(--sub); font-size:13px; font-weight:800; letter-spacing:-.02em; line-height:1; }
 .gas-rank.is-top{ width:auto; padding:0 9px; background:#EA580C; color:#FFFFFF; font-size:12.5px; }
@@ -1157,6 +1268,13 @@ html[data-theme="dark"] .book-search{ background:#1F2631; }
 .sub-eta.is-count{ white-space:nowrap; font-size:17px; }
 .sub-eta.is-msg{ font-size:15px; line-height:1.3; white-space:normal; }
 .sub-eta.is-wait{ color:var(--muted); font-weight:600; }
+/* v59: 실시간 미지원 지하철역(에버라인 등) 카드 — 노선 배지 옆 작은 노란 ‘카카오맵 실시간’ 알약(높이 19px = 배지와 같아 세로 0px 증가) · 펼침 패널 없음 */
+.sub-kakao-pill{
+  flex:none; display:inline-flex; align-items:center; height:19px; padding:0 7px; border-radius:999px;
+  background:#FEE500; color:#191919; font-size:11px; font-weight:800; letter-spacing:-.03em; line-height:1;
+  white-space:nowrap; text-decoration:none;
+}
+.sub-kakao-pill:active{ filter:brightness(.95); }
 .sub-links{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:2px 2px 0; }
 .sub-link{
   display:inline-flex; align-items:center; gap:3px; min-height:34px; padding:0 12px; border-radius:999px;
@@ -1606,6 +1724,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
   <symbol id="i-target" viewBox="0 0 24 24"><path d="M21 11h-2.06A7 7 0 0 0 13 5.06V3h-2v2.06A7 7 0 0 0 5.06 11H3v2h2.06A7 7 0 0 0 11 18.94V21h2v-2.06A7 7 0 0 0 18.94 13H21v-2zm-9 5.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-6.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v3H2V6a1 1 0 0 1 1-1zm-1 6h20v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-7zm3 4v2h6v-2H5zm10 0v2h4v-2h-4z"/></symbol>
   <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M20 5H4a2 2 0 0 0-2 2v3.2a1.8 1.8 0 0 1 0 3.6V17a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3.2a1.8 1.8 0 0 1 0-3.6V7a2 2 0 0 0-2-2zm-9.5 11h-2v-2h2v2zm0-3.5h-2v-2h2v2zm0-3.5h-2V7h2v2zM17 16h-4v-2h4v2zm0-3.5h-4v-2h4v2zM17 9h-4V7h4v2z"/></symbol>
   <symbol id="i-nav" viewBox="0 0 24 24"><path d="M12 2.1 3.2 21.5c-.2.45.25.92.7.7L12 18.6l8.1 3.6c.45.22.9-.25.7-.7L12 2.1z"/></symbol>
   <symbol id="i-n" viewBox="0 0 24 24"><path d="M6.2 4.8h3.3l5.4 8.3V4.8h3V19.2h-3.3l-5.4-8.3v8.3h-3V4.8z"/></symbol>
@@ -1694,6 +1813,8 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     <!-- v48: ‘+ 자주 가는 장소’ 버튼을 저장 칩 줄 왼쪽으로 옮김 — [+ 자주 가는 장소] [칩…] [⚙] (칩 0개일 때도 + 버튼 왼쪽 · ⚙만 오른쪽 끝) -->
     <div id="fav-row" class="fav-row">
       <button id="fav-add" class="fav-add" type="button" aria-haspopup="dialog" aria-controls="fav-modal" aria-label="자주 가는 장소 추가"><span class="fav-add-plus" aria-hidden="true">+</span><span class="fav-add-txt">자주 가는 장소</span></button>
+      <!-- v59: ‘+ 경유지’ — ‘+ 자주 가는 장소’ 바로 오른쪽 옆 연한 파란 알약(최대 5곳 · 공유이동 탭에서는 숨김) -->
+      <button id="wp-add" class="wp-add" type="button" aria-controls="wp-box" aria-expanded="false" aria-label="경유지 추가"><span class="wp-add-plus" aria-hidden="true">+</span><span class="wp-add-txt">경유지</span></button>
       <div id="fav-bar" class="fav-bar" role="group" aria-label="1탭 자주 가는 장소"></div>
       <!-- v47: 아주 작은 설정 버튼 1개 — ‘바로 열기’ 칩 바 대신 여기서 기본 지도 앱을 언제든 변경 -->
       <button id="mapset-btn" class="fav-gear" type="button" aria-haspopup="dialog" aria-controls="pickmap-modal" aria-label="내비·설정 — 기본 지도 앱 · 사용법 · 의견 보내기" title="내비·설정"><span class="fav-gear-ic" aria-hidden="true">⚙</span><span class="fav-gear-txt">내비·설정</span></button>
@@ -1732,6 +1853,45 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
       </button>
       <p id="myloc-hint" class="myloc-hint" hidden></p>
     </section>
+
+    <!-- v59: 경유지 펼침 상자 — ‘+ 경유지’를 누르면 출발지와 도착지 사이에 최대 5줄(초록 번호 + 카카오 자동완성 입력 + ↑ ↓ ×) -->
+    <div id="wp-box" class="wp-box" role="group" aria-label="경유지" hidden>
+      <div class="wp-row" data-wp="0" hidden>
+        <span class="wp-num" aria-hidden="true">1</span>
+        <input id="wp-q-0" class="wp-q" type="search" inputmode="search" enterkeyhint="next" autocomplete="off" placeholder="경유지 1 입력" aria-label="경유지 1">
+        <button type="button" class="wp-btn wp-up" data-wp-up="0" aria-label="경유지 1 위로 이동" title="위로">↑</button>
+        <button type="button" class="wp-btn wp-down" data-wp-down="0" aria-label="경유지 1 아래로 이동" title="아래로">↓</button>
+        <button type="button" class="wp-btn wp-del" data-wp-del="0" aria-label="경유지 1 삭제" title="삭제">×</button>
+      </div>
+      <div class="wp-row" data-wp="1" hidden>
+        <span class="wp-num" aria-hidden="true">2</span>
+        <input id="wp-q-1" class="wp-q" type="search" inputmode="search" enterkeyhint="next" autocomplete="off" placeholder="경유지 2 입력" aria-label="경유지 2">
+        <button type="button" class="wp-btn wp-up" data-wp-up="1" aria-label="경유지 2 위로 이동" title="위로">↑</button>
+        <button type="button" class="wp-btn wp-down" data-wp-down="1" aria-label="경유지 2 아래로 이동" title="아래로">↓</button>
+        <button type="button" class="wp-btn wp-del" data-wp-del="1" aria-label="경유지 2 삭제" title="삭제">×</button>
+      </div>
+      <div class="wp-row" data-wp="2" hidden>
+        <span class="wp-num" aria-hidden="true">3</span>
+        <input id="wp-q-2" class="wp-q" type="search" inputmode="search" enterkeyhint="next" autocomplete="off" placeholder="경유지 3 입력" aria-label="경유지 3">
+        <button type="button" class="wp-btn wp-up" data-wp-up="2" aria-label="경유지 3 위로 이동" title="위로">↑</button>
+        <button type="button" class="wp-btn wp-down" data-wp-down="2" aria-label="경유지 3 아래로 이동" title="아래로">↓</button>
+        <button type="button" class="wp-btn wp-del" data-wp-del="2" aria-label="경유지 3 삭제" title="삭제">×</button>
+      </div>
+      <div class="wp-row" data-wp="3" hidden>
+        <span class="wp-num" aria-hidden="true">4</span>
+        <input id="wp-q-3" class="wp-q" type="search" inputmode="search" enterkeyhint="next" autocomplete="off" placeholder="경유지 4 입력" aria-label="경유지 4">
+        <button type="button" class="wp-btn wp-up" data-wp-up="3" aria-label="경유지 4 위로 이동" title="위로">↑</button>
+        <button type="button" class="wp-btn wp-down" data-wp-down="3" aria-label="경유지 4 아래로 이동" title="아래로">↓</button>
+        <button type="button" class="wp-btn wp-del" data-wp-del="3" aria-label="경유지 4 삭제" title="삭제">×</button>
+      </div>
+      <div class="wp-row" data-wp="4" hidden>
+        <span class="wp-num" aria-hidden="true">5</span>
+        <input id="wp-q-4" class="wp-q" type="search" inputmode="search" enterkeyhint="next" autocomplete="off" placeholder="경유지 5 입력" aria-label="경유지 5">
+        <button type="button" class="wp-btn wp-up" data-wp-up="4" aria-label="경유지 5 위로 이동" title="위로">↑</button>
+        <button type="button" class="wp-btn wp-down" data-wp-down="4" aria-label="경유지 5 아래로 이동" title="아래로">↓</button>
+        <button type="button" class="wp-btn wp-del" data-wp-del="4" aria-label="경유지 5 삭제" title="삭제">×</button>
+      </div>
+    </div>
 
     <div id="sortbar" class="sortbar" role="group" aria-label="후보 정렬 방식" hidden>
       <span class="sort-cap">정렬</span>
@@ -1784,6 +1944,15 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
             <button type="button" class="gas-sort-btn" data-gas-sort="dist" aria-pressed="false">거리순</button>
           </div>
         </div>
+        <!-- v59: 정유사 필터 칩 — 전체(진한 활성 알약) | ● SK | ● GS | ● S-OIL | ● 현대 | ● 알뜰 · localStorage qn_gas_brand_v1 · 이미 받은 /gas 응답에서 0ms 즉시 필터(추가 API 0건) -->
+        <div id="near-gas-brands" class="gas-brands" role="group" aria-label="정유사 선택" hidden>
+          <button type="button" class="gas-brand is-on" data-gas-brand="all" aria-pressed="true">전체</button>
+          <button type="button" class="gas-brand" data-gas-brand="SK" aria-pressed="false"><span class="gb-dot" style="background:#ef4444" aria-hidden="true"></span>SK</button>
+          <button type="button" class="gas-brand" data-gas-brand="GS" aria-pressed="false"><span class="gb-dot" style="background:#10b981" aria-hidden="true"></span>GS</button>
+          <button type="button" class="gas-brand" data-gas-brand="S-OIL" aria-pressed="false"><span class="gb-dot" style="background:#f59e0b" aria-hidden="true"></span>S-OIL</button>
+          <button type="button" class="gas-brand" data-gas-brand="현대" aria-pressed="false"><span class="gb-dot" style="background:#2563eb" aria-hidden="true"></span>현대</button>
+          <button type="button" class="gas-brand" data-gas-brand="알뜰" aria-pressed="false"><span class="gb-dot" style="background:#f97316" aria-hidden="true"></span>알뜰</button>
+        </div>
         <div id="near-car-list" class="near-list"></div>
         <p id="near-gas-foot" class="gas-foot" hidden>출처: 한국석유공사 오피넷</p>
       </section>
@@ -1823,25 +1992,22 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
         <button class="go" type="submit">검색</button>
       </form>
       <div id="bus-cands" class="cands" hidden></div>
-      <!-- v57: 교통카드 3종(티머니·기후 · 이즐 · K-패스) 균등 3칸 한 줄 — 기후동행을 티머니로 합침(card-climate.webp 미사용)
-           · 상단 ‘주변 정류장’ 중복 버튼(#btn-nearby)은 숨김 — 아래 주변 정류장 섹션이 GPS 자동 조회 + ↻ 새로고침으로 동일 동작 -->
-      <div class="card-row" role="group" aria-label="교통카드 앱 바로 열기">
-        <a id="card-tmoney" class="card-pill" data-card-app="tmoney" href="#" aria-label="티머니·기후동행카드 앱 열기"><img class="card-pill-ic" src="card-tmoney.webp" width="25" height="25" alt="" aria-hidden="true"><span>티머니·기후</span></a>
-        <a id="card-ezl" class="card-pill" data-card-app="ezl" href="#" aria-label="이즐 앱 열기"><img class="card-pill-ic" src="card-ezl.webp" width="25" height="25" alt="" aria-hidden="true"><span>이즐</span></a>
-        <a id="card-kpass" class="card-pill" data-card-app="kpass" href="#" aria-label="K-패스 앱·홈페이지 열기"><img class="card-pill-ic" src="card-kpass.webp" width="25" height="25" alt="" aria-hidden="true"><span>K-패스</span></a>
-      </div>
+      <!-- v59: 주변 정류장 바로 위 슬림 ‘🔍 도착지 정류장 검색’ 바 (기존 교통카드 3종 자리) — 누르면 정류장 검색 모드로 전환하고 상단 검색창(#bus-q)과 연동
+           · 교통카드 3종(티머니·기후 · 이즐 · K-패스)은 아래 폴더 탭 카드의 ‘교통카드’ 탭 본체로 이동 -->
+      <button id="stop-search-bar" class="stop-search-bar" type="button" aria-label="도착지 정류장 검색" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span>도착지 정류장 검색</span></button>
       <!-- v57: 기존 상단 ‘주변 정류장’ 버튼은 숨김(중복) — JS가 #btn-nearby를 참조하므로 요소는 숨김 상태로 유지 -->
       <button id="btn-nearby" class="nearby" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span class="nearby-label">주변 정류장</span></button>
       <p id="bus-status" class="status is-empty" aria-live="polite"></p>
       <div id="bus-live" class="bus-live" hidden aria-live="polite"></div>
       <div id="sub-live" class="sub-live" hidden aria-live="off"></div>
       <!-- v48: 대중교통 탭 중복 지도 버튼 3개(네이버지도·카카오맵·구글맵) 제거
-           v58: 폴더/브라우저 탭 모양 카드(#bus-book) — 상단 50:50 두 탭 [🎫 바로 예매·호출 | 🔍 도착지 정류장 검색]
-                · 활성 탭은 위/좌/우 테두리만 + 아래 테두리 없음 → 아래 카드 본체와 한 덩어리 · 왼쪽 탭(기본) = 5×2 차량·예매 10종 아이콘 · 오른쪽 탭 = 같은 본체가 정류장 검색 UI로 전환 -->
+           v58: 폴더/브라우저 탭 모양 카드(#bus-book)
+           v59: 탭 구성 변경 — 왼쪽(~42%) 🎫 예매·호출(기본 · 5×2 차량·예매 10종 아이콘) | 오른쪽(~58%) 💳 교통카드 (티머니·이즐·K-패스)(같은 본체가 교통카드 3종 큰 버튼으로 전환)
+                · 활성 탭은 위/좌/우 테두리만 + 아래 테두리 없음 → 아래 카드 본체와 한 덩어리 · 320px 오른쪽 탭은 ‘교통카드’로 줄여 넘침 0 -->
       <div id="bus-book" class="book-card">
-      <div class="book-tabs" role="tablist" aria-label="대중교통 바로 예매·호출 · 도착지 정류장 검색">
-        <button id="bus-mode-route" class="book-tab is-on" type="button" role="tab" aria-selected="true" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg><span>바로 예매·호출</span></button>
-        <button id="bus-mode-stop" class="book-tab" type="button" role="tab" aria-selected="false" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span>도착지 정류장 검색</span></button>
+      <div class="book-tabs" role="tablist" aria-label="대중교통 예매·호출 · 교통카드">
+        <button id="bus-mode-route" class="book-tab is-on" type="button" role="tab" aria-selected="true" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg><span>예매·호출</span></button>
+        <button id="bus-mode-cards" class="book-tab book-tab-cards" type="button" role="tab" aria-selected="false" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-card"/></svg><span class="bt-full">교통카드 (티머니·이즐·K-패스)</span><span class="bt-short">교통카드</span></button>
       </div>
       <div id="bus-book-route" class="book-pane" role="tabpanel" aria-label="바로 예매 · 호출">
       <div class="app-grid book5" aria-label="바로 예매 · 호출">
@@ -1858,13 +2024,13 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
         <a class="app directferry" data-transit-app="directferry" href="https://www.directferries.co.kr/" target="_blank" rel="noopener"><span class="badge" aria-hidden="true" data-i3="ferry-intl"><svg class="ic"><use href="#i-ship"/></svg></span><span class="app-txt"><span class="app-name">해외 배편</span><span class="app-sub">다이렉트페리</span></span></a>
       </div>
       </div>
-      <div id="bus-book-stop" class="book-pane book-stop-pane" role="tabpanel" aria-label="도착지 정류장 검색" hidden>
-        <form id="stop-form" class="search-form book-search" autocomplete="off" novalidate>
-          <span class="search-ic" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></span>
-          <input id="stop-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="정류장·역 이름" aria-label="도착지 정류장 검색">
-          <button class="go" type="submit">검색</button>
-        </form>
-        <p class="book-stop-hint">정류장 이름이나 동네·역 이름을 입력하고 <b>검색</b>을 누르면, 위 <b>실시간 버스</b> 목록에 정류장과 도착 정보를 보여 드려요.</p>
+      <!-- v59: 교통카드 탭 본체 — 기존 교통카드 3종(티머니·기후 · 이즐 · K-패스) 큰 버튼 3개(딥링크·웹링크 그대로 · data-card-app 스크립트가 href를 채웁니다) -->
+      <div id="bus-book-cards" class="book-pane book-cards-pane" role="tabpanel" aria-label="교통카드" hidden>
+        <div class="book-cards" role="group" aria-label="교통카드 앱 바로 열기">
+          <a id="card-tmoney" class="card-pill" data-card-app="tmoney" href="#" aria-label="티머니·기후동행카드 앱 열기"><img class="card-pill-ic" src="card-tmoney.webp" width="34" height="34" alt="" aria-hidden="true"><span>티머니·기후</span></a>
+          <a id="card-ezl" class="card-pill" data-card-app="ezl" href="#" aria-label="이즐 앱 열기"><img class="card-pill-ic" src="card-ezl.webp" width="34" height="34" alt="" aria-hidden="true"><span>이즐</span></a>
+          <a id="card-kpass" class="card-pill" data-card-app="kpass" href="#" aria-label="K-패스 앱·홈페이지 열기"><img class="card-pill-ic" src="card-kpass.webp" width="34" height="34" alt="" aria-hidden="true"><span>K-패스</span></a>
+        </div>
       </div>
       </div>
     </section>
@@ -2034,7 +2200,16 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     </div>
     <!-- v48: 탭 안 구글맵 버튼 제거 대신 ⚙ 설정 모달 맨 아래 작은 ‘해외 길찾기 · 구글맵 열기 ↗’ 링크 1줄 (설정 모드에서만 표시) -->
     <a id="pickmap-google" class="pickmap-google" href="https://www.google.com/maps/" target="_blank" rel="noopener" hidden>해외 길찾기 · 구글맵 열기 ↗</a>
-    <p id="pickmap-version" class="pickmap-version" hidden>모두의 이동 v58</p>
+    <p id="pickmap-version" class="pickmap-version" hidden>모두의 이동 v59</p>
+  </div>
+</div>
+<!-- v59: 경유지가 있을 때 티맵 · 카카오맵 대중교통을 고르면 — 경유지 연동을 지원하지 않아 다른 앱으로 열지 묻는 짧은 시트 -->
+<div id="wp-modal" class="install-modal" role="dialog" aria-modal="true" aria-labelledby="wp-modal-title" hidden>
+  <div class="install-sheet pickmap-sheet wp-sheet">
+    <p id="wp-modal-title" class="install-title">경유지 안내</p>
+    <p id="wp-modal-desc" class="install-desc wp-desc"></p>
+    <div id="wp-modal-opts" class="pickmap-opts"></div>
+    <button id="wp-modal-close" class="install-close pickmap-close" type="button">닫기</button>
   </div>
 </div>
 <!-- v57: ⚙ 설정 모달 → ‘❓ 사용법 보기’ — 모두의 이동 사용법 (큰 글씨 5항목 · ⭐ 맨 위 ‘다른 내비·지도 앱으로 바꾸기’ 강조) -->
@@ -3590,7 +3765,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     if (item.kind === 'nav'){
       qfNavEls[k] = el;
       el.addEventListener('click', function(e){
-        mapClick('car', qfNavEls, k, carLinks, e);
+        mapClick('car', qfNavEls, k, function(q2, p2){ return linksForMode('car', q2, p2); }, e);
         if (!state.q){ e.preventDefault(); showToast('목적지를 먼저 입력하세요'); }
       });
     } else if (item.kind === 'transit'){
@@ -3618,7 +3793,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     if (qfEmptyEl) qfEmptyEl.hidden = has;
     if (qfEditBtn) qfEditBtn.textContent = has ? '편집' : '+ 추가';
     if (qfOrderBtn) qfOrderBtn.hidden = qfavIds.length < 2;
-    setLinks(qfNavEls, state.q ? carLinks(state.q, placeFor(state.q)) : null);
+    setLinks(qfNavEls, state.q ? linksForMode('car', state.q, placeFor(state.q)) : null);
   }
   function repaintQfPicker(){
     if (!qfPickEl) return;
@@ -3751,8 +3926,23 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
   var navForm = $('#nav-form'), navQ = $('#nav-q'), navStatus = $('#nav-status');
   var walkForm = $('#walk-form'), walkQ = $('#walk-q'), walkStatus = $('#walk-status');
   var busForm = $('#bus-form'), busQ = $('#bus-q'), busStatus = $('#bus-status'), nearbyBtn = $('#btn-nearby');
-  var busModeRoute = $('#bus-mode-route'), busModeStop = $('#bus-mode-stop');
+  /* v59: 대중교통 폴더 탭 카드 — 왼쪽 🎫 예매·호출 | 오른쪽 💳 교통카드 (탭 상태 bookTab · 정류장 검색 모드 state.busMode와 분리) */
+  var busModeRoute = $('#bus-mode-route'), busModeCards = $('#bus-mode-cards');
+  var bookTab = 'route';
+  var stopSearchBar = $('#stop-search-bar');
   var mylocBar = $('#myloc-bar'), originQ = $('#origin-q'), originClear = $('#btn-origin-clear'), originBadge = $('#myloc-badge'), mylocIc = $('#myloc-ic'), swapBtn = $('#btn-swap'), mylocRefresh = $('#btn-myloc-refresh'), mylocHint = $('#myloc-hint');
+  /* v59: 경유지 입력 요소(정적 5줄) — 자동완성(AC_TAB_DEFS 'wp0'~'wp4')·순서·삭제용 */
+  var wpAddBtn = $('#wp-add'), wpBoxEl = $('#wp-box');
+  var wpRows = [], wpInputs = [], wpUps = [], wpDowns = [], wpDels = [];
+  if (wpBoxEl){
+    $$('#wp-box .wp-row').forEach(function(row, i){
+      wpRows[i] = row;
+      wpInputs[i] = row.querySelector('.wp-q');
+      wpUps[i] = row.querySelector('.wp-up');
+      wpDowns[i] = row.querySelector('.wp-down');
+      wpDels[i] = row.querySelector('.wp-del');
+    });
+  }
   var toastEl = $('#toast');
   var sortbarEl = $('#sortbar'), sortAccBtn = $('#sort-acc'), sortDistBtn = $('#sort-dist');
   var sortMode = SORT_DEFAULT;
@@ -3777,7 +3967,8 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     busMode: 'route',   // 'route' (버스·지하철 길찾기) | 'stop' (버스정류장)
     busNearby: null,
     walkMode: 'walk',   // v48: 도보·자전거 탭 상단 칩 — 'walk' (도보) | 'bike' (자전거) · 길안내 스킴 분기
-    origin: null        // v32: null = 현재 GPS 내 위치 · { name, lat, lng, isCustom: true } = 커스텀 출발지
+    origin: null,       // v32: null = 현재 GPS 내 위치 · { name, lat, lng, isCustom: true } = 커스텀 출발지
+    waypoints: []       // v59: 경유지 최대 5곳 — [{ place_name, lat, lng }] · 빈 줄은 { place_name:'', lat:null, lng:null }
   };
   var notices = { car: '', walk: '', bus: '', bike: '' };
   var busy = { nearby: false, myloc: false };
@@ -3841,11 +4032,76 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
   var autoJump = { enabled: true, count: 0, last: '', log: [], hook: null, token: 0, app: '', settings: autoOpen };
   window.qnAutoOpen = autoJump;
   window.naverAutoOpen = autoJump;   // v22 호환 별칭
-  function autoOpenLinksFor(tab, q, place){
-    if (tab === 'car') return carLinks(q, place);
-    /* v48: 도보·자전거 탭 상단 칩이 ‘자전거’면 기존 bikeLinks 스킴(네이버 route/bicycle · 카카오 by=bicycle 등)으로 연결 */
-    if (tab === 'walk') return (state.walkMode === 'bike') ? bikeLinks(q, place) : walkLinks(q, place);
+  /* v59: 경유지 1곳 이상(place_name·lat·lng 확정)일 때만 경유지 딥링크를 만들고, 없으면 null → 기존 v58 빌더를 100% 그대로 사용 */
+  function linksForMode(mode, q, place){
+    var wl = waypointLinks(mode, q, place);
+    if (wl) return wl;
+    if (mode === 'car') return carLinks(q, place);
+    if (mode === 'walk') return walkLinks(q, place);
+    if (mode === 'bike') return bikeLinks(q, place);
     return transitLinks(q, place);
+  }
+  function autoOpenLinksFor(tab, q, place){
+    if (tab === 'car') return linksForMode('car', q, place);
+    /* v48: 도보·자전거 탭 상단 칩이 ‘자전거’면 기존 bikeLinks 스킴(네이버 route/bicycle · 카카오 by=bicycle 등)으로 연결 */
+    if (tab === 'walk') return linksForMode((state.walkMode === 'bike') ? 'bike' : 'walk', q, place);
+    return linksForMode('bus', q, place);
+  }
+  /* ---------- v59: 경유지 딥링크 (공식 문서 기준 · 좌표 순서 주의) ----------
+     · 네이버지도 nmap://route/{car|walk|bicycle|public}?[slat&slng&sname&]dlat&dlng&dname&v1lat&v1lng&v1name…v5lat&v5lng&v5name&appname
+       공식 문서 ‘경로 탐색 공통 파라미터’ — 자동차·도보·자전거·대중교통 모두 경유지 v1~v5 지원(위도·경도 따로)
+       웹 fallback https://map.naver.com/p/directions/{출발}/{도착}/{경유지}/{car|walk|public|bicycle} · 지점 = 경도,위도,이름,, · 경유지 여러 곳은 ‘:’ 로 잇기(브라우저에서 순서 확인)
+     · 카카오맵 kakaomap://route?[sp=위도,경도&]vp=위도,경도&vp2=…&vp5=…&ep=위도,경도&by=car|foot|bicycle
+       공식 문서 — 경유지 vp·vp2~vp5 최대 5곳 · 대중교통(publictransit)은 경유지 미지원 → 자동차의 카카오내비(kakaonavi) 대신 카카오맵 kakaomap://route?…&by=car
+       웹 fallback https://map.kakao.com/link/by/{car|walk|bicycle}/{출발}/{경유지…}/{도착} · 지점 = 이름,위도,경도
+     · 티맵은 공개된 외부 경유지 파라미터가 없어 여기에 넣지 않음 → autoOpenJump에서 안내 시트로 분기
+     · 구글맵: Maps URLs 공식 waypoints 파라미터(좌표 | 구분)
+     · 경유지가 0곳이거나 좌표가 확정된 경유지가 없으면 null → 호출부가 v58 빌더를 그대로 사용 */
+  function waypointLinks(mode, q, p){
+    var wps = wpFilled();
+    if (!wps.length || !p) return null;
+    if (typeof p.lat !== 'number' || typeof p.lng !== 'number' || !isFinite(p.lat) || !isFinite(p.lng)) return null;
+    var c = mapWithPlace(p);
+    var dLat = Number(p.lat).toFixed(7), dLng = Number(p.lng).toFixed(7);
+    var qe = enc(q);
+    var o = customOrigin();
+    var os = originSnapshot();
+    var hasO = os.lat !== null && os.lng !== null && isFinite(Number(os.lat)) && isFinite(Number(os.lng));
+    var oLat = hasO ? Number(os.lat).toFixed(7) : null, oLng = hasO ? Number(os.lng).toFixed(7) : null;
+    var oName = String(os.name || '출발지').trim() || '출발지';
+    var nvPath = mode === 'car' ? 'car' : (mode === 'walk' ? 'walk' : (mode === 'bike' ? 'bicycle' : 'public'));
+    var ggMode = mode === 'car' ? 'driving' : (mode === 'walk' ? 'walking' : (mode === 'bike' ? 'bicycling' : 'transit'));
+
+    /* 네이버지도 앱 스킴 — 커스텀 출발지가 있을 때만 slat·slng·sname(없으면 현 위치 출발) */
+    var nv = 'route/' + nvPath + '?';
+    if (o) nv += 'slat=' + Number(o.lat).toFixed(7) + '&slng=' + Number(o.lng).toFixed(7) + '&sname=' + enc(String(o.name || '출발지').trim()) + '&';
+    nv += 'dlat=' + dLat + '&dlng=' + dLng + '&dname=' + qe;
+    wps.forEach(function(w, i){
+      var n = i + 1;
+      nv += '&v' + n + 'lat=' + w.lat.toFixed(7) + '&v' + n + 'lng=' + w.lng.toFixed(7) + '&v' + n + 'name=' + enc(w.place_name);
+    });
+    nv += '&appname=' + APPNAME;
+    function nvPoint(lat, lng, name){ return Number(lng).toFixed(7) + ',' + Number(lat).toFixed(7) + ',' + enc(String(name || '').trim()) + ',,'; }
+    var nvWeb = 'https://map.naver.com/p/directions/' + (o ? nvPoint(o.lat, o.lng, o.name || '출발지') : '-') + '/' + nvPoint(p.lat, p.lng, q) + '/' + wps.map(function(w){ return nvPoint(w.lat, w.lng, w.place_name); }).join(':') + '/' + nvPath;
+
+    /* 카카오맵 앱 스킴 — 좌표는 위도,경도 순 · vp, vp2 … vp5 */
+    var kkBy = mode === 'car' ? 'car' : (mode === 'walk' ? 'foot' : 'bicycle');
+    var kk = 'route?';
+    if (hasO) kk += 'sp=' + oLat + ',' + oLng + '&';
+    wps.forEach(function(w, i){ kk += (i === 0 ? 'vp=' : 'vp' + (i + 1) + '=') + w.lat.toFixed(7) + ',' + w.lng.toFixed(7) + '&'; });
+    kk += 'ep=' + dLat + ',' + dLng + '&by=' + kkBy;
+    function kkPoint(lat, lng, name){ return enc(String(name || '').trim()) + ',' + Number(lat).toFixed(7) + ',' + Number(lng).toFixed(7); }
+    var kkWeb = hasO
+      ? 'https://map.kakao.com/link/by/' + (mode === 'car' ? 'car' : (mode === 'walk' ? 'walk' : 'bicycle')) + '/' + kkPoint(os.lat, os.lng, oName) + '/' + wps.map(function(w){ return kkPoint(w.lat, w.lng, w.place_name); }).join('/') + '/' + kkPoint(p.lat, p.lng, q)
+      : 'https://map.kakao.com/link/to/' + qe + ',' + dLat + ',' + dLng;
+
+    var out = {
+      naver: intent('nmap', 'com.nhn.android.nmap', nv, nvWeb),
+      google: 'https://www.google.com/maps/dir/?api=1' + (hasO ? '&origin=' + oLat + ',' + oLng : '') + '&destination=' + dLat + ',' + dLng +
+        '&waypoints=' + enc(wps.map(function(w){ return w.lat.toFixed(7) + ',' + w.lng.toFixed(7); }).join('|')) + '&travelmode=' + ggMode
+    };
+    if (mode !== 'bus') out.kakao = intent('kakaomap', 'net.daum.android.map', kk, kkWeb);   /* 대중교통+카카오맵은 경유지 미지원 → 안내 시트로 분기 */
+    return out;
   }
   function autoOpenAppFor(tab){
     return (AUTO_OPEN_TABS.indexOf(tab) !== -1) ? (autoOpen[tab] || 'off') : 'off';
@@ -3863,13 +4119,19 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
       if (tab === 'car'){ openPickMap(tab, q, place, source); return 'pickmap'; }
       return '';                                                         // 끔: 후보·거리만 보여 주고 직접 탭
     }
+    /* v59: 경유지가 있으면 티맵·카카오맵(대중교통)은 경유지 연동 불가 → 짧은 안내 + 대체 앱 선택 시트 */
+    var wpsNow = wpFilled();
+    if (wpsNow.length){
+      if (app === 'tmap' && tab === 'car'){ openWpModal('tmap', tab, q, place, source); return 'wp-modal'; }
+      if (app === 'kakao' && tab === 'bus'){ openWpModal('kakao-bus', tab, q, place, source); return 'wp-modal'; }
+    }
     var links = autoOpenLinksFor(tab, q, place);
     var url = (links && links[app]) || '';
     if (!url) return '';
     autoJump.count++;
     autoJump.last = url;
     autoJump.app = app;
-    autoJump.log.push({ url: url, app: app, tab: tab, q: q, source: source, at: Date.now() });
+    autoJump.log.push({ url: url, app: app, tab: tab, q: q, source: source, at: Date.now(), waypoints: wpsNow.length });
     if (typeof autoJump.hook === 'function'){
       try { autoJump.hook(url, tab, q, source, app); } catch(e){}
       return url;
@@ -4085,7 +4347,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     var g = 'https://www.google.com/maps/';
     var pl = state.q ? placeFor(state.q) : null;
     if (pl && pl.status === 'ok'){
-      try { g = carLinks(state.q, pl).google || g; } catch(e){}
+      try { var glk = autoOpenLinksFor('car', state.q, pl); g = (glk && glk.google) || g; } catch(e){}
     }
     pickMapGoogleEl.href = g;
   }
@@ -4227,8 +4489,56 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     closePickMap();
     showToast('기본 지도 앱 선택을 초기화했어요. 다음 검색 시 다시 물어봐요.');
   });
+  /* ---------- v59: 경유지 있을 때 티맵 · 카카오맵(대중교통) 안내 시트 ----------
+     · 티맵: ‘티맵은 경유지 자동 연동을 지원하지 않아요. 네이버지도/카카오맵으로 열까요?’ → 네이버지도·카카오맵 선택 버튼
+     · 카카오맵 대중교통: ‘카카오맵 대중교통은 경유지를 지원하지 않아요. 네이버지도로 열까요?’ → 네이버지도 선택 버튼
+     · 고르면 경유지 딥링크(waypointLinks)로 바로 열고, 저장된 ‘바로 열기’ 설정은 바꾸지 않습니다. */
+  var wpModal = $('#wp-modal'), wpModalDesc = $('#wp-modal-desc'), wpModalOpts = $('#wp-modal-opts'), wpModalClose = $('#wp-modal-close');
+  var wpModalState = { pending: null };
+  function closeWpModal(){ if (wpModal) wpModal.hidden = true; wpModalState.pending = null; }
+  function openWpModal(kind, tab, q, place, source){
+    if (!wpModal || !wpModalOpts) return;
+    wpModalState.pending = { kind: kind, tab: tab, q: q, place: place, source: source || '' };
+    if (wpModalDesc) wpModalDesc.textContent = (kind === 'tmap')
+      ? '티맵은 경유지 자동 연동을 지원하지 않아요. 네이버지도/카카오맵으로 열까요?'
+      : '카카오맵 대중교통은 경유지를 지원하지 않아요. 네이버지도로 열까요?';
+    var opts = (kind === 'tmap') ? [['naver', '네이버지도', 'N'], ['kakao', '카카오맵', 'K']] : [['naver', '네이버지도', 'N']];
+    wpModalOpts.innerHTML = '';
+    opts.forEach(function(o){
+      var b = mkEl('button', 'pm-opt wp-opt');
+      b.type = 'button'; b.dataset.wpApp = o[0];
+      b.setAttribute('aria-label', o[1] + '으로 열기');
+      b.appendChild(mkEl('span', 'pm-badge ' + o[0], o[2]));
+      b.appendChild(mkEl('span', 'pm-opt-txt', o[1] + (o[0] === 'naver' ? '로 열기' : '으로 열기')));
+      b.addEventListener('click', function(){ wpModalChoose(o[0]); });
+      wpModalOpts.appendChild(b);
+    });
+    wpModal.hidden = false;
+  }
+  function wpModalChoose(app){
+    var p = wpModalState.pending;
+    closeWpModal();
+    if (!p) return;
+    var links = autoOpenLinksFor(p.tab, p.q, p.place);
+    var url = (links && links[app]) || '';
+    if (!url) return;
+    autoJump.count++;
+    autoJump.last = url;
+    autoJump.app = app;
+    autoJump.token++;
+    autoJump.log.push({ url: url, app: app, tab: p.tab, q: p.q, source: p.source, at: Date.now(), via: 'wp-modal', waypoints: wpFilled().length });
+    if (typeof autoJump.hook === 'function'){
+      try { autoJump.hook(url, p.tab, p.q, p.source, app); } catch(e){}
+      return;
+    }
+    try { window.location.href = url; } catch(e){}
+  }
+  if (wpModalClose) wpModalClose.addEventListener('click', closeWpModal);
+  if (wpModal) wpModal.addEventListener('click', function(e){ if (e.target === wpModal) closeWpModal(); });
+  window.qnWpModal = { open: openWpModal, choose: wpModalChoose, close: closeWpModal, state: wpModalState };
   document.addEventListener('keydown', function(e){
     if (e.key !== 'Escape') return;
+    if (wpModal && !wpModal.hidden){ closeWpModal(); return; }
     if (guideModal && !guideModal.hidden){ closeGuide(); return; }
     if (pickMapModal && !pickMapModal.hidden) closePickMap();
   });
@@ -4413,10 +4723,11 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     var pl = placeFor(q);
     var place = (pl && pl.status === 'ok') ? pl : null;
 
-    setLinks(navEls, q ? carLinks(q, place) : null);
-    setLinks(qfNavEls, q ? carLinks(q, place) : null);   // v17: ★ 자주 쓰는 메뉴에 고정된 길찾기 버튼
-    setLinks(walkEls, q ? walkLinks(q, place) : null);
-    setLinks(bikeDirEls, q ? bikeLinks(q, place) : null);
+    /* v59: 경유지가 있으면 경유지 딥링크(linksForMode → waypointLinks), 없으면 기존 v58 빌더 그대로 */
+    setLinks(navEls, q ? linksForMode('car', q, place) : null);
+    setLinks(qfNavEls, q ? linksForMode('car', q, place) : null);   // v17: ★ 자주 쓰는 메뉴에 고정된 길찾기 버튼
+    setLinks(walkEls, q ? linksForMode('walk', q, place) : null);
+    setLinks(bikeDirEls, q ? linksForMode('bike', q, place) : null);
 
     if (state.busMode === 'stop'){
       var sl = state.busNearby ? stopLinks('', state.busNearby) : (q ? stopLinks(q, null) : null);
@@ -4426,7 +4737,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
         if (sub) sub.textContent = (k === 'google') ? '해외 길찾기' : '정류장·도착지 정류장 검색';
       });
     } else {
-      setLinks(busEls, q ? transitLinks(q, place) : null);
+      setLinks(busEls, q ? linksForMode('bus', q, place) : null);
       Object.keys(busEls).forEach(function(k){
         var sub = busEls[k].querySelector('.app-sub');
         if (sub) sub.textContent = (k === 'google') ? '해외 길찾기' : '대중교통 길찾기';
@@ -4436,22 +4747,28 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     setSaveState(saveBtn, q);
     setSaveState(walkSaveBtn, q);
 
-    /* v58: 상단 탭 [🎫 바로 예매·호출 | 🔍 도착지 정류장 검색] — 왼쪽 탭은 5×2 그리드, 오른쪽 탭은 같은 카드 안 정류장 검색 UI */
+    /* v59: 폴더 탭 카드 [🎫 예매·호출 | 💳 교통카드 (티머니·이즐·K-패스)] — 왼쪽 탭은 5×2 그리드, 오른쪽 탭은 교통카드 3종 버튼.
+       정류장 검색은 주변 정류장 바로 위 #stop-search-bar → 정류장 검색 모드(state.busMode='stop') + 상단 검색창(#bus-q) 연동 */
     var busRouteOn = state.busMode !== 'stop';
+    var tabCards = (bookTab === 'cards');
     if (busModeRoute){
-      busModeRoute.classList.toggle('is-on', busRouteOn);
-      busModeRoute.setAttribute('aria-selected', String(busRouteOn));
-      busModeRoute.setAttribute('aria-pressed', String(busRouteOn));
+      busModeRoute.classList.toggle('is-on', !tabCards);
+      busModeRoute.setAttribute('aria-selected', String(!tabCards));
+      busModeRoute.setAttribute('aria-pressed', String(!tabCards));
     }
-    if (busModeStop){
-      busModeStop.classList.toggle('is-on', !busRouteOn);
-      busModeStop.setAttribute('aria-selected', String(!busRouteOn));
-      busModeStop.setAttribute('aria-pressed', String(!busRouteOn));
+    if (busModeCards){
+      busModeCards.classList.toggle('is-on', tabCards);
+      busModeCards.setAttribute('aria-selected', String(tabCards));
+      busModeCards.setAttribute('aria-pressed', String(tabCards));
     }
-    var bookRoutePane = $('#bus-book-route'), bookStopPane = $('#bus-book-stop');
-    if (bookRoutePane) bookRoutePane.hidden = !busRouteOn;
-    if (bookStopPane) bookStopPane.hidden = busRouteOn;
+    var bookRoutePane = $('#bus-book-route'), bookCardsPane = $('#bus-book-cards');
+    if (bookRoutePane) bookRoutePane.hidden = tabCards;
+    if (bookCardsPane) bookCardsPane.hidden = !tabCards;
     if (busQ) busQ.placeholder = busRouteOn ? '도착지' : '정류장·역 이름';
+    if (stopSearchBar){
+      stopSearchBar.classList.toggle('is-on', !busRouteOn);
+      stopSearchBar.setAttribute('aria-pressed', String(!busRouteOn));
+    }
 
     paintAutoOpen();   // v41: ‘바로 열기’ 칩 선택 상태 · 정류장 검색 모드에서 대중교통 바 숨김
     refreshStatuses();
@@ -4621,6 +4938,8 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     { tab: 'walk', form: walkForm, input: walkQ },
     { tab: 'bus', form: busForm, input: busQ }
   ];
+  /* v59: 경유지 입력창 5줄 — 기존 카카오 자동완성(280ms·2글자·거리 표시)을 그대로 재사용, 드롭다운은 각 줄 바로 아래(#wp-box 안) */
+  for (var wpa = 0; wpa < wpRows.length; wpa++) AC_TAB_DEFS.push({ tab: 'wp' + wpa, form: wpRows[wpa], input: wpInputs[wpa] });
   function acTabOfInput(inp){
     for (var i = 0; i < AC_TAB_DEFS.length; i++){ if (AC_TAB_DEFS[i].input === inp) return AC_TAB_DEFS[i].tab; }
     return '';
@@ -4777,6 +5096,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     if (!r) return;
     var tab = ac.tab, inp = ac.input;
     if (tab === 'origin'){ handleOriginPick(r); return; }   // v32: 출발지 자동완성 선택
+    if (tab.indexOf('wp') === 0){ handleWpPick(Number(tab.slice(2)), r); return; }   // v59: 경유지 자동완성 선택
     var list = ac.items.slice();
     var hasNext = ac.hasNext;
     var newQ = String(r.name || '').trim();
@@ -4943,16 +5263,16 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
   }
 
   Object.keys(navEls).forEach(function(k){
-    navEls[k].addEventListener('click', function(e){ mapClick('car', navEls, k, carLinks, e); });
+    navEls[k].addEventListener('click', function(e){ mapClick('car', navEls, k, function(q2, p2){ return linksForMode('car', q2, p2); }, e); });
   });
   Object.keys(walkEls).forEach(function(k){
-    walkEls[k].addEventListener('click', function(e){ mapClick('walk', walkEls, k, walkLinks, e); });
+    walkEls[k].addEventListener('click', function(e){ mapClick('walk', walkEls, k, function(q2, p2){ return linksForMode('walk', q2, p2); }, e); });
   });
   Object.keys(bikeDirEls).forEach(function(k){
-    bikeDirEls[k].addEventListener('click', function(e){ mapClick('walk', bikeDirEls, k, bikeLinks, e); });
+    bikeDirEls[k].addEventListener('click', function(e){ mapClick('walk', bikeDirEls, k, function(q2, p2){ return linksForMode('bike', q2, p2); }, e); });
   });
   Object.keys(busEls).forEach(function(k){
-    busEls[k].addEventListener('click', function(e){ mapClick('bus', busEls, k, transitLinks, e); });
+    busEls[k].addEventListener('click', function(e){ mapClick('bus', busEls, k, function(q2, p2){ return linksForMode('bus', q2, p2); }, e); });
   });
 
   /* ---------- 📍 출발지 바 (상단 공통) ----------
@@ -5303,6 +5623,137 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     });
   }
   paintMyloc();
+
+  /* ---------- v59: 경유지 상태·그리기·순서·삭제 ----------
+     · state.waypoints 최대 5곳 [{ place_name, lat, lng }] — 자동완성에서 고르면 place_name·lat·lng 저장
+     · #wp-add: 줄 추가(5개면 비활성) · ↑/↓: 위·아래 경유지와 즉시 교체(맨 위 ↑ · 맨 아래 ↓ 비활성) · ×: 삭제
+     · 경유지가 1개 이상이면 #wp-box를 펼치고 플로팅 ⇅ 스왑 버튼은 숨김(경유지 줄과 겹침 0 · 확정 시안과 동일) · 0개면 상자 숨김 + ⇅ 복원 */
+  var WP_MAX = 5;
+  function wpFilled(){
+    var out = [];
+    (state.waypoints || []).forEach(function(w){
+      if (!w) return;
+      var name = String(w.place_name || '').trim();
+      var lat = Number(w.lat), lng = Number(w.lng);
+      if (name && w.lat !== null && w.lng !== null && w.lat !== undefined && w.lng !== undefined && isFinite(lat) && isFinite(lng)){
+        out.push({ place_name: name, lat: lat, lng: lng });
+      }
+    });
+    return out;
+  }
+  function wpRender(){
+    var n = state.waypoints.length;
+    if (wpBoxEl) wpBoxEl.hidden = (n === 0);
+    for (var i = 0; i < WP_MAX; i++){
+      var row = wpRows[i];
+      if (!row) continue;
+      var on = i < n;
+      row.hidden = !on;
+      if (!on) continue;
+      var w = state.waypoints[i];
+      var q = wpInputs[i];
+      if (q){
+        if (document.activeElement !== q) q.value = String(w.place_name || '');
+        q.placeholder = '경유지 ' + (i + 1) + ' 입력';
+        q.setAttribute('aria-label', '경유지 ' + (i + 1));
+      }
+      var num = row.querySelector('.wp-num');
+      if (num) num.textContent = String(i + 1);
+      if (wpUps[i]){ wpUps[i].disabled = (i === 0); wpUps[i].setAttribute('aria-label', '경유지 ' + (i + 1) + ' 위로 이동'); }
+      if (wpDowns[i]){ wpDowns[i].disabled = (i === n - 1); wpDowns[i].setAttribute('aria-label', '경유지 ' + (i + 1) + ' 아래로 이동'); }
+      if (wpDels[i]) wpDels[i].setAttribute('aria-label', '경유지 ' + (i + 1) + ' 삭제');
+    }
+    if (wpAddBtn){
+      wpAddBtn.disabled = (n >= WP_MAX);
+      wpAddBtn.classList.toggle('is-max', n >= WP_MAX);
+      wpAddBtn.setAttribute('aria-expanded', String(n > 0));
+      wpAddBtn.setAttribute('aria-label', n >= WP_MAX ? '경유지 최대 5곳' : ('경유지 추가 (' + n + '/5)'));
+    }
+    if (swapBtn) swapBtn.hidden = (n > 0);
+  }
+  function wpRefreshLinks(){ try { refresh(); } catch(e){} }
+  function wpAdd(){
+    if (state.waypoints.length >= WP_MAX) return;
+    state.waypoints.push({ place_name: '', lat: null, lng: null });
+    acClose();
+    wpRender();
+    var inp = wpInputs[state.waypoints.length - 1];
+    try { if (inp) inp.focus(); } catch(e){}
+  }
+  function wpRemove(i){
+    if (i < 0 || i >= state.waypoints.length) return;
+    acClose();
+    state.waypoints.splice(i, 1);
+    wpRender();
+    wpRefreshLinks();
+  }
+  function wpMove(i, dir){
+    var n = state.waypoints.length, j = i + dir;
+    if (i < 0 || i >= n || j < 0 || j >= n) return;
+    acClose();
+    var tmp = state.waypoints[i];
+    state.waypoints[i] = state.waypoints[j];
+    state.waypoints[j] = tmp;
+    wpRender();
+    wpRefreshLinks();
+  }
+  function handleWpPick(i, r){
+    if (i < 0 || i >= state.waypoints.length) return;
+    var name = String((r && r.name) || '').trim();
+    var lat = Number(r && r.lat), lng = Number(r && r.lng);
+    acClose();
+    if (!name || r.lat === null || r.lng === null || r.lat === undefined || r.lng === undefined || !isFinite(lat) || !isFinite(lng)){ wpRender(); return; }
+    state.waypoints[i] = { place_name: name, lat: lat, lng: lng };
+    var inp = wpInputs[i];
+    if (inp){ inp.value = name; try { inp.blur(); } catch(e){} }
+    wpRender();
+    wpRefreshLinks();
+  }
+  if (wpAddBtn) wpAddBtn.addEventListener('click', wpAdd);
+  for (var wpj = 0; wpj < wpRows.length; wpj++){
+    (function(i){
+      var inp = wpInputs[i];
+      if (inp){
+        inp.addEventListener('input', function(){ acOnInput(inp); });
+        inp.addEventListener('compositionstart', function(){ ac.composing = true; });
+        inp.addEventListener('compositionend', function(){ ac.composing = false; acOnInput(inp); });
+        inp.addEventListener('keydown', function(e){
+          if (e.key === 'Enter'){
+            e.preventDefault();
+            if (ac.open && ac.input === inp && ac.items && ac.items.length){ acPick(0); return; }
+            try { inp.blur(); } catch(err){}
+          } else if (e.key === 'Escape'){
+            acClose();
+          }
+        });
+        inp.addEventListener('blur', function(){
+          /* blur 직후 바로 처리하면 드롭다운 클릭이 취소될 수 있어 180ms 뒤에 (출발지 입력과 같은 방식) */
+          setTimeout(function(){
+            if (document.activeElement === inp) return;
+            var w = state.waypoints[i];
+            if (!w) return;
+            if (ac.open && ac.input === inp) acClose();
+            var v = normalizeQuery(inp.value);
+            if (!v){
+              if (String(w.place_name || '') || w.lat !== null){ w.place_name = ''; w.lat = null; w.lng = null; inp.value = ''; wpRender(); wpRefreshLinks(); }
+            } else if (inp.value.trim() !== String(w.place_name || '')){
+              /* 자동완성에서 고르지 않은 글자는 버리고 확정된 경유지 이름(또는 빈값)으로 되돌립니다 */
+              inp.value = String(w.place_name || '');
+            }
+          }, 180);
+        });
+      }
+      if (wpUps[i]) wpUps[i].addEventListener('click', function(e){ e.preventDefault(); wpMove(i, -1); });
+      if (wpDowns[i]) wpDowns[i].addEventListener('click', function(e){ e.preventDefault(); wpMove(i, 1); });
+      if (wpDels[i]) wpDels[i].addEventListener('click', function(e){ e.preventDefault(); wpRemove(i); });
+    })(wpj);
+  }
+  wpRender();
+  window.qnWay = {
+    max: WP_MAX,
+    state: function(){ return { open: state.waypoints.length, waypoints: state.waypoints.map(function(w){ return { place_name: w.place_name, lat: w.lat, lng: w.lng }; }), filled: wpFilled() }; },
+    add: wpAdd, remove: wpRemove, move: wpMove, pick: handleWpPick, links: waypointLinks, filled: wpFilled
+  };
 
   /* ---------- v11: 실시간 정류장·도착 (공공데이터 중계 Worker · API 키 없음 · 무료) ---------- */
   var busLiveEl = $('#bus-live');
@@ -6891,6 +7342,26 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     }
     return 'https://map.kakao.com/link/search/' + enc(st.name);
   }
+  /* v59: 실시간 미지원 역(에버라인 등)은 펼침 패널 0px — 카드를 누르면 카카오맵 해당 역 화면으로 바로 연결 */
+  var subKakaoJump = { count: 0, last: '', log: [], hook: null };
+  window.qnSubKakao = subKakaoJump;
+  function openSubKakao(st){
+    if (!st) return '';
+    var url = subKakaoMapLink(st);
+    if (!url) return '';
+    subKakaoJump.count++;
+    subKakaoJump.last = url;
+    subKakaoJump.log.push({ url: url, name: st.name, at: Date.now() });
+    if (typeof subKakaoJump.hook === 'function'){
+      try { subKakaoJump.hook(url, st); } catch(e){}
+      return url;
+    }
+    try {
+      var w = window.open(url, '_blank', 'noopener');
+      if (!w) window.location.href = url;
+    } catch(e){ try { window.location.href = url; } catch(e2){} }
+    return url;
+  }
   function subLinkBtn(label, href, cls){
     var a = document.createElement('a');
     a.className = 'sub-link' + (cls ? ' ' + cls : '');
@@ -6934,7 +7405,12 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
       a.status = rows.length ? 'ok' : 'empty';
       a.rows = rows; a.at = Date.now(); a.syncing = false;
       subLive.lastAt = a.at;
-      if (subLive.openKey === st.key) renderSubLive();
+      /* v59: 도착 정보가 없는 역(미지원)은 펼침 패널 없이 카카오맵으로 바로 */
+      if (!rows.length && subLive.openKey === st.key && subStationUnsupported(st)){
+        subLive.openKey = '';
+        openSubKakao(st);
+      }
+      if (subLive.openKey === st.key || subStationUnsupported(st)) renderSubLive();
       return a;
     }, function(){
       if (seqNow !== subLive.seq || subLive.arrivals[st.key] !== a) return a;
@@ -6985,6 +7461,8 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     return p;
   }
   function toggleSubway(st){
+    /* v59: 실시간 미지원 역은 펼치지 않고 바로 카카오맵으로 */
+    if (subStationUnsupported(st)){ openSubKakao(st); return; }
     if (subLive.openKey === st.key){
       subLive.openKey = '';
       renderSubLive();
@@ -7095,13 +7573,14 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
       var isUn = subStationUnsupported(st);
       if (isUn && !subLive.subExpanded && st.key !== firstUnsupportedKey && st.key !== subLive.openKey){ return; }
       var item = mkEl('div', 'sub-item');
-      var open = subLive.openKey === st.key;
-      var card = mkEl('div', 'stop-card sub-card' + (open ? ' is-open' : ''));
+      /* v59: 실시간 미지원 역은 펼침 패널을 만들지 않음(0px 추가 높이) · 카드 탭 → 카카오맵 바로 열기 */
+      var open = !isUn && subLive.openKey === st.key;
+      var card = mkEl('div', 'stop-card sub-card' + (open ? ' is-open' : '') + (isUn ? ' is-kakao' : ''));
       card.setAttribute('role', 'button');
       card.setAttribute('tabindex', '0');
-      card.setAttribute('aria-expanded', String(open));
+      if (!isUn) card.setAttribute('aria-expanded', String(open));
       card.dataset.subKey = st.key;
-      card.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){ e.preventDefault(); toggleSubway(st); } });
+      card.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){ e.preventDefault(); if (isUn) openSubKakao(st); else toggleSubway(st); } });
       card.appendChild(iconSpan('stop-ic', '#i-train'));
       var txt = mkEl('span', 'stop-txt');
       txt.appendChild(mkEl('span', 'stop-name', st.name));
@@ -7112,10 +7591,24 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
         b.style.background = inf.bg; b.style.color = inf.fg;
         lines.appendChild(b);
       });
+      if (isUn){
+        /* v59: 노선 배지 옆 작은 노란 ‘카카오맵 실시간’ 알약(배지와 같은 19px 높이 · 탭하면 카드 열림과 분리해 카카오맵 바로 열기) */
+        var kp = document.createElement('a');
+        kp.className = 'sub-kakao-pill';
+        kp.href = subKakaoMapLink(st);
+        kp.target = '_blank';
+        kp.rel = 'noopener';
+        kp.textContent = '카카오맵 실시간';
+        kp.title = '카카오맵 실시간 보기';
+        kp.setAttribute('aria-label', '카카오맵 실시간 보기');
+        kp.addEventListener('click', function(e){ e.stopPropagation(); if (typeof subKakaoJump.hook === 'function'){ e.preventDefault(); openSubKakao(st); } });
+        kp.addEventListener('keydown', function(e){ e.stopPropagation(); });
+        lines.appendChild(kp);
+      }
       txt.appendChild(lines);
       card.appendChild(txt);
       card.appendChild(buildStopSide(st));
-      card.addEventListener('click', function(){ toggleSubway(st); });
+      card.addEventListener('click', function(){ if (isUn) openSubKakao(st); else toggleSubway(st); });
       item.appendChild(card);
       if (open) item.appendChild(buildSubPanel(st));
       subLiveEl.appendChild(item);
@@ -7150,35 +7643,25 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
       }
     }
   }
-  busModeRoute.addEventListener('click', function(){ if (state.busMode !== 'route') setBusMode('route'); });
-  busModeStop.addEventListener('click', function(){
-    if (state.busMode !== 'stop'){
-      var sq0 = $('#stop-q');
-      if (sq0 && !sq0.value.trim() && busQ && busQ.value.trim()) sq0.value = busQ.value.trim();
-      setBusMode('stop');
-    }
-    var sq = $('#stop-q');
-    try { (sq || busQ).focus(); } catch(e){}   /* v58: 카드 안 정류장 검색창 바로 열기 */
-  });
-  /* v58: 카드 안 ‘도착지 정류장 검색’ 폼 — 기존 정류장 검색 흐름(loadStopsByKeyword → 실시간 버스 목록)을 그대로 타게 */
-  var stopFormEl = $('#stop-form'), stopQEl = $('#stop-q');
-  if (stopFormEl) stopFormEl.addEventListener('submit', function(e){
-    e.preventDefault();
-    acClose();
-    var sq = normalizeQuery(stopQEl ? stopQEl.value : '');
-    if (!sq){
-      notices.bus = '정류장 이름이나 동네·역 이름을 입력하세요.';
-      refreshStatuses();
-      try { if (stopQEl) stopQEl.focus(); } catch(e){}
-      return;
-    }
-    setQuery(sq);
-    startLookup(sq);
-    loadStopsByKeyword(sq);
-    try { if (stopQEl) stopQEl.blur(); busQ.blur(); } catch(e){}
-    var live = $('#bus-live');
-    if (live){ try { live.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch(e){} }
-  });
+  /* v59: 폴더 탭 카드 — 왼쪽 ‘🎫 예매·호출’(기본)은 5×2 그리드 + 정류장 검색 모드 종료(route), 오른쪽 ‘💳 교통카드’는 교통카드 3종 버튼 */
+  function setBookTab(t){
+    var next = (t === 'cards') ? 'cards' : 'route';
+    bookTab = next;
+    if (next === 'route' && state.busMode !== 'route'){ setBusMode('route'); return; }   /* setBusMode가 refresh 포함 */
+    refresh();
+  }
+  busModeRoute.addEventListener('click', function(){ setBookTab('route'); });
+  if (busModeCards) busModeCards.addEventListener('click', function(){ setBookTab('cards'); });
+  /* v59: 주변 정류장 바로 위 슬림 ‘🔍 도착지 정류장 검색’ 바 — 누르면 정류장 검색 모드 + 상단 검색창(#bus-q) 연동(포커스) */
+  function openStopSearch(){
+    if (bookTab !== 'route'){ bookTab = 'route'; }
+    if (state.busMode !== 'stop'){ setBusMode('stop'); }
+    else { refresh(); }
+    try { if (busQ && busQ.scrollIntoView) busQ.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(e){}
+    try { if (busQ && busQ.focus) busQ.focus({ preventScroll: true }); } catch(e){ try { busQ.focus(); } catch(e2){} }
+  }
+  if (stopSearchBar) stopSearchBar.addEventListener('click', openStopSearch);
+  window.qnBook = { tab: function(){ return bookTab; }, set: setBookTab, stopSearch: openStopSearch };   /* v59 검증용 */
 
   nearbyBtn.addEventListener('click', function(){
     if (busy.nearby) return;
@@ -8492,7 +8975,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     /* v56: cat 기본 = gas(주유소) · gas(오피넷 최저가) · bank(BK9) · mart(MT1) 상태 추가 */
     car: { key: '', loc: null, cat: 'gas', data: null, status: 'idle', seq: 0, district: '', region: '', shown: NEAR_TOUR_FIRST, errMsg: '', gov: null, govStatus: 'idle', govSeq: 0,
            bank: null, bankStatus: 'idle', bankSeq: 0, mart: null, martStatus: 'idle', martSeq: 0,
-           gas: null, gasStatus: 'idle', gasSeq: 0, gasProd: 'B027', gasSort: 'price', gasReason: '' },
+           gas: null, gasStatus: 'idle', gasSeq: 0, gasProd: 'B027', gasSort: 'price', gasBrand: 'all', gasReason: '' },   /* v59: gasBrand = 정유사 필터('all'|SK|GS|S-OIL|현대|알뜰) */
     walk: { key: '', loc: null, data: null, status: 'idle', seq: 0 }
   };
   var nearWaitTimer = 0;
@@ -8996,6 +9479,8 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
      · 빈 결과·오류·한도 초과(Worker ok:false) → ‘오피넷에서 최저가 보기 ↗’ 링크 폴백 */
   var GAS_PROD_KEY = 'qn_gas_prod_v1';
   var GAS_SORT_KEY = 'qn_gas_sort_v1';   /* v58: 주유소 정렬 — 'price'(가격순, 기본) | 'dist'(거리순) */
+  var GAS_BRAND_KEY = 'qn_gas_brand_v1';  /* v59: 주유소 정유사 필터 — 'all'(전체, 기본) | 'SK' | 'GS' | 'S-OIL' | '현대' | '알뜰' */
+  var GAS_BRAND_CHIPS = ['all', 'SK', 'GS', 'S-OIL', '현대', '알뜰'];
   var GAS_BRANDS = { SKE: 'SK에너지', GSC: 'GS칼텍스', HDO: 'HD현대오일뱅크', SOL: 'S-OIL', RTE: '자영알뜰', RTO: '알뜰주유소', RTX: '고속도로알뜰', NHO: 'NH알뜰', SKG: 'SK가스', E1G: 'E1', ETC: '자가상표' };
   var GAS_OPINET_URL = 'https://www.opinet.co.kr/searRgSelect.do';   /* 폴백: 오피넷 ‘싼 주유소 찾기’ */
   var GAS_TTL = 10 * 60 * 1000;   /* 같은 위치·유종 10분 재사용(Worker 60분 캐시는 따로) */
@@ -9008,8 +9493,43 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     try { var s = localStorage.getItem(GAS_SORT_KEY); return s === 'dist' ? 'dist' : 'price'; } catch(e){ return 'price'; }
   }
   function saveGasSort(s){ try { localStorage.setItem(GAS_SORT_KEY, s); } catch(e){} }
+  function loadGasBrand(){
+    try { var b = localStorage.getItem(GAS_BRAND_KEY); return GAS_BRAND_CHIPS.indexOf(b) !== -1 ? b : 'all'; } catch(e){ return 'all'; }
+  }
+  function saveGasBrand(b){ try { localStorage.setItem(GAS_BRAND_KEY, b); } catch(e){} }
+  /* v59: 오피넷 브랜드 코드(poll_div_co → Worker brand) / 브랜드명 → 필터 그룹.
+     SK·SKE → SK · GS·GSC → GS · S-OIL·SOL → S-OIL · 현대·HDO → 현대 · 알뜰·RTX·NHO(알뜰 포함 명칭/코드) → 알뜰 · 그 외(자가 ETC 등)는 '' → ‘전체’에서만 표시 */
+  function gasBrandGroup(it){
+    if (!it) return '';
+    var code = String(it.brandCode || it.brand || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    var nm = String(it.brand || '');
+    if (code === 'SKE' || code === 'SK' || nm === 'SK') return 'SK';
+    if (code === 'GSC' || code === 'GS' || nm === 'GS') return 'GS';
+    if (code === 'SOL' || code === 'S-OIL' || code === 'SOIL' || nm === 'S-OIL') return 'S-OIL';
+    if (code === 'HDO' || code === 'HD' || nm === '현대') return '현대';
+    if (code === 'RTX' || code === 'NHO' || code === 'RTE' || code === 'RTO' || /알뜰/.test(nm) || nm === '알뜰') return '알뜰';
+    return '';
+  }
+  function gasBrandBadge(it){
+    var g = gasBrandGroup(it);
+    if (g === 'SK') return { key: 'sk', label: 'SK' };
+    if (g === 'GS') return { key: 'gs', label: 'GS' };
+    if (g === 'S-OIL') return { key: 'soil', label: 'S-OIL' };
+    if (g === '현대') return { key: 'hyundai', label: '현대' };
+    if (g === '알뜰') return { key: 'alttal', label: '알뜰' };
+    var code = String(it.brandCode || it.brand || '').toUpperCase();
+    var nm = String(it.brand || '').trim();
+    var lbl = (code === 'ETC' || code === '' || nm === '자가상표') ? '자가' : (nm.length > 5 ? nm.slice(0, 5) : (nm || '기타'));
+    return { key: 'etc', label: lbl };
+  }
+  function gasBrandFilter(items, brand){
+    var arr = items || [];
+    if (!brand || brand === 'all') return arr.slice();
+    return arr.filter(function(it){ return gasBrandGroup(it) === brand; });
+  }
   nearState.car.gasProd = loadGasProd();   /* v56: 저장된 유종(qn_gas_prod_v1)을 불러온다 — GAS_PROD_KEY 가 정의된 뒤에 실행 */
   nearState.car.gasSort = loadGasSort();   /* v58: 저장된 정렬(qn_gas_sort_v1 · 기본 가격순) */
+  nearState.car.gasBrand = loadGasBrand(); /* v59: 저장된 정유사 필터(qn_gas_brand_v1 · 기본 전체) */
   function gasDistOf(it){ var d = it && it.dist; return (d === null || d === undefined || !isFinite(d)) ? 1e9 : Number(d); }
   /* v58: 같은 /gas 응답(price·dist 모두 포함)을 클라이언트에서 즉시 재정렬 — 추가 API 호출 없음(오피넷 300콜/일 보호) */
   function gasSorted(items, mode){
@@ -9030,7 +9550,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
       if (!isFinite(price) || price <= 0) return;
       var code = String(x.brand || '').toUpperCase();
       out.push({
-        id: String(x.id || ''), name: String(x.name || ''), brand: GAS_BRANDS[code] || String(x.brandName || code),
+        id: String(x.id || ''), name: String(x.name || ''), brand: GAS_BRANDS[code] || String(x.brandName || code), brandCode: code,
         price: Math.round(price), lat: hasLL ? lat : null, lng: hasLL ? lng : null,
         dist: isFinite(d) ? Math.round(d) : null, addr: String(x.addr || ''), kind: '주유소', cat: ''
       });
@@ -9080,6 +9600,13 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
       var sel = b.getAttribute('data-gas-sort') === nearState.car.gasSort;
       b.classList.toggle('is-on', sel); b.setAttribute('aria-pressed', String(sel));
     });
+    /* v59: 정유사 필터 칩(주유소 칩일 때만) — 선택값 표시 */
+    var brandsEl = $('#near-gas-brands');
+    if (brandsEl) brandsEl.hidden = !show;
+    $$('#near-gas-brands .gas-brand').forEach(function(b){
+      var sel = b.getAttribute('data-gas-brand') === (nearState.car.gasBrand || 'all');
+      b.classList.toggle('is-on', sel); b.setAttribute('aria-pressed', String(sel));
+    });
   }
   function nearBuildGasCard(it, rank, isLowest, onClick){
     var b = mkEl('button', 'near-place gas-card' + (isLowest ? ' is-first' : ''));
@@ -9089,7 +9616,12 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     b.appendChild(mkEl('span', 'gas-rank' + (isLowest ? ' is-top' : ''), isLowest ? '최저가' : String(rank)));
     var main = mkEl('span', 'np-main');
     main.appendChild(mkEl('span', 'np-name', it.name));
-    main.appendChild(mkEl('span', 'np-meta', it.brand + (dt ? ' · ' + dt : '')));
+    /* v59: 상표명 앞 컬러 뱃지 알약(알뜰 주황 · SK 빨강 · GS 초록 · S-OIL 노랑 · 현대 파랑 · 자가 회색) */
+    var metaEl = mkEl('span', 'np-meta gas-meta');
+    var gb = gasBrandBadge(it);
+    metaEl.appendChild(mkEl('span', 'gas-badge gb-' + gb.key, gb.label));
+    metaEl.appendChild(mkEl('span', 'gas-meta-txt', it.brand + (dt ? ' · ' + dt : '')));
+    main.appendChild(metaEl);
     b.appendChild(main);
     var pr = mkEl('span', 'gas-price');
     pr.appendChild(document.createTextNode(gasWon(it.price)));
@@ -9116,11 +9648,20 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     if (!items || !items.length){
       nearGasFallback(el); if (foot) foot.hidden = true; return;
     }
+    /* v59: 정유사 필터(기본 전체) → 이미 받은 /gas 응답을 클라이언트에서 0ms 필터(추가 /gas 요청 0건) */
+    var brand = st.gasBrand || 'all';
+    var pool = gasBrandFilter(items, brand);
+    if (!pool.length){
+      el.innerHTML = '';
+      el.appendChild(mkEl('p', 'near-note gas-brand-empty', '근처에 해당 정유사 주유소가 없어요'));
+      if (foot) foot.hidden = true;
+      return;
+    }
     /* v58: 정렬 선택(가격순 기본 | 거리순) — 이미 받은 목록을 그대로 재정렬만 한다(추가 /gas 요청 0건) */
     var mode = (st.gasSort === 'dist') ? 'dist' : 'price';
-    var priceOrder = gasSorted(items, 'price');
-    var lowest = priceOrder[0];   /* 실제 전체 중 최저가(같은 가격이면 더 가까운 곳) */
-    var list = (mode === 'dist') ? gasSorted(items, 'dist') : priceOrder;
+    var priceOrder = gasSorted(pool, 'price');
+    var lowest = priceOrder[0];   /* 필터된 목록의 실제 최저가(같은 가격이면 더 가까운 곳) */
+    var list = (mode === 'dist') ? gasSorted(pool, 'dist') : priceOrder;
     var shown = Math.min(list.length, st.shown || NEAR_TOUR_FIRST);
     el.innerHTML = '';
     list.slice(0, shown).forEach(function(it, i){
@@ -9363,6 +9904,19 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
   }
   $$('#near-gas-sort .gas-sort-btn').forEach(function(b){
     b.addEventListener('click', function(){ setGasSort(b.getAttribute('data-gas-sort')); });
+  });
+  /* v59: 주유소 정유사 필터 — 전체 | SK | GS | S-OIL | 현대 | 알뜰 · qn_gas_brand_v1 저장 · /gas 재호출 없이 즉시 필터 */
+  function setGasBrand(b){
+    if (GAS_BRAND_CHIPS.indexOf(b) === -1) return;
+    if (nearState.car.gasBrand === b) return;
+    nearState.car.gasBrand = b;
+    saveGasBrand(b);
+    nearState.car.shown = NEAR_TOUR_FIRST;
+    nearPaintGasProds();
+    if (nearState.car.cat === 'gas') nearPaintCar();
+  }
+  $$('#near-gas-brands .gas-brand').forEach(function(b){
+    b.addEventListener('click', function(){ setGasBrand(b.getAttribute('data-gas-brand')); });
   });
   $$('#near-walk-chips .near-chip').forEach(function(b){
     b.addEventListener('click', function(){
