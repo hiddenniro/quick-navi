@@ -27,6 +27,13 @@
 - `#pickmap-google`: 작은 밑줄 링크(14px) → `display:flex; width:100%; min-height:44px; border-radius:14px; background:var(--field); border:1px solid var(--line); color:var(--text); font-size:15px; font-weight:800; text-decoration:none` 풀폭 버튼 + 앞에 `🌍` (다크 `#1F2631`/`#3A4558`/`#F3F4F6`). **위치: `⚙ 내비·설정` 모달의 `자동차 · 대중교통 · 도보·자전거` 지도 앱 선택 구역(`#pickmap-opts`) 맨 아래 줄**으로 포함(같은 묶음 · `border-radius:16px; min-height:48px`) — `pickMapRender`이 설정 모드일 때 `#pickmap-opts` 끝에 붙이고, 첫 방문 자동 선택 시트에서는 숨기고 시트 자리로 되돌립니다.
 - 스크린샷: `work/qn-test/v62_settings_close_390.png`.
 
+### 4. `자동차` 탭 `주유소` — 정유사 필터 칩 줄(`#near-gas-brands`) 제거 (3줄 → 2줄)
+
+- 기존 3번째 줄 `#near-gas-brands`(`전체 | SK | GS | S-OIL | 현대 | 알뜰`)를 DOM·CSS·JS(`setGasBrand`·`GAS_BRAND_CHIPS`·`loadGasBrand`·`saveGasBrand`·`gasBrandFilter` 필터링)에서 제거했습니다. 이제 `유종(휘발유·경유·LPG) | 가격순·거리순` 줄 바로 아래 카드 목록 2줄.
+- 항상 전체 정유사 표시: `nearState.car.gasBrand = 'all'` 고정 · `nearPaintGas`는 `var pool = items`(저장된 `qn_gas_brand_v1` 값은 읽지 않음 · 필터 비활성).
+- 카드 안 컬러 정유사 뱃지(`.gas-badge`: SK 빨강 · GS 초록 · S-OIL 노랑 · 현대 파랑 · 알뜰 주황 · 자가 회색)는 그대로 유지합니다.
+- 검증·스크린샷: `work/qn-test/test_v62_live.py` G 섹션 · `v62_gas_two_rows_390.png`.
+
 ## v60 변경 (출발지 바 오른쪽 끝 2줄 `경유지 / 추가` 버튼 — `검색` 버튼과 같은 도안·크기 · 출발지/도착지 입력칸 통일)
 
 - 서비스워커 캐시 이름은 `quick-navi-v60`(`sw.js`) — 변경 파일은 `index.html`·`sw.js`·`README.md` 3개. v59 기능(경유지 최대 5곳 펼침 `↑`/`↓`/`×` · 지도 앱 경유지 딥링크 · 티맵/카카오맵 대중교통 안내 시트 · 미지원 지하철역 `카카오맵 실시간` 알약 · 대중교통 `도착지 정류장 검색` 바 · 폴더 탭 `예매·호출 | 교통카드 (티머니·이즐·K-패스)` · 주유소 정유사 필터 칩/컬러 뱃지 · 클룩 고정 띠 · `⚙ 내비·설정` 모달)는 그대로.

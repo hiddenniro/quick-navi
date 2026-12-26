@@ -953,26 +953,7 @@ html[data-theme="dark"] .pickmap-close-bottom:active{ background:#CBD5E1; }
   .gas-prods .near-chip{ padding:0 9px; font-size:12.5px; }
   .gas-sort-btn{ padding:0 7px; font-size:11.5px; }
 }
-/* ---------- v59: 주유소 정유사 필터 칩 줄 — 유종·정렬 줄 바로 아래 · 전체(진한 활성 알약) | ● SK | ● GS | ● S-OIL | ● 현대 | ● 알뜰 ----------
-   · localStorage qn_gas_brand_v1 · 이미 받은 /gas 응답에서 클라이언트 즉시 필터(추가 API 0건)
-   · 390/360 한 줄에 모두 보이고 320px는 가로 스크롤(overflow-x:auto, 페이지 넘침 0) */
-.gas-brands{ display:flex; align-items:center; gap:5px; min-width:0; overflow-x:auto; overflow-y:hidden; padding:1px 0 2px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
-.gas-brands::-webkit-scrollbar{ display:none; }
-.gas-brands[hidden]{ display:none !important; }
-.gas-brand{
-  flex:none; display:inline-flex; align-items:center; justify-content:center; gap:4px; height:32px; padding:0 8px;
-  border-radius:999px; border:1px solid var(--line); background:var(--chip); color:var(--text);
-  font-family:inherit; font-size:13px; font-weight:700; letter-spacing:-.03em; line-height:1; white-space:nowrap; cursor:pointer;
-  transition:background .12s ease, color .12s ease, transform .06s ease;
-}
-.gas-brand .gb-dot{ width:7px; height:7px; border-radius:50%; flex:none; display:inline-block; }
-.gas-brand.is-on, .gas-brand[aria-pressed="true"]{ background:#111827; border-color:#111827; color:#FFFFFF; font-weight:800; }
-.gas-brand.is-on .gb-dot{ box-shadow:0 0 0 1.5px rgba(255,255,255,.75); }
-.gas-brand:active{ transform:scale(.97); }
-@media (max-width:389px){ .gas-brands{ gap:5px; } .gas-brand{ padding:0 8px; font-size:12.5px; gap:3px; } }
-@media (max-width:359px){ .gas-brands{ gap:4px; } .gas-brand{ padding:0 7px; font-size:12px; gap:3px; } }
-html[data-theme="dark"] .gas-brand{ background:#1F2631; border-color:#2E3644; color:#E5E7EB; }
-html[data-theme="dark"] .gas-brand.is-on, html[data-theme="dark"] .gas-brand[aria-pressed="true"]{ background:#F3F4F6; border-color:#F3F4F6; color:#111827; }
+/* v62: 주유소 정유사 필터 칩 줄(#near-gas-brands) 제거 — 3줄(유종·정렬 / 정유사 / 카드) → 2줄로 정리. 카드 안 컬러 정유사 뱃지(.gas-badge)는 그대로 유지 */
 /* 카드 정유사 컬러 뱃지 알약 — 상표명 앞에 (알뜰 주황 · SK 빨강 · GS 초록 · S-OIL 노랑 · 현대 파랑 · 자가 회색) */
 .gas-card .np-meta.gas-meta{ display:flex; align-items:center; gap:5px; min-width:0; }
 .gas-meta-txt{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -2023,15 +2004,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
             <button type="button" class="gas-sort-btn" data-gas-sort="dist" aria-pressed="false">거리순</button>
           </div>
         </div>
-        <!-- v59: 정유사 필터 칩 — 전체(진한 활성 알약) | ● SK | ● GS | ● S-OIL | ● 현대 | ● 알뜰 · localStorage qn_gas_brand_v1 · 이미 받은 /gas 응답에서 0ms 즉시 필터(추가 API 0건) -->
-        <div id="near-gas-brands" class="gas-brands" role="group" aria-label="정유사 선택" hidden>
-          <button type="button" class="gas-brand is-on" data-gas-brand="all" aria-pressed="true">전체</button>
-          <button type="button" class="gas-brand" data-gas-brand="SK" aria-pressed="false"><span class="gb-dot" style="background:#ef4444" aria-hidden="true"></span>SK</button>
-          <button type="button" class="gas-brand" data-gas-brand="GS" aria-pressed="false"><span class="gb-dot" style="background:#10b981" aria-hidden="true"></span>GS</button>
-          <button type="button" class="gas-brand" data-gas-brand="S-OIL" aria-pressed="false"><span class="gb-dot" style="background:#f59e0b" aria-hidden="true"></span>S-OIL</button>
-          <button type="button" class="gas-brand" data-gas-brand="현대" aria-pressed="false"><span class="gb-dot" style="background:#2563eb" aria-hidden="true"></span>현대</button>
-          <button type="button" class="gas-brand" data-gas-brand="알뜰" aria-pressed="false"><span class="gb-dot" style="background:#f97316" aria-hidden="true"></span>알뜰</button>
-        </div>
+        <!-- v62: 정유사 필터 칩 줄(#near-gas-brands: 전체|SK|GS|S-OIL|현대|알뜰) 제거 — ‘너무 조잡스럽다’ → 항상 전체 정유사 표시, 카드 안 컬러 정유사 뱃지만 유지 -->
         <div id="near-car-list" class="near-list"></div>
         <p id="near-gas-foot" class="gas-foot" hidden>출처: 한국석유공사 오피넷</p>
       </section>
@@ -9221,7 +9194,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     /* v56: cat 기본 = gas(주유소) · gas(오피넷 최저가) · bank(BK9) · mart(MT1) 상태 추가 */
     car: { key: '', loc: null, cat: 'gas', data: null, status: 'idle', seq: 0, district: '', region: '', shown: NEAR_TOUR_FIRST, errMsg: '', gov: null, govStatus: 'idle', govSeq: 0,
            bank: null, bankStatus: 'idle', bankSeq: 0, mart: null, martStatus: 'idle', martSeq: 0,
-           gas: null, gasStatus: 'idle', gasSeq: 0, gasProd: 'B027', gasSort: 'price', gasBrand: 'all', gasReason: '' },   /* v59: gasBrand = 정유사 필터('all'|SK|GS|S-OIL|현대|알뜰) */
+           gas: null, gasStatus: 'idle', gasSeq: 0, gasProd: 'B027', gasSort: 'price', gasBrand: 'all', gasReason: '' },   /* v62: gasBrand는 항상 'all' (정유사 필터 줄 제거) */
     walk: { key: '', loc: null, data: null, status: 'idle', seq: 0 }
   };
   var nearWaitTimer = 0;
@@ -9725,8 +9698,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
      · 빈 결과·오류·한도 초과(Worker ok:false) → ‘오피넷에서 최저가 보기 ↗’ 링크 폴백 */
   var GAS_PROD_KEY = 'qn_gas_prod_v1';
   var GAS_SORT_KEY = 'qn_gas_sort_v1';   /* v58: 주유소 정렬 — 'price'(가격순, 기본) | 'dist'(거리순) */
-  var GAS_BRAND_KEY = 'qn_gas_brand_v1';  /* v59: 주유소 정유사 필터 — 'all'(전체, 기본) | 'SK' | 'GS' | 'S-OIL' | '현대' | '알뜰' */
-  var GAS_BRAND_CHIPS = ['all', 'SK', 'GS', 'S-OIL', '현대', '알뜰'];
+  var GAS_BRAND_KEY = 'qn_gas_brand_v1';  /* v62: 정유사 필터 칩 줄 제거 — 저장값은 읽지 않음(항상 전체 정유사) */
   var GAS_BRANDS = { SKE: 'SK에너지', GSC: 'GS칼텍스', HDO: 'HD현대오일뱅크', SOL: 'S-OIL', RTE: '자영알뜰', RTO: '알뜰주유소', RTX: '고속도로알뜰', NHO: 'NH알뜰', SKG: 'SK가스', E1G: 'E1', ETC: '자가상표' };
   var GAS_OPINET_URL = 'https://www.opinet.co.kr/searRgSelect.do';   /* 폴백: 오피넷 ‘싼 주유소 찾기’ */
   var GAS_TTL = 10 * 60 * 1000;   /* 같은 위치·유종 10분 재사용(Worker 60분 캐시는 따로) */
@@ -9739,10 +9711,6 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     try { var s = localStorage.getItem(GAS_SORT_KEY); return s === 'dist' ? 'dist' : 'price'; } catch(e){ return 'price'; }
   }
   function saveGasSort(s){ try { localStorage.setItem(GAS_SORT_KEY, s); } catch(e){} }
-  function loadGasBrand(){
-    try { var b = localStorage.getItem(GAS_BRAND_KEY); return GAS_BRAND_CHIPS.indexOf(b) !== -1 ? b : 'all'; } catch(e){ return 'all'; }
-  }
-  function saveGasBrand(b){ try { localStorage.setItem(GAS_BRAND_KEY, b); } catch(e){} }
   /* v59: 오피넷 브랜드 코드(poll_div_co → Worker brand) / 브랜드명 → 필터 그룹.
      SK·SKE → SK · GS·GSC → GS · S-OIL·SOL → S-OIL · 현대·HDO → 현대 · 알뜰·RTX·NHO(알뜰 포함 명칭/코드) → 알뜰 · 그 외(자가 ETC 등)는 '' → ‘전체’에서만 표시 */
   function gasBrandGroup(it){
@@ -9770,12 +9738,12 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
   }
   function gasBrandFilter(items, brand){
     var arr = items || [];
-    if (!brand || brand === 'all') return arr.slice();
-    return arr.filter(function(it){ return gasBrandGroup(it) === brand; });
+    /* v62: 정유사 필터 칩 줄 제거 — 항상 전체 정유사 표시 */
+    return arr.slice();
   }
   nearState.car.gasProd = loadGasProd();   /* v56: 저장된 유종(qn_gas_prod_v1)을 불러온다 — GAS_PROD_KEY 가 정의된 뒤에 실행 */
   nearState.car.gasSort = loadGasSort();   /* v58: 저장된 정렬(qn_gas_sort_v1 · 기본 가격순) */
-  nearState.car.gasBrand = loadGasBrand(); /* v59: 저장된 정유사 필터(qn_gas_brand_v1 · 기본 전체) */
+  nearState.car.gasBrand = 'all';          /* v62: 정유사 필터 칩 줄 제거 — qn_gas_brand_v1 저장값과 무관하게 항상 전체 */
   function gasDistOf(it){ var d = it && it.dist; return (d === null || d === undefined || !isFinite(d)) ? 1e9 : Number(d); }
   /* v58: 같은 /gas 응답(price·dist 모두 포함)을 클라이언트에서 즉시 재정렬 — 추가 API 호출 없음(오피넷 300콜/일 보호) */
   function gasSorted(items, mode){
@@ -9846,13 +9814,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
       var sel = b.getAttribute('data-gas-sort') === nearState.car.gasSort;
       b.classList.toggle('is-on', sel); b.setAttribute('aria-pressed', String(sel));
     });
-    /* v59: 정유사 필터 칩(주유소 칩일 때만) — 선택값 표시 */
-    var brandsEl = $('#near-gas-brands');
-    if (brandsEl) brandsEl.hidden = !show;
-    $$('#near-gas-brands .gas-brand').forEach(function(b){
-      var sel = b.getAttribute('data-gas-brand') === (nearState.car.gasBrand || 'all');
-      b.classList.toggle('is-on', sel); b.setAttribute('aria-pressed', String(sel));
-    });
+    /* v62: 정유사 필터 칩 줄(#near-gas-brands) 제거 — 표시할 요소 없음 */
   }
   function nearBuildGasCard(it, rank, isLowest, onClick){
     var b = mkEl('button', 'near-place gas-card' + (isLowest ? ' is-first' : ''));
@@ -9894,15 +9856,8 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     if (!items || !items.length){
       nearGasFallback(el); if (foot) foot.hidden = true; return;
     }
-    /* v59: 정유사 필터(기본 전체) → 이미 받은 /gas 응답을 클라이언트에서 0ms 필터(추가 /gas 요청 0건) */
-    var brand = st.gasBrand || 'all';
-    var pool = gasBrandFilter(items, brand);
-    if (!pool.length){
-      el.innerHTML = '';
-      el.appendChild(mkEl('p', 'near-note gas-brand-empty', '근처에 해당 정유사 주유소가 없어요'));
-      if (foot) foot.hidden = true;
-      return;
-    }
+    /* v62: 정유사 필터 칩 줄 제거 — 항상 전체 정유사 표시(qn_gas_brand_v1 저장값 무시) */
+    var pool = items;
     /* v58: 정렬 선택(가격순 기본 | 거리순) — 이미 받은 목록을 그대로 재정렬만 한다(추가 /gas 요청 0건) */
     var mode = (st.gasSort === 'dist') ? 'dist' : 'price';
     var priceOrder = gasSorted(pool, 'price');
@@ -10151,19 +10106,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
   $$('#near-gas-sort .gas-sort-btn').forEach(function(b){
     b.addEventListener('click', function(){ setGasSort(b.getAttribute('data-gas-sort')); });
   });
-  /* v59: 주유소 정유사 필터 — 전체 | SK | GS | S-OIL | 현대 | 알뜰 · qn_gas_brand_v1 저장 · /gas 재호출 없이 즉시 필터 */
-  function setGasBrand(b){
-    if (GAS_BRAND_CHIPS.indexOf(b) === -1) return;
-    if (nearState.car.gasBrand === b) return;
-    nearState.car.gasBrand = b;
-    saveGasBrand(b);
-    nearState.car.shown = NEAR_TOUR_FIRST;
-    nearPaintGasProds();
-    if (nearState.car.cat === 'gas') nearPaintCar();
-  }
-  $$('#near-gas-brands .gas-brand').forEach(function(b){
-    b.addEventListener('click', function(){ setGasBrand(b.getAttribute('data-gas-brand')); });
-  });
+  /* v62: 정유사 필터 칩·함수 제거 — 항상 전체 정유사 표시 */
   $$('#near-walk-chips .near-chip').forEach(function(b){
     b.addEventListener('click', function(){
       var m = b.getAttribute('data-walk-mode');
