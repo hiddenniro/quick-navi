@@ -32,7 +32,8 @@
 <meta name="apple-mobile-web-app-title" content="모두의 이동">
 <link rel="preconnect" href="https://dapi.kakao.com" crossorigin>
 <link rel="preconnect" href="https://quick-navi-bus.quick-navi.workers.dev" crossorigin>
-<script>/* v57: 글자 크기(qn_font_scale_v1) · 화면 모드(qn_theme_v1 · 기본 라이트 고정) 첫 렌더 전에 바로 적용 */try{var __fs=localStorage.getItem('qn_font_scale_v1');if(__fs==='1.12'||__fs==='1.25')document.documentElement.style.zoom=__fs;if(localStorage.getItem('qn_theme_v1')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<script>/* v57: 글자 크기(qn_font_scale_v1) · 화면 모드(qn_theme_v1 · 기본 라이트 고정) 첫 렌더 전에 바로 적용
+     v65: 기본(보통) 글자 크기를 살짝 키움 — 보통 1.06 · 크게 1.18 · 아주 크게 1.32 (root zoom) */try{var __fs=localStorage.getItem('qn_font_scale_v1');document.documentElement.style.zoom=(__fs==='1.12')?'1.18':(__fs==='1.25')?'1.32':'1.06';if(localStorage.getItem('qn_theme_v1')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -740,13 +741,20 @@ html[data-theme="dark"] .ac-tag-hit{ background:#172033; color:#93C5FD; }
 
 /* v65: 자동완성 맨 위 슬림 예매 말풍선 (대중교통 탭 전용 · 엔터 전에도) — 기차역·터미널·공항·여객선 */
 .ac-book{
-  display:flex; flex-direction:column; gap:6px; margin:0 0 3px; padding:9px 10px 10px 12px;
+  position:relative; display:flex; flex-direction:column; gap:6px; margin:0 0 3px; padding:9px 34px 10px 12px;
   background:#EFF6FF; border:1px solid #DBEAFE; border-radius:13px; min-width:0;
 }
 .ac-book .bb-msg{ font-size:13.5px; line-height:1.3; }
 .ac-book .bb-btns{ gap:5px; }
 .ac-book .bb-btn{ min-height:32px; padding:0 11px; font-size:13px; }
 .ac-book + .ac-item{ box-shadow:inset 0 1px 0 var(--line); }
+/* v65: 자동완성 말풍선 ✕ 닫기 */
+.ac-book-x{
+  position:absolute; right:2px; top:2px; width:30px; height:30px; padding:0; border:0; border-radius:50%;
+  background:transparent; color:#64748B; font-family:inherit; font-size:13px; font-weight:800; line-height:1; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent;
+}
+.ac-book-x:active{ background:rgba(37,99,235,.12); }
 
 /* ---------- 앱 타일 버튼 (연회색 평면 타일 + 브랜드 컬러 배지) ---------- */
 .app-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
@@ -1327,17 +1335,27 @@ html[data-theme="dark"] .gas-badge.gb-etc{ background:#334155; color:#E2E8F0; }
   .rt-lbl{ font-size:11px; }
 }
 
-/* 맨 아래 풀폭 ‘지도 앱으로 바로 안내시작’ 버튼 */
+/* v65: 맨 아래 반폭 50:50 [N 네이버지도 안내] | [K 카카오맵 안내] — 카드에서 바로 앱 골라 열기 */
+.rt-go-row{ display:grid; grid-template-columns:1fr 1fr; gap:8px; min-width:0; margin-top:2px; }
 .rt-go{
-  display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-height:48px; margin-top:2px; padding:0 12px;
-  border-radius:14px; background:var(--teal); color:#FFFFFF; font-size:15px; font-weight:800; letter-spacing:-.03em; line-height:1.15;
+  display:flex; align-items:center; justify-content:center; gap:5px; min-width:0; min-height:48px; padding:0 8px;
+  border-radius:14px; font-size:14.5px; font-weight:800; letter-spacing:-.03em; line-height:1.15; white-space:nowrap;
   text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 2px 5px rgba(37,99,235,.28);
 }
-.rt-go .ic{ width:17px; height:17px; }
+.rt-go-naver{ background:#03C75A; color:#FFFFFF; box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 2px 5px rgba(3,199,90,.25); }
+.rt-go-kakao{ background:#FEE500; color:#191600; box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 2px 5px rgba(254,229,0,.30); }
+.rt-go-k{
+  flex:none; display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px;
+  border-radius:6px; font-size:11.5px; font-weight:900; line-height:1;
+}
+.rt-go-naver .rt-go-k{ background:#FFFFFF; color:#03AC52; }
+.rt-go-kakao .rt-go-k{ background:#191600; color:#FEE500; }
 .rt-go:active{ filter:brightness(.95); }
-.rt-go-ic{ display:inline-flex; align-items:center; }
-@media (max-width:359px){ .rt-go{ font-size:14px; min-height:46px; } }
+@media (max-width:359px){
+  .rt-go-row{ gap:6px; }
+  .rt-go{ min-height:46px; padding:0 6px; gap:4px; font-size:13px; }
+  .rt-go-k{ width:16px; height:16px; font-size:10.5px; }
+}
 .rt-more{
   width:100%; min-height:46px; border:0; border-radius:14px; background:var(--field); color:var(--accent-text);
   font-family:inherit; font-size:14.5px; font-weight:800; letter-spacing:-.02em; cursor:pointer;
@@ -4595,6 +4613,8 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
   /* v57: 🔍 글자 크기 — 보통(1) · 크게(1.12) · 아주 크게(1.25) · root zoom · localStorage qn_font_scale_v1 */
   var FONT_SCALE_KEY = 'qn_font_scale_v1';
   var FONT_SCALES = ['1', '1.12', '1.25'];
+  /* v65: 기본(보통) 글자 크기 상향 — 보통 1.06x · 크게 1.18x · 아주 크게 1.32x (저장값 키 '1'·'1.12'·'1.25'는 그대로) */
+  var FONT_ZOOM = { '1': '1.06', '1.12': '1.18', '1.25': '1.32' };
   var fontScaleWrap = $('#fontscale-wrap'), fontScale = '1';
   function loadFontScale(){
     try { var v = localStorage.getItem(FONT_SCALE_KEY); if (v && FONT_SCALES.indexOf(v) !== -1) return v; } catch(e){}
@@ -4611,7 +4631,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
   function applyFontScale(v, save){
     if (FONT_SCALES.indexOf(v) === -1) v = '1';
     fontScale = v;
-    try { if (v === '1') document.documentElement.style.removeProperty('zoom'); else document.documentElement.style.zoom = v; } catch(e){}
+    try { document.documentElement.style.zoom = FONT_ZOOM[v] || '1.06'; } catch(e){}
     syncWpAddWidth();   /* v60: zoom(1.12/1.25)로 ‘검색’ 버튼 폭이 바뀌면 ‘경유지/추가’·↻ 자리도 다시 맞춤 */
     paintFontScale();
     if (save){ try { localStorage.setItem(FONT_SCALE_KEY, v); } catch(e){} }
@@ -5067,8 +5087,10 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     var has = !!(q && pl && (pl.status === 'ok' || pl.status === 'far') && pl.results && (pl.results.length > 1 || pl.hasNext));
     var stopBus = (state.tab === 'bus' && state.busMode === 'stop');
     var info = (has && !candsExpanded && !stopBus) ? candBarInfo(pl) : null;
-    var barOn = !!info;
-    var listOn = has && !barOn && !stopBus;
+    /* v65: 대중교통 탭은 ‘✓ 거리 | 다른 후보 N’ 요약 줄을 표시하지 않음 — 필터 칩이 탭 바로 아래 붙고 경로 카드에 공간을 넘김 */
+    var busHideBar = (state.tab === 'bus');
+    var barOn = !!info && !busHideBar;
+    var listOn = has && !(!!info) && !stopBus;
     if (sortbarEl) sortbarEl.hidden = !listOn;
     if (sheetEl) sheetEl.dataset.cands = listOn ? 'list' : (barOn ? 'bar' : '');
     Object.keys(candEls).forEach(function(k){
@@ -5268,13 +5290,26 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
       var d = haversine(o.lat, o.lng, lat, lng);
       if (isFinite(d) && d >= 50000) return 'long';
     }
+    /* 6) v65: 위 1~5에 해당하지 않는 일반 주소·장소(아파트·식당·병원·건물 등 50km 미만) → ‘🚕 택시 호출’.
+       단, 일반 지하철역(강남역·용인중앙시장역 등)은 제외 (기차역은 위 1에서 이미 train). */
+    if (!bookingLooksSubway(full, cat)) return 'taxi';
     return '';
+  }
+  /* v65: 일반 지하철역 판별 — 카테고리(지하철/전철) 또는 이름 패턴(…호선·…선·에버라인 / ‘○○역’으로 끝나거나 뒤에 번호·괄호·공백) */
+  function bookingLooksSubway(name, cat){
+    var n = String(name || '').trim();
+    var c = String(cat || '');
+    if (/지하철|전철/.test(c) && !/(기차역|KTX|SRT|기차,철도)/.test(c)) return true;
+    if (/(호선|신분당선|수인분당|경의중앙|공항철도|에버라인|서해선|신림선|우이신설|김포골드라인|GTX)/.test(n)) return true;
+    if (/(^|[\s(·])[가-힣A-Za-z0-9]+역(?=$|[\s\d(.,])/.test(n)) return true;
+    return false;
   }
   function bookingBubbleSpec(kind){
     if (kind === 'train') return { msg: '🚄 혹시 기차 예매를 원하시나요?', btns: [['KTX 코레일+', 'korail'], ['SRT', 'srt']] };
     if (kind === 'terminal') return { msg: '🚌 혹시 고속·시외버스 예매를 원하시나요?', btns: [['고속·시외', 'intercity']] };
     if (kind === 'airport') return { msg: '🚌 혹시 공항버스 예매를 원하시나요?', btns: [['공항·고속버스 티머니GO', 'intercity']] };
     if (kind === 'ferry') return { msg: '🚢 혹시 여객선 예매를 원하시나요?', btns: [['국내 여객선 KSA', 'ksaferry'], ['해외 배편 다이렉트페리', 'directferry']] };
+    if (kind === 'taxi') return { msg: '🚕 혹시 택시 호출을 원하시나요?', btns: [['카카오 T', 'kakaotaxi'], ['우버', 'uber']] };
     if (kind === 'long') return { msg: '🚄 기차·고속버스 예매를 원하시나요?', btns: [['KTX', 'korail'], ['SRT', 'srt'], ['고속·시외', 'intercity']] };
     return null;
   }
@@ -5315,6 +5350,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
       if (bubbleClosedKey && bubbleClosedKey !== key) bubbleClosedKey = '';   /* 도착지를 바꾸면 다시 판별 */
       if (bubbleClosedKey !== key){
         kind = classifyBookingBubble(q, pl);
+        if (kind === 'taxi' && state.busMode === 'stop') kind = '';   /* v65: 정류장 이름 검색 모드에서는 택시 말풍선 제외 */
         show = !!kind;
       }
     }
@@ -5381,7 +5417,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
   function rtNumKey(s){
     var t = String(s || '').replace(/\s+/g, '').replace(/\([^)]*\)/g, '');
     var m = t.match(/^[A-Za-z]?\d[\dA-Za-z-]*/);
-    return (m ? m[0] : t).toUpperCase();
+    return (m ? m[0] : t).toUpperCase().replace(/-+$/, '');   /* v65: ‘8165-’ 같은 하이픈 꼬리 제거 */
   }
   function rtBusNo(nm){
     var k = rtNumKey(nm);
@@ -5449,6 +5485,19 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     r.wStart = { m: Math.round(sm), min: rtWalkMin(sm) };
     r.wEnd = { m: Math.round(em), min: rtWalkMin(em) };
     r.total = r.time + r.wStart.min + r.wEnd.min;
+    /* v65: 환승 구간 도보 — 하차 좌표(pathList[i]) → 다음 승차 좌표(pathList[i+1]) 직선거리. 50m 이상이면 ‘환승 도보 약 N분’ + 막대 회색 구간, 아니면 ‘같은 정류장(역)에서 바로 환승’ 한 줄 */
+    r.xfer = [];
+    for (i = 0; i < r.legs.length - 1; i++){
+      var la = r.legs[i], lb = r.legs[i + 1];
+      var xd = (la.tx !== null && la.ty !== null && lb.fx !== null && lb.fy !== null) ? haversine(la.ty, la.tx, lb.fy, lb.fx) : 0;
+      if (!isFinite(xd) || xd < 0) xd = 0;
+      r.xfer.push({ m: Math.round(xd), min: rtWalkMin(xd), far: xd >= 50 });
+    }
+    /* v65: 환승 도보(50m 이상) 시간도 ‘도보’ 합계·총 소요시간에 포함 — 카드 안 숫자(막대 라벨 합)와 총 시간이 서로 맞도록 */
+    var xsum = 0;
+    r.xfer.forEach(function(x){ if (x.far) xsum += x.min; });
+    r.xferMin = xsum;
+    r.total += xsum;
     var ws = [], sum = 0, i;
     for (i = 0; i < r.legs.length; i++){
       var l = r.legs[i];
@@ -5504,7 +5553,8 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     if (!busRoutesEl) return;
     if (state.tab !== 'bus') return;
     var loc = searchLoc(), dst = rtDest();
-    if (!loc || !dst || state.busMode === 'stop'){
+    /* v65(정정): ‘도착지 주변 정류장’ 모드(버튼 ON)에서는 경로 카드를 숨기고 도착지 주변 통합 카드만 표시 — [내 주변으로] 또는 평소 검색에서만 경로 카드 */
+    if (!loc || !dst || state.busMode === 'stop' || state.destNearbyMode){
       if (rtState.status !== 'idle' || rtState.key){ rtReset(); renderBusRoutes(); }
       return;
     }
@@ -5524,6 +5574,14 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
         if (seq !== rtState.seq) return;
         var list = rtNormalize(j).map(function(r){ return rtEnrich(r, loc, dst); });
         list = rtSort(list);
+        /* v65: 화면에 보이는 내용이 같은 중복 카드 제거(노선 번호·승하차지·구간 시간·총 시간 동일) */
+        var seenCard = {}, uniq = [];
+        list.forEach(function(r){
+          var ck = r.total + '|' + r.wStart.min + '|' + r.wEnd.min + '|' + r.legs.map(function(l){ return (l.sub ? 'S:' + l.nm : 'B:' + rtBusNo(l.nm)) + '|' + l.fname + '|' + l.tname + '|' + l.min; }).join('>');
+          if (seenCard[ck]) return;
+          seenCard[ck] = 1; uniq.push(r);
+        });
+        list = uniq;
         rtState.hint = (j && j._routeHint && j._routeHint.shifted === true) ? j._routeHint : null;
         rtState.all = list.slice(0, RT_MAX);
         rtState.status = rtState.all.length ? 'ok' : 'empty';
@@ -5588,7 +5646,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
   function rtLiveText(info){
     if (!info) return '';
     if (info.state === 'loading') return '실시간 확인 중…';
-    if (info.state === 'off') return '운행 종료';
+    if (info.state === 'off') return '도착 정보 없음';   /* v65: 노선 행은 있으나 실시간 도착값이 없을 때 — ‘운행 종료’로 단정하지 않음(5600 실기기 지적) */
     if (info.state === 'ok'){
       var rem = info.etaSec - Math.floor((Date.now() - info.at) / 1000);
       if (!(rem > 0)) rem = 0;
@@ -5790,7 +5848,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     var main = mkEl('div', 'rt-top-main');
     if (isBest) main.appendChild(mkEl('span', 'rt-best', '최적'));
     main.appendChild(mkEl('div', 'rt-time', rtFmtMin(r.total)));
-    var wAll = r.wStart.min + r.wEnd.min;
+    var wAll = r.wStart.min + r.wEnd.min + (r.xferMin || 0);
     main.appendChild(mkEl('div', 'rt-sub', '도보 ' + wAll + '분 + 이동 ' + r.time + '분'));
     top.appendChild(main);
     top.appendChild(mkEl('span', 'rt-kindtag', r.legs.length <= 1 ? '직통' : ('환승 ' + (r.legs.length - 1) + '회')));
@@ -5800,10 +5858,14 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     var barWrap = mkEl('div', 'rt-bar-wrap');
     var bar = mkEl('div', 'rt-bar');
     var pieces = [{ w: r.wStart.min, k: 'walk' }];
-    r.legs.forEach(function(l){ pieces.push({ w: l.min, k: l.sub ? 'sub' : 'bus', leg: l }); });
+    r.legs.forEach(function(l, li){
+      pieces.push({ w: l.min, k: l.sub ? 'sub' : 'bus', leg: l });
+      var xf = r.xfer && r.xfer[li];
+      if (xf && xf.far) pieces.push({ w: xf.min, k: 'walk', xfer: true });   /* v65: 환승 도보(50m 이상) 회색 구간 */
+    });
     pieces.push({ w: r.wEnd.min, k: 'walk' });
     var aria = pieces.map(function(p){
-      if (p.k === 'walk') return '도보 ' + p.w + '분';
+      if (p.k === 'walk') return (p.xfer ? '환승 도보 ' : '도보 ') + p.w + '분';
       return p.k === 'sub' ? (p.leg.nm + ' ' + p.w + '분') : ((rtBusNo(p.leg.nm) + '번 ' + p.w + '분'));
     }).join(', ');
     bar.setAttribute('role', 'img');
@@ -5852,6 +5914,22 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
           line.appendChild(mkEl('span', 'rt-step-to', l.tname || '하차'));
         }, live, l));
       }
+      /* v65: 환승 안내 한 줄 — 초행길에도 헷갈리지 않게 항상 표시(같은 정류장/역이면 ‘바로 환승’, 50m 이상이면 ‘환승 도보 약 N분’) */
+      if (i < r.legs.length - 1){
+        var xf = r.xfer && r.xfer[i];
+        var nx = r.legs[i + 1];
+        if (xf && xf.far){
+          steps.appendChild(rtStep('#i-walk', 'walk', function(line){
+            line.appendChild(mkEl('span', 'rt-step-what', '환승 도보 약 ' + xf.min + '분'));
+            line.appendChild(mkEl('span', 'rt-step-arrow', '→'));
+            line.appendChild(mkEl('span', 'rt-step-to', (nx.fname || '다음 정류장') + ' 승차'));
+          }));
+        } else {
+          steps.appendChild(rtStep('#i-walk', 'walk', function(line){
+            line.appendChild(mkEl('span', 'rt-step-what', '같은 정류장(역)에서 바로 환승'));
+          }));
+        }
+      }
     });
     steps.appendChild(rtStep('#i-walk', 'walk', function(line){
       line.appendChild(mkEl('span', 'rt-step-what', '도보 ' + r.wEnd.min + '분'));
@@ -5860,16 +5938,19 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     }));
     card.appendChild(steps);
 
-    /* 지도 앱 바로 안내시작 (누를 때만 외부 지도 앱으로 이동) */
-    var app = rtMapApp();
-    var go = document.createElement('a');
-    go.className = 'rt-go';
-    go.href = (links && links[app]) ? links[app] : '#';
-    go.dataset.rtApp = app;
-    go.setAttribute('aria-label', rtMapAppName(app) + '으로 바로 안내시작');
-    go.appendChild(iconSpan('rt-go-ic', '#i-nav'));
-    go.appendChild(mkEl('span', '', rtMapAppName(app) + '으로 바로 안내시작'));
-    card.appendChild(go);
+    /* 맨 아래 반폭 50:50 두 버튼 — [N 네이버지도 안내] | [K 카카오맵 안내] (누를 때만 외부 지도 앱으로 이동 · 설정 안 들어가도 카드에서 바로 선택) */
+    var goRow = mkEl('div', 'rt-go-row');
+    [{ app: 'naver', k: 'N', label: '네이버지도 안내' }, { app: 'kakao', k: 'K', label: '카카오맵 안내' }].forEach(function(g){
+      var a = document.createElement('a');
+      a.className = 'rt-go rt-go-' + g.app;
+      a.href = (links && links[g.app]) ? links[g.app] : '#';
+      a.dataset.rtApp = g.app;
+      a.setAttribute('aria-label', g.label + ' 열기');
+      a.appendChild(mkEl('span', 'rt-go-k', g.k));
+      a.appendChild(mkEl('span', 'rt-go-t', g.label));
+      goRow.appendChild(a);
+    });
+    card.appendChild(goRow);
     return card;
   }
   function renderBusRoutes(){
@@ -5927,7 +6008,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
       busRoutesEl.appendChild(more);
     }
   }
-  window.qnRoutes = { state: rtState, sync: syncBusRoutes, liveOf: rtLiveOf, mapApp: rtMapApp, refreshLive: rtRefreshLive };   /* v65 검증용 */
+  window.qnRoutes = { state: rtState, sync: syncBusRoutes, liveOf: rtLiveOf, mapApp: rtMapApp, refreshLive: rtRefreshLive, numKey: rtNumKey, busNo: rtBusNo };   /* v65 검증용 */
 
   /* ---------- 목적지 위치 찾기 ---------- */
   /* 캐시 키: 검색어 + 정렬 모드 + 위치 구분(좌표 2자리 반경 / 위치 없음) — 정렬·위치가 다르면 캐시 분리 */
@@ -6182,7 +6263,17 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     if (/[ㄱ-ㅎㅏ-ㅣ]$/.test(compact)) return false;
     return /[가-힣a-zA-Z0-9]{2,}/.test(compact);
   }
+  /* v65: 자동완성 예매/택시 말풍선 — 검색어를 수정·삭제하면 즉시 닫힘(다음 자동완성 결과에서 새로 판단), ✕로 닫으면 그 검색어에서는 유지 */
+  var acBookOffQ = '';
+  function acBookHideNow(){
+    try {
+      var bd = acEls && acEls.bus;
+      if (bd){ var ab = bd.querySelector('.ac-book'); if (ab && ab.parentNode) ab.parentNode.removeChild(ab); }
+    } catch(e){}
+  }
   function acOnInput(inp){
+    acBookHideNow();
+    if (acBookOffQ && normalizeQuery(inp.value) !== acBookOffQ) acBookOffQ = '';   /* 검색어가 바뀌면 ✕로 닫았던 것도 해제 */
     if (!acReady(inp.value)){ acCancelPending(); return; }
     acSchedule(inp);
   }
@@ -6354,7 +6445,13 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     if (tab === 'bus' && state.tab === 'bus' && state.busMode !== 'stop'){
       var bk = acBookKind(q, '');
       for (var bi = 0; !bk && bi < Math.min(list.length, 3); bi++) bk = acBookKind(list[bi].name, list[bi].cat);
-      if (bk){
+      /* v65: 예매 대상(기차·터미널·공항·여객선)이 아니면 일반 장소(<50km) → ‘🚕 택시 호출’ 말풍선 (일반 지하철역·50km 이상은 제외) */
+      if (!bk){
+        var r0 = list[0] || {};
+        var far0 = (typeof r0.dist === 'number' && isFinite(r0.dist) && r0.dist >= 50000);
+        if (!far0 && !bookingLooksSubway(q, '') && !(r0.name && bookingLooksSubway(r0.name, r0.cat))) bk = 'taxi';
+      }
+      if (bk && acBookOffQ !== q){
         var spec = bookingBubbleSpec(bk);
         if (spec){
           var abook = document.createElement('div');
@@ -6374,6 +6471,12 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
             abb.appendChild(ba);
           });
           abook.appendChild(abb);
+          /* v65: 자동완성 말풍선도 ✕로 닫을 수 있음 — 그 검색어에서는 다시 안 뜸(검색어를 바꾸면 새로 판단) */
+          var bx = document.createElement('button');
+          bx.type = 'button'; bx.className = 'ac-book-x'; bx.textContent = '✕';
+          bx.setAttribute('aria-label', '말풍선 닫기');
+          bx.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); acBookOffQ = q; acBookHideNow(); });
+          abook.appendChild(bx);
           drop.appendChild(abook);
         }
       }
@@ -6975,7 +7078,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
       if (!wpAddBtn) return;
       var p = (panels && panels[state.tab]) || (panels && panels.car);
       if (!p) return;
-      var z = parseFloat(fontScale || '1') || 1;
+      var z = parseFloat((typeof FONT_ZOOM !== 'undefined' && FONT_ZOOM[fontScale]) || fontScale || '1') || 1;   /* v65: 실제 zoom 값(보통 1.06 등)으로 나눠 CSS px로 되돌림 */
       var g = p.querySelector('.search-form .go');
       if (g){
         var gw = g.getBoundingClientRect().width / z;
