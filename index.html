@@ -1335,26 +1335,43 @@ html[data-theme="dark"] .gas-badge.gb-etc{ background:#334155; color:#E2E8F0; }
   .rt-lbl{ font-size:11px; }
 }
 
-/* v65: 맨 아래 반폭 50:50 [N 네이버지도 안내] | [K 카카오맵 안내] — 카드에서 바로 앱 골라 열기 */
-.rt-go-row{ display:grid; grid-template-columns:1fr 1fr; gap:8px; min-width:0; margin-top:2px; }
+/* v66: 19번 새틴 3D 알약 — 카드 맨 아래 가운데 나란히 [📍 네이버지도 안내] [📍 카카오맵 안내]
+   · v65 반폭 50:50 버튼의 약 50~52% 크기(높이 28px · 핀 아이콘 11px · 글자 9px) · 순수 CSS 그라데이션 + inset 하이라이트/베벨 + 부드러운 바깥 그림자(이미지 0KB) */
+.rt-go-row{ display:flex; align-items:center; justify-content:center; gap:12px; min-width:0; margin-top:6px; }
 .rt-go{
-  display:flex; align-items:center; justify-content:center; gap:5px; min-width:0; min-height:48px; padding:0 8px;
-  border-radius:14px; font-size:14.5px; font-weight:800; letter-spacing:-.03em; line-height:1.15; white-space:nowrap;
+  position:relative; flex:none; display:inline-flex; align-items:center; justify-content:center; gap:3px;
+  height:28px; padding:0 9px 0 8px; border-radius:999px; overflow:hidden;
+  font-size:9px; font-weight:800; letter-spacing:-.045em; line-height:1; white-space:nowrap;
   text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  transition:transform .06s ease, filter .1s ease;
 }
-.rt-go-naver{ background:#03C75A; color:#FFFFFF; box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 2px 5px rgba(3,199,90,.25); }
-.rt-go-kakao{ background:#FEE500; color:#191600; box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 2px 5px rgba(254,229,0,.30); }
-.rt-go-k{
-  flex:none; display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px;
-  border-radius:6px; font-size:11.5px; font-weight:900; line-height:1;
+/* 상단 유리 광택(새틴 하이라이트) */
+.rt-go::before{
+  content:''; position:absolute; left:4px; right:4px; top:1px; height:46%; border-radius:999px; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.66) 0%, rgba(255,255,255,.18) 58%, rgba(255,255,255,0) 100%);
 }
-.rt-go-naver .rt-go-k{ background:#FFFFFF; color:#03AC52; }
-.rt-go-kakao .rt-go-k{ background:#191600; color:#FEE500; }
-.rt-go:active{ filter:brightness(.95); }
+/* 터치 여유(보이는 크기는 그대로 · 위아래 8px 더 누를 수 있게) */
+.rt-go::after{ content:''; position:absolute; left:0; right:0; top:-8px; bottom:-8px; }
+.rt-go > *{ position:relative; z-index:1; }
+.rt-go-naver{
+  color:#FFFFFF;
+  background:linear-gradient(180deg, #5CF09A 0%, #27D66C 20%, #12BB56 50%, #069B49 82%, #05803D 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.80), inset 0 -1.5px 2px rgba(1,70,34,.55), inset 0 0 0 1px rgba(255,255,255,.26), 0 2px 3px rgba(4,120,62,.38), 0 0 0 1px rgba(3,110,58,.40);
+}
+.rt-go-kakao{
+  color:#1F1A00;
+  background:linear-gradient(180deg, #FFF9A6 0%, #FFE44E 20%, #FFD41C 50%, #F7BE00 82%, #DDA200 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.88), inset 0 -1.5px 2px rgba(150,100,0,.42), inset 0 0 0 1px rgba(255,255,255,.50), 0 2px 3px rgba(160,110,0,.34), 0 0 0 1px rgba(196,140,0,.40);
+}
+.rt-go-pin{ flex:none; display:block; width:11px; height:11px; }
+.rt-go-naver .rt-go-pin{ color:#FFFFFF; }
+.rt-go-kakao .rt-go-pin{ color:#231F00; }
+.rt-go-t{ display:block; }
+.rt-go:active{ transform:translateY(1px) scale(.98); filter:brightness(.96); }
 @media (max-width:359px){
-  .rt-go-row{ gap:6px; }
-  .rt-go{ min-height:46px; padding:0 6px; gap:4px; font-size:13px; }
-  .rt-go-k{ width:16px; height:16px; font-size:10.5px; }
+  .rt-go-row{ gap:10px; }
+  .rt-go{ height:27px; padding:0 8px 0 7px; font-size:8.5px; }
+  .rt-go-pin{ width:10.5px; height:10.5px; }
 }
 .rt-more{
   width:100%; min-height:46px; border:0; border-radius:14px; background:var(--field); color:var(--accent-text);
@@ -2576,7 +2593,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     <a id="pickmap-google" class="pickmap-google" href="https://www.google.com/maps/" target="_blank" rel="noopener" hidden><span aria-hidden="true">🌍</span> 해외 길찾기 · 구글맵 열기 ↗</a>
     <!-- v62: ⚙ 설정 모달 맨 아래 동그라미 ✕ 닫기 버튼 (버전 표시 바로 위 · 44×44 · 설정 모드에서만 표시) -->
     <button id="pickmap-close-bottom" class="pickmap-close-bottom" type="button" aria-label="설정 닫기" hidden>✕</button>
-    <p id="pickmap-version" class="pickmap-version" hidden>모두의 이동 v65</p>
+    <p id="pickmap-version" class="pickmap-version" hidden>모두의 이동 v66</p>
   </div>
 </div>
 <!-- v59: 경유지가 있을 때 티맵 · 카카오맵 대중교통을 고르면 — 경유지 연동을 지원하지 않아 다른 앱으로 열지 묻는 짧은 시트 -->
@@ -5345,7 +5362,9 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     var q = normalizeQuery(state.q);
     var pl = placeFor(q);
     var show = false, kind = '', key = '';
-    if (state.tab === 'bus' && q && pl && pl.status === 'ok' && isFinite(Number(pl.lat)) && isFinite(Number(pl.lng))){
+    /* v66: ‘도착지 주변 정류장’ 모드(state.destNearbyMode)에서는 예매·택시 말풍선을 띄우지 않습니다 —
+       버튼을 누른 즉시 숨기고 모드가 풀릴 때([내 주변으로])까지 다시 띄우지 않음 */
+    if (state.tab === 'bus' && !state.destNearbyMode && q && pl && pl.status === 'ok' && isFinite(Number(pl.lat)) && isFinite(Number(pl.lng))){
       key = destBubbleKey(q, pl.lat, pl.lng);
       if (bubbleClosedKey && bubbleClosedKey !== key) bubbleClosedKey = '';   /* 도착지를 바꾸면 다시 판별 */
       if (bubbleClosedKey !== key){
@@ -5648,7 +5667,8 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     if (info.state === 'loading') return '실시간 확인 중…';
     if (info.state === 'off') return '도착 정보 없음';   /* v65: 노선 행은 있으나 실시간 도착값이 없을 때 — ‘운행 종료’로 단정하지 않음(5600 실기기 지적) */
     if (info.state === 'ok'){
-      var rem = info.etaSec - Math.floor((Date.now() - info.at) / 1000);
+      /* v66: 버스 도착은 표시용으로 15초 앞당김(여유 −15초) — 남은 초에서 먼저 뺀 뒤 곧 도착/분 단위 표시 */
+      var rem = info.etaSec - (info.kind === 'bus' ? ARR_LEAD_SEC : 0) - Math.floor((Date.now() - info.at) / 1000);
       if (!(rem > 0)) rem = 0;
       if (rem <= 60) return '실시간 · 곧 도착';
       return '실시간 · ' + Math.ceil(rem / 60) + '분 뒤 도착';
@@ -5714,7 +5734,12 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
       var el = rtLiveEls[i];
       if (!el || !el._rtInfo || el._rtInfo.state !== 'ok') continue;
       var t = rtLiveText(el._rtInfo);
-      if (t && el._rtTxt && el._rtTxtVal !== t){ el._rtTxtVal = t; el._rtTxt.textContent = t; }
+      if (t && el._rtTxt && el._rtTxtVal !== t){
+        el._rtTxtVal = t;
+        /* v66: 새 텍스트 노드를 만들지 않고 기존 숫자 텍스트 노드 값만 직접 갱신 */
+        var tn = el._rtTxt.firstChild;
+        if (tn && tn.nodeType === 3) tn.nodeValue = t; else el._rtTxt.textContent = t;
+      }
     }
   }
   function rtAfterLive(){
@@ -5940,13 +5965,15 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
 
     /* 맨 아래 반폭 50:50 두 버튼 — [N 네이버지도 안내] | [K 카카오맵 안내] (누를 때만 외부 지도 앱으로 이동 · 설정 안 들어가도 카드에서 바로 선택) */
     var goRow = mkEl('div', 'rt-go-row');
-    [{ app: 'naver', k: 'N', label: '네이버지도 안내' }, { app: 'kakao', k: 'K', label: '카카오맵 안내' }].forEach(function(g){
+    /* v66: 19번 새틴 3D 알약 — 지도 핀 SVG(네이버 흰색 · 카카오 검정) + 버튼 이름, 가운데 나란히 작게 */
+    var RT_PIN_SVG = '<svg class="rt-go-pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M12 2C7.58 2 4 5.58 4 10c0 5.25 8 12 8 12s8-6.75 8-12c0-4.42-3.58-8-8-8Zm0 10.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"/></svg>';
+    [{ app: 'naver', label: '네이버지도 안내' }, { app: 'kakao', label: '카카오맵 안내' }].forEach(function(g){
       var a = document.createElement('a');
       a.className = 'rt-go rt-go-' + g.app;
       a.href = (links && links[g.app]) ? links[g.app] : '#';
       a.dataset.rtApp = g.app;
       a.setAttribute('aria-label', g.label + ' 열기');
-      a.appendChild(mkEl('span', 'rt-go-k', g.k));
+      a.innerHTML = RT_PIN_SVG;
       a.appendChild(mkEl('span', 'rt-go-t', g.label));
       goRow.appendChild(a);
     });
@@ -6197,7 +6224,24 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
   var acEls = {};
   var acCache = {};
   var acPending = {};
-  var ac = { seq: 0, timer: null, tab: '', input: null, qShown: '', items: [], hasNext: false, composing: false, drop: null, open: false };
+  var ac = { seq: 0, timer: null, tab: '', input: null, qShown: '', items: [], hasNext: false, composing: false, drop: null, open: false, suppressUntil: 0, lastPickAt: 0, clickGuard: null };
+  /* v66: 선택 직후 450ms 동안은 입력칸 focus·pointerdown 재포커스로 자동완성이 다시 열리지 않게 합니다(1탭 즉시 닫힘) */
+  var AC_SUPPRESS_MS = 450;
+  /* v66: pointerdown에서 바로 고르면 그 자리에서 드롭다운이 사라져, 같은 탭의 뒤따라오는 click이
+     아래에 깔린 탭·버튼(예: ‘대중교통/도보’ 탭)에 꽂히는 클릭스루를 막습니다 — 다음 click 한 번을 잡아먹습니다 */
+  function acArmClickGuard(ms){
+    if (ac.clickGuard){ clearTimeout(ac.clickGuard.t); document.removeEventListener('click', ac.clickGuard.h, true); ac.clickGuard = null; }
+    var h = function(e){ e.preventDefault(); e.stopPropagation(); acDisarmClickGuard(); };
+    var t = setTimeout(function(){ acDisarmClickGuard(); }, ms || 500);
+    ac.clickGuard = { h: h, t: t };
+    document.addEventListener('click', h, true);
+  }
+  function acDisarmClickGuard(){
+    if (!ac.clickGuard) return;
+    clearTimeout(ac.clickGuard.t);
+    document.removeEventListener('click', ac.clickGuard.h, true);
+    ac.clickGuard = null;
+  }
   var AC_TAB_DEFS = [
     { tab: 'origin', form: mylocBar, input: originQ },   // v32: 출발지 입력 — #myloc-bar 바로 아래 드롭다운
     { tab: 'car', form: navForm, input: navQ },
@@ -6273,6 +6317,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
   }
   function acOnInput(inp){
     acBookHideNow();
+    ac.suppressUntil = 0;   /* v66: 사용자가 직접 입력 중이면 선택 직후 억제 해제 */
     if (acBookOffQ && normalizeQuery(inp.value) !== acBookOffQ) acBookOffQ = '';   /* 검색어가 바뀌면 ✕로 닫았던 것도 해제 */
     if (!acReady(inp.value)){ acCancelPending(); return; }
     acSchedule(inp);
@@ -6280,6 +6325,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
   function acSchedule(inp, delay){
     var tab = acTabOfInput(inp);
     if (!tab) return;
+    if (Date.now() < ac.suppressUntil) return;   /* v66: 방금 항목을 골랐으면 focus 재진입으로 다시 열지 않음 */
     var q = normalizeQuery(inp.value);
     if (ac.timer){ clearTimeout(ac.timer); ac.timer = null; }
     var seq = ++ac.seq;
@@ -6442,7 +6488,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     drop.innerHTML = '';
     /* v65: 대중교통 탭 자동완성 맨 위 슬림 예매 말풍선 — 엔터 전에도 현재 입력값이나 상위 3개 자동완성 결과가
        기차역(일반 지하철역 제외) · 터미널 · 공항 · 여객선/배편이면 예매 버튼을 바로 보여 줍니다 */
-    if (tab === 'bus' && state.tab === 'bus' && state.busMode !== 'stop'){
+    if (tab === 'bus' && state.tab === 'bus' && state.busMode !== 'stop' && !state.destNearbyMode){
       var bk = acBookKind(q, '');
       for (var bi = 0; !bk && bi < Math.min(list.length, 3); bi++) bk = acBookKind(list[bi].name, list[bi].cat);
       /* v65: 예매 대상(기차·터미널·공항·여객선)이 아니면 일반 장소(<50km) → ‘🚕 택시 호출’ 말풍선 (일반 지하철역·50km 이상은 제외) */
@@ -6508,7 +6554,21 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
         b.appendChild(ds);
       }
       b.setAttribute('aria-label', [r.name, addr, dt, r.acLabel || ''].filter(Boolean).join(', '));
-      b.addEventListener('click', function(e){ e.preventDefault(); acPick(idx); });
+      /* v66: 1탭 즉시 선택·닫힘 — 모바일(Android Chrome)은 입력칸 blur·키보드 내림으로 레이아웃이 흔들리면
+         touchend 뒤 click이 사라져 두 번 눌러야 했습니다. 그래서 pointerdown에서 바로 acPick을 실행합니다. */
+      b.addEventListener('pointerdown', function(e){
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault(); e.stopPropagation();
+        if (e.pointerType !== 'mouse') b._acPicked = true;
+        acPick(idx);
+        acArmClickGuard(500);   /* 드롭다운이 먼저 사라져 같은 탭의 click이 아래 요소에 꽂히지 않게 */
+      });
+      b.addEventListener('click', function(e){
+        e.preventDefault(); e.stopPropagation();
+        if (b._acPicked){ b._acPicked = false; return; }
+        if (Date.now() - ac.lastPickAt < 350) return;   /* pointerdown에서 이미 처리된 클릭 중복 */
+        acPick(idx);
+      });
       drop.appendChild(b);
     });
     drop.hidden = false;
@@ -6517,10 +6577,13 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
   function acPick(idx){
     var r = ac.items[idx];
     if (!r) return;
+    ac.lastPickAt = Date.now();
+    ac.suppressUntil = Date.now() + AC_SUPPRESS_MS;    /* v66: 선택 직후 blur/focus가 다시 와도 드롭다운을 다시 열지 않음 */
+    if (ac.timer){ clearTimeout(ac.timer); ac.timer = null; }
     recordPlaceHit(r);   /* v60: 자동완성에서 고른 곳 = 자주 간 곳(qn_place_hits_v1) 횟수 누적 */
     var tab = ac.tab, inp = ac.input;
-    if (tab === 'origin'){ handleOriginPick(r); return; }   // v32: 출발지 자동완성 선택
-    if (tab.indexOf('wp') === 0){ handleWpPick(Number(tab.slice(2)), r); return; }   // v59: 경유지 자동완성 선택
+    if (tab === 'origin'){ acClose(); handleOriginPick(r); return; }   // v32: 출발지 자동완성 선택
+    if (tab.indexOf('wp') === 0){ acClose(); handleWpPick(Number(tab.slice(2)), r); return; }   // v59: 경유지 자동완성 선택
     var list = ac.items.slice();
     var hasNext = ac.hasNext;
     var newQ = String(r.name || '').trim();
@@ -7217,7 +7280,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
   var busLiveEl = $('#bus-live');
   var NEAR_PREVIEW = 2;   // 200m 안에 정류장이 없을 때 가장 가까운 2곳은 보여 줌 (v19)
   var NEAR_RADIUS_M = 200; // v19: 첫 화면에 200m 이하 정류장을 모두 표시, 200m 밖 나머지는 [N곳 더]로 접어 둠
-  var busLive = { seq: 0, mode: '', keyword: '', status: 'idle', stops: [], openId: '', arrivals: {}, nearKey: '', expanded: false };
+  var busLive = { seq: 0, mode: '', keyword: '', status: 'idle', stops: [], openId: '', arrivals: {}, nearKey: '', expanded: false, eagerKeys: {}, eagerReady: false };
   /* v47: ‘운행 중만’ 토글 — 실시간 도착 버스가 0대(운행 대기/운행 종료)인 주변 정류장은 기본·펼침 모두 숨김
      · 기본 ON(true) · localStorage qn_bus_active_only_v1 */
   var BUS_ACTIVE_KEY = 'qn_bus_active_only_v1';
@@ -7348,6 +7411,49 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
   /* 10분 캐시 — 같은 위치·반경이면 다시 호출하지 않는다 (localStorage · 최대 6개) */
   var BUS_NEAR_CACHE_KEY = 'qn_bus_near_cache_v1';
   var BUS_NEAR_CACHE_TTL = 10 * 60 * 1000;
+  /* v66: 정류장 도착정보 단기 캐시 — 앱을 다시 열거나 다시 조회할 때 직전 결과를 즉시 먼저 보여 주고
+     백그라운드에서 새 실시간 값으로 부드럽게 바꿔 끼웁니다(최대 5분 · 최대 120정류장 · localStorage) */
+  var BUS_ARR_CACHE_KEY = 'qn_bus_arr_cache_v1';
+  var BUS_ARR_CACHE_TTL = 5 * 60 * 1000;
+  var busArrCache = null;
+  function busArrCacheAll(){
+    if (busArrCache) return busArrCache;
+    busArrCache = {};
+    try { var o = JSON.parse(localStorage.getItem(BUS_ARR_CACHE_KEY) || '{}'); if (o && typeof o === 'object') busArrCache = o; } catch(e){ busArrCache = {}; }
+    return busArrCache;
+  }
+  function busArrCachePut(key, rows, at, src){
+    if (!key || !Array.isArray(rows)) return;
+    try {
+      var all = busArrCacheAll();
+      all[key] = { at: at || Date.now(), rows: rows, src: src || '' };
+      var keys = Object.keys(all);
+      if (keys.length > 120){
+        keys.sort(function(a, b){ return (all[a].at || 0) - (all[b].at || 0); });
+        keys.slice(0, keys.length - 120).forEach(function(k){ delete all[k]; });
+      }
+      localStorage.setItem(BUS_ARR_CACHE_KEY, JSON.stringify(all));
+    } catch(e){}
+  }
+  function seedBusArrivals(stops){
+    if (!stops || !stops.length) return 0;
+    var all = busArrCacheAll(), now = Date.now(), n = 0;
+    stops.forEach(function(s){
+      if (!s || !s.key || busLive.arrivals[s.key]) return;
+      var e = all[s.key];
+      if (!e || !isFinite(e.at) || (now - e.at) > BUS_ARR_CACHE_TTL || !Array.isArray(e.rows)) return;
+      /* 이미 떠났을 시간(남은 초 ≤ 0)인 버스 행은 버리고 캐시 · 전부 떠났으면 캐시 자체를 건너뜀 */
+      var rows = e.rows.filter(function(r){
+        if (!r) return false;
+        if (r.etaSec === null || r.etaSec === undefined) return true;
+        return (r.etaSec - Math.floor((now - e.at) / 1000) - ARR_LEAD_SEC) > 0;
+      });
+      if (!rows.length) return;
+      busLive.arrivals[s.key] = { status: 'ok', rows: rows, at: e.at, src: e.src || '', syncing: false, cached: true };
+      n++;
+    });
+    return n;
+  }
   var busNearCache = null;
   function busNearCacheAll(){
     if (busNearCache) return busNearCache;
@@ -7471,6 +7577,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
   function resetBusLive(mode, keyword){
     busLive.seq++;
     pfCancel();
+    lazyArrDisconnect();
     busLive.mode = mode || '';
     busLive.keyword = keyword || '';
     busLive.status = 'idle';
@@ -7480,6 +7587,8 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     busLive.nearKey = '';
     busLive.center = null;
     busLive.expanded = false;
+    busLive.eagerKeys = {};
+    busLive.eagerReady = false;
     busSync.lastAt = Date.now();   // v30: 수동 ↻·새 목록 → 자동 동기화 기준 시각 리셋
   }
   /* v12: 위치 좌표가 있으면 대중교통 탭을 열자마자 주변 정류장을 자동으로 한 번 불러옵니다 (중복 호출 방지) */
@@ -7578,6 +7687,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     var cached = force ? null : busNearCacheGet(loc, busRadius);
     if (cached){
       busLive.stops = cached;
+      seedBusArrivals(cached);   /* v66: 직전 도착정보 캐시를 즉시 먼저 표시 */
       busLive.status = cached.length ? 'ok' : 'empty';
       renderBusLive();
       return Promise.resolve();
@@ -7606,6 +7716,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
         return;
       }
       busLive.stops = mergeStops(gg || [], tgAll, loc, busRadius, busRadiusLimit());
+      seedBusArrivals(busLive.stops);   /* v66: 같은 정류장의 직전 도착정보가 있으면 먼저 바로 보여 주기 */
       busLive.status = busLive.stops.length ? 'ok' : 'empty';
       if (busLive.stops.length) busNearCacheSet(loc, busRadius, busLive.stops);
       renderBusLive();
@@ -7643,6 +7754,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
       });
       if (loc) stops.sort(function(a, b){ return (a.dist || 0) - (b.dist || 0); });
       busLive.stops = stops.slice(0, 8);
+      seedBusArrivals(busLive.stops);   /* v66: 직전 도착정보 캐시 먼저 표시 */
       busLive.status = busLive.stops.length ? 'ok' : 'empty';
       renderBusLive();
     }, function(){
@@ -7873,8 +7985,9 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     if (prev && !force && prev.status === 'loading') return Promise.resolve(prev);
     var seqNow = busLive.seq;
     var prevOff = busStopOff(stop);   /* v47: ‘운행 중만’ — 응답 전 운행 종료 상태(목록 표시 변화 판단용) */
-    /* v30: silent = 자동 싱크(v63: 30초). 받아 둔 도착 정보를 그대로 보여 주며 조용히 새 값으로 바꿔 끼웁니다(‘불러오는 중’ 깜빡임 없음). 실패하면 기존 값 유지 */
-    var keep = !!(silent && prev && prev.status === 'ok');
+    /* v30: silent = 자동 싱크(v63: 30초). 받아 둔 도착 정보를 그대로 보여 주며 조용히 새 값으로 바꿔 끼웁니다(‘불러오는 중’ 깜빡임 없음). 실패하면 기존 값 유지
+       v66: 직전 캐시(seedBusArrivals)나 싱크 값이 있으면 prefetch도 같은 방식으로 조용히 교체합니다 */
+    var keep = !!((silent || prefetch) && prev && prev.status === 'ok');
     var a = keep ? prev : { status: 'loading', rows: [], at: 0, retried: !!isRetry };
     if (keep){ a.syncing = true; }
     else { busLive.arrivals[stop.key] = a; }
@@ -7893,8 +8006,10 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
       p = Promise.reject(new Error('no stop id'));
     }
     return p.then(function(rows){
-      a.status = 'ok'; a.rows = rows; a.at = Date.now(); a.syncing = false;
+      a.status = 'ok'; a.rows = rows; a.at = Date.now(); a.syncing = false; a.cached = false;
       busSync.lastAt = a.at;   // v30: 새 도착 정보를 받은 시각 = 다음 싱크의 기준
+      /* v66: 직전 도착정보 단기 캐시(5분) — 앱 재오픈·재조회 때 이 값을 즉시 먼저 보여 줌 */
+      try { busArrCachePut(stop.key, rows, a.at, a.src || ''); } catch(e){}
       /* v65: TAGO 도착정보에는 방면·종점 필드가 없다 — 이미 받아 둔 경유 노선 종점명 맵으로 행의 dest(‘○○ 방면’)를 채우고,
          아직 없으면 /thrgh-routes로 채웁니다(경기 API를 못 쓰는 TAGO 정류소·경기 폴백 공통). */
       if (stop.citycode && stop.nodeid && (a.src === 'tago' || !stop.stationId)){
@@ -7905,8 +8020,9 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
           tagoDirEnsure(stop);
         }
       }
-      /* v47: ‘운행 중만’ — 운행 중 ↔ 운행 종료로 상태가 바뀌면 목록에서 즉시 빼거나 다시 보여 줍니다 */
-      if (busActiveFilterOn() && busLive.status === 'ok' && busStopOff(stop) !== prevOff){ renderBusLive(); return a; }
+      /* v47: ‘운행 중만’ — 운행 중 ↔ 운행 종료로 상태가 바뀌면 목록에서 즉시 빼거나 다시 보여 줍니다
+         v66: 여러 정류장 결과가 한꺼번에 올 때 카드 전체를 여러 번 다시 그리지 않도록 rAF로 합칩니다 */
+      if (busActiveFilterOn() && busLive.status === 'ok' && busStopOff(stop) !== prevOff){ scheduleTransitRender(); return a; }
       /* v39: 열린 패널만 전체 갱신 · 미리 받기는 그 카드 한 장만 부분 갱신(전체 카드 다시 그리기 제거) */
       if (busLive.openId === stop.key) renderBusLive();
       else if (prefetch) patchStopCard(stop);
@@ -8011,13 +8127,24 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     return dirCacheGet(stop.key);
   }
   /* 보이는 정류장 카드만 조용히 미리 조회 — 이미 받은 곳·조회 중·방금 실패한 곳은 건너뜁니다
-     v39: 12곳을 한꺼번에 쏘지 않고 앞 3곳만 즉시 → 나머지는 0.4초 뒤부터 2곳씩 150ms 간격으로 순차 조회
-     · 대중교통 탭을 벗어나거나 화면이 꺼지면 멈추고, 돌아오면 resumeBusPrefetch가 이어서 조회합니다 */
-  var PREFETCH_EAGER = 3;
+     v66: 속도·경기버스 API 한도 절약 — 가장 가까운 상위 TRANSIT_EAGER_MAX(6)곳(버스+지하철 거리순)만 즉시 동시 조회하고,
+     나머지 정류장은 화면에 들어올 때(스크롤)·‘더 보기’ 펼침 시 IntersectionObserver가 지연 조회합니다(lazy load).
+     · 대중교통 탭을 벗어나거나 화면이 꺼지면 새 조회를 멈춥니다 */
+  var TRANSIT_EAGER_MAX = 6;   /* v66: 최우선 즉시 조회 상위 N곳(가까운 정류장/지하철역) */
+  var PREFETCH_EAGER = 3;      /* (v65 호환 상수 · v66부터 사용 안 함) */
   var PREFETCH_FIRST_DELAY = 400;
   var PREFETCH_BATCH = 2;
   var PREFETCH_GAP = 150;
   var pfQ = { seq: -1, timer: null, idx: 0, list: [] };
+  var lazyArrObs = null;
+  var transitRenderQueued = false;
+  function scheduleTransitRender(){
+    if (transitRenderQueued) return;
+    transitRenderQueued = true;
+    var run = function(){ transitRenderQueued = false; if (state.tab === 'bus' && document.visibilityState === 'visible') renderTransitCard(); };
+    if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(run);
+    else setTimeout(run, 16);
+  }
   function prefetchNeed(stop){
     if (!stop) return false;
     var prev = busLive.arrivals[stop.key];
@@ -8030,30 +8157,46 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     if (pfQ.timer){ clearTimeout(pfQ.timer); pfQ.timer = null; }
     pfQ.list = []; pfQ.idx = 0;
   }
-  function pfStep(seq){
-    pfQ.timer = null;
-    if (seq !== busLive.seq || pfQ.seq !== seq) return;
-    if (document.visibilityState !== 'visible' || state.tab !== 'bus' || busLive.status !== 'ok') return;
-    var did = 0;
-    while (pfQ.idx < pfQ.list.length && did < PREFETCH_BATCH){
-      var s = pfQ.list[pfQ.idx++];
-      if (prefetchNeed(s)){ loadArrivals(s, false, true); did++; }
-    }
-    if (pfQ.idx < pfQ.list.length) pfQ.timer = setTimeout(function(){ pfStep(seq); }, PREFETCH_GAP);
-  }
-  function resumeBusPrefetch(){
-    if (!pfQ.list.length || pfQ.idx >= pfQ.list.length || pfQ.timer) return;
-    if (pfQ.seq !== busLive.seq) return;
-    if (document.visibilityState !== 'visible' || state.tab !== 'bus' || busLive.status !== 'ok') return;
-    pfQ.timer = setTimeout(function(){ pfStep(busLive.seq); }, 60);
-  }
+  function pfStep(seq){ pfQ.timer = null; }   /* v66: 순차 일괄 조회 제거(상위 6곳만 즉시 · 나머지는 스크롤 지연 조회) */
+  function resumeBusPrefetch(){ /* v66: 지연 조회는 IntersectionObserver가 담당 */ }
+  /* v66: 상위 6곳 버스 정류장만 즉시 동시 조회(직전 캐시가 있으면 그대로 보여 주며 백그라운드에서 교체) */
   function schedulePrefetch(stops){
     if (pfQ.timer){ clearTimeout(pfQ.timer); pfQ.timer = null; }
     pfQ.seq = busLive.seq;
+    pfQ.list = []; pfQ.idx = 0;
     var need = (stops || []).filter(prefetchNeed);
-    need.slice(0, PREFETCH_EAGER).forEach(function(s){ loadArrivals(s, false, true); });
-    pfQ.list = need.slice(PREFETCH_EAGER); pfQ.idx = 0;
-    if (pfQ.list.length) pfQ.timer = setTimeout(function(){ pfStep(busLive.seq); }, PREFETCH_FIRST_DELAY);
+    need.forEach(function(s){ loadArrivals(s, false, true, false, true); });
+  }
+  function lazyArrDisconnect(){
+    if (lazyArrObs){ try { lazyArrObs.disconnect(); } catch(e){} lazyArrObs = null; }
+  }
+  /* v66: 7위 이후 버스 정류장 — 카드가 화면(또는 120px 아래)에 들어오면 그때 한 곳만 지연 조회 */
+  function setupLazyArrivals(entries, eagerKeys){
+    lazyArrDisconnect();
+    if (typeof IntersectionObserver !== 'function' || !busLiveEl) return;
+    var byKey = {}, any = false;
+    (entries || []).forEach(function(en){
+      if (en.kind !== 'bus' || !en.s) return;
+      if (eagerKeys && eagerKeys[en.s.key]) return;
+      byKey[en.s.key] = en.s; any = true;
+    });
+    if (!any) return;
+    lazyArrObs = new IntersectionObserver(function(ios){
+      if (document.visibilityState !== 'visible' || state.tab !== 'bus' || busLive.status !== 'ok') return;
+      ios.forEach(function(io){
+        if (!io.isIntersecting) return;
+        var k = (io.target && io.target.dataset) ? io.target.dataset.stopKey : '';
+        var s = byKey[k];
+        try { lazyArrObs.unobserve(io.target); } catch(e){}
+        if (!s) return;
+        if (prefetchNeed(s)) loadArrivals(s, false, true, false, true);   /* 지연 조회 — 있으면 받은 값을 유지하며 교체 */
+      });
+    }, { root: null, rootMargin: '120px 0px', threshold: 0.01 });
+    var cards = busLiveEl.querySelectorAll('.stop-card[data-stop-key]');
+    for (var i = 0; i < cards.length; i++){
+      var kk = cards[i].dataset.stopKey;
+      if (byKey[kk]) lazyArrObs.observe(cards[i]);
+    }
   }
   function prefetchStopDir(stop){   /* 낱개 미리 조회(호환용) */
     if (!prefetchNeed(stop)) return;
@@ -8086,19 +8229,24 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
   }
   /* ---------- v30: 1초 카운트다운 + 서버 싱크(v63: 30초) ----------
      · 서버 도착 예정(분/초)을 받아온 시각(a.at)을 기준으로 남은 초를 매초 다시 계산해 화면 글자만 바꿉니다(추가 API 호출 0회).
-     · 60초 이상 ‘3분 21초’ · 1~59초 ‘45초’ · 0초 이하 ‘곧 도착’ — 도착 패널과 정류장 카드 요약 줄 모두 */
+     · 60초 이상 ‘3분 21초’ · 30초 이상 ‘45초’ · 30초 미만(또는 0초 이하) ‘곧 도착’ — 도착 패널과 정류장 카드 요약 줄 모두
+     · v66: 실제 버스가 신호·정류장 타이밍으로 앱 시간보다 먼저 지나가는 것을 막기 위해
+       표시용 남은 초에서 ‘여유 −15초’를 먼저 뺍니다(Math.max(0, sec − 15)). 데이터가없는 도착정보 없음(eta null)은 그대로 */
+  var ARR_LEAD_SEC = 15;   /* v66: 버스 도착 여유 — 표시 남은 초에서 15초 앞당김 */
+  var ARR_SOON_TEXT_SEC = 30;   /* v66: 남은 초가 30초 미만이면 ‘곧 도착’ */
   function arrRemainSec(row, at){
     if (!row || row.eta === null || row.eta === undefined) return null;
     var base = (row.etaSec !== undefined && row.etaSec !== null) ? row.etaSec : (Math.max(0, Math.round(Number(row.eta) || 0)) * 60);
     var elapsed = Math.floor((Date.now() - at) / 1000);
     if (elapsed < 0) elapsed = 0;
-    return Math.max(0, base - elapsed);
+    return Math.max(0, base - elapsed - ARR_LEAD_SEC);
   }
   function arrSecText(sec){
-    if (sec <= 0) return '곧 도착';
+    if (sec <= 0 || sec < ARR_SOON_TEXT_SEC) return '곧 도착';
     if (sec >= 60) return Math.floor(sec / 60) + '분 ' + (sec % 60) + '초';
     return sec + '초';
   }
+  window.qnArr = { lead: ARR_LEAD_SEC, soon: ARR_SOON_TEXT_SEC, remain: arrRemainSec, text: arrSecText };   /* v66 검증용 */
   function arrNextText(row, at){
     if (!row || row.eta === null || row.eta === undefined || row.nextSec === null || row.nextSec === undefined) return '';
     var elapsed = Math.max(0, Math.floor((Date.now() - at) / 1000));
@@ -8189,11 +8337,19 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     return stops;
   }
   /* v38: 보이는 카드의 도착 정보를 조용히 새로 받아 실제 남은 시간으로 재보정(v63: 30초마다)
-     v39: 12곳 동시 호출 대신 3곳씩 140ms 간격으로 나눠 보냅니다 */
+     v39: 12곳 동시 호출 대신 3곳씩 140ms 간격으로 나눠 보냅니다
+     v66: 이미 조회한(상위 6곳 + 스크롤로 지연 조회된) 정류장만 다시 받습니다 — 조회하지 않은 지연 정류장은 스크롤 전까지 0건 */
   function syncBusArrivals(){
     busSync.lastAt = Date.now();
     if (busLive.status !== 'ok' || !busLive.stops || !busLive.stops.length) return;
-    var seq = busLive.seq, list = visibleBusStops().slice(), i = 0;
+    var seq = busLive.seq;
+    var list = visibleBusStops().filter(function(s){
+      var a = busLive.arrivals[s.key];
+      if (!a) return false;
+      if (a.status === 'error' && (Date.now() - a.at) < 60000) return false;
+      return true;
+    }).slice();
+    var i = 0;
     function step(){
       if (seq !== busLive.seq) return;
       if (document.visibilityState !== 'visible' || state.tab !== 'bus') return;
@@ -8250,8 +8406,9 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
   function buildStopArrPreview(stop){
     var a = busLive.arrivals[stop.key];
     if (!a || a.status === 'loading'){
-      /* v47: ‘운행 중만’이면 아직 도착 정보를 불러오는 중인 정류장을 잠시 로딩 표시로 남겨 깜짝임을 막습니다(조회 완료 후 0대면 카드가 숨겨짐) */
-      if (busActiveFilterOn()){
+      /* v47: ‘운행 중만’이면 아직 도착 정보를 불러오는 중인 정류장을 잠시 로딩 표시로 남겨 깜짝임을 막습니다(조회 완료 후 0대면 카드가 숨겨짐)
+         v66: 상위 6곳 밖의 지연 조회 정류장(아직 조회 전 · arrivals 없음)은 ‘불러오는 중…’을 띄우지 않고 비워 둡니다(스크롤 시 조회) */
+      if (busActiveFilterOn() && a && a.status === 'loading'){
         var wl = mkEl('span', 'stop-arr');
         wl.appendChild(mkEl('span', 'stop-arr-eta is-wait', '도착 정보 불러오는 중…'));
         return wl;
@@ -8680,15 +8837,23 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     }
     cacheBusCountdown();
     cacheSubCountdown();
-    /* v17·v39: 보이는 정류장 카드만 도착정보를 미리 받아 방면·요약을 채웁니다 */
-    if (busOk && !filterEmpty && shownBus.length){
-      if (busActiveFilterOn()){
-        var restStops = listStops.filter(function(s){ return shownBus.indexOf(s) < 0; });
-        schedulePrefetch(shownBus.concat(restStops));
-      } else {
-        schedulePrefetch(shownBus);
-      }
+    /* v17·v39: 보이는 정류장 카드만 도착정보를 미리 받아 방면·요약을 채웁니다
+       v66: 가장 가까운 상위 TRANSIT_EAGER_MAX(6)곳(버스+지하철 거리순)만 우선 즉시 조회 · 나머지는 스크롤·펼침 시 지연 조회
+       · eagerKeys는 정류장 목록이 바뀔 때(resetBusLive)만 다시 정해 ‘운행 중만’ 필터로 다시 그려도 연쇄 조회가 생기지 않게 합니다 */
+    if (!busLive.eagerReady && busOk && busLive.stops.length){
+      var ek = {}, mix = [];
+      busLive.stops.forEach(function(s){ mix.push({ k: 'b', key: s.key, dist: (typeof s.dist === 'number' && isFinite(s.dist)) ? s.dist : Infinity }); });
+      (subOn && subLive.status === 'ok' ? (subLive.stations || []) : []).forEach(function(st){ mix.push({ k: 's', key: 's:' + st.key, dist: (typeof st.dist === 'number' && isFinite(st.dist)) ? st.dist : Infinity }); });
+      mix.sort(function(a, b){ return a.dist - b.dist; });
+      mix.slice(0, TRANSIT_EAGER_MAX).forEach(function(x){ if (x.k === 'b') ek[x.key] = 1; });
+      busLive.eagerKeys = ek;
+      busLive.eagerReady = true;
     }
+    var eagerKeys = busLive.eagerKeys || {};
+    var eagerBus = [];
+    entries.forEach(function(en){ if (en.kind === 'bus' && eagerKeys[en.s.key]) eagerBus.push(en.s); });
+    if (busOk && !filterEmpty && eagerBus.length) schedulePrefetch(eagerBus);
+    if (busOk && !filterEmpty) setupLazyArrivals(entries, eagerKeys);
   }
   function renderBusLive(){ renderTransitCard(); }
   /* ---------- v36: 주변 지하철역 · 서울 실시간 열차 도착 ----------
@@ -9298,6 +9463,12 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     /* v65: 버튼을 누르면 ‘도착지 주변 정류장’ 검색 모드 — 도착지가 아직 없으면 검색창으로 안내하고,
        이 상태에서 도착지를 입력해 엔터/검색하면 외부 지도 앱으로 자동 이동하지 않고 도착지 주변 목록을 보여 줍니다 */
     state.destNearbyMode = true;
+    /* v66: ‘도착지 주변 정류장’을 눌렀으면 현지 정류장을 찾는 의도이므로 예매·택시 말풍선(#book-bubble)과
+       자동완성 슬림 말풍선(.ac-book)을 즉시 숨기고 모드 중에는 다시 띄우지 않습니다 */
+    acBookOffQ = normalizeQuery(busQ && busQ.value || '');
+    acBookHideNow();
+    var bb0 = document.getElementById('book-bubble');
+    if (bb0){ bb0.hidden = true; bb0.innerHTML = ''; bb0.dataset.kind = ''; bb0.dataset.key = ''; }
     var pl = placeFor(normalizeQuery(state.q));
     var d = destPlaceCoords();
     if (!d){
