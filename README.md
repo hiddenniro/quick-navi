@@ -5,6 +5,28 @@
 - 주소: https://hiddenniro.github.io/quick-navi/
 - 설치형 웹앱(manifest + 서비스워커, `sw.js` 캐시 `quick-navi-v60` · v39부터 **stale-while-revalidate**: 같은 출처 정적 파일은 캐시에서 즉시 돌려주고 새 버전은 뒤에서 받아 갱신). 상단 헤더 오른쪽 **앱 설치** 버튼: Android Chrome 은 `beforeinstallprompt` → 네이티브 1-탭 설치 창, 그 외(iOS 등)는 `공유(□↑) → 홈 화면에 추가` / `⋮ → 홈 화면에 추가` 안내 시트. 이미 홈 화면 앱(`display-mode: standalone`)으로 열렸으면 버튼을 숨깁니다.
 
+## v62 변경 (첫 방문 소개 팝업 — `qn_intro_seen_v1` 없을 때 딱 1번 · 공유 URL `?v=62`)
+
+- 서비스워커 캐시 이름은 `quick-navi-v62`(`sw.js`) · `#pickmap-version` = `모두의 이동 v62` · `og:image` / `twitter:image`는 `og-image.png?v=61`(새 30번 아이콘 배너) 그대로. 변경 파일은 `index.html`·`sw.js`·`README.md` 3개.
+
+### 1. 첫 방문 소개 팝업 (`#intro-modal`)
+
+- `localStorage qn_intro_seen_v1`이 없을 때 앱 첫 방문 시 **딱 1번** 가운데 흰 카드 모달로 노출(반투명 어두운 스크림 `rgba(0,0,0,.4)` · `z-index:140`).
+- 구성: 상단 중앙 새 30번 앱 아이콘(`icon-192.png` · 96×96px · 둥근 모서리 22px · 은은한 그림자) → 제목 **`모두의 이동`**(28px/800) → 본문 3문단(15px, 확정 문구 그대로) → 하단 버튼 2개 나란히(왼쪽 연회색 `#E6EBF1` **`다시 보지 않기`** · 오른쪽 파랑 `#2563EB` 흰 글씨 **`시작하기`**, pill 999px · 높이 44px).
+- `시작하기` · `다시 보지 않기` 클릭 → `qn_intro_seen_v1 = '1'` 저장 후 닫기(다음 방문부터 자동 노출 안 함). `Esc` 키 · 배경 스크림 탭 → 저장 없이 이번만 닫기(다음 방문에 다시).
+- 기존 첫 방문 ‘어느 내비 앱으로 바로 열까요?’ 바텀시트(`#pickmap-modal`)는 검색(도착지 선택) 때만 뜨는 구조라 팝업과 동시에 겹치지 않습니다. 메인 화면에는 새 버튼을 넣지 않았고 `⚙ 내비·설정 → ❓ 사용법 보기`는 그대로.
+- 360/320px · 다크 모드(`html[data-theme="dark"]`) · 글자 크기 1.25배(`zoom`)에서 가로 넘침 0. 검증: `work/qn-test/test_v62_live.py` (`live` / `preview`) · 스크린샷 `v62_intro_popup_390.png` · `v62_intro_popup_dark_390.png`.
+
+### 2. 카톡 공유 URL에 `?v=62`
+
+- `⚙ 내비·설정 → 📤 친구에게 공유하기`(`APP_SHARE_URL`)가 `https://hiddenniro.github.io/quick-navi/?v=62`를 공유/복사합니다 — 카카오톡이 기존 캐시를 무시하고 새 30번 `og-image.png?v=61` 그림을 바로 읽도록.
+
+### 3. `⚙ 내비·설정` 모달 다듬기 — 맨 아래 동그라미 `✕` 닫기 · `🌍 해외 길찾기 · 구글맵 열기` 풀폭 버튼
+
+- `#pickmap-close-bottom`: 설정 모달 맨 아래(`#pickmap-version` 바로 위 · 가운데 정렬)에 44×44px 원형 `✕` 닫기 버튼(`aria-label="설정 닫기"`, 라이트 `#F1F5F9` 배경 + 2px `#1E293B` 테두리·굵은 `✕`, 다크 `#E2E8F0` 배경 + 흰 테두리·`#0F172A` ✕). 누르면 `closePickMap()` — 기존 ‘닫기’ 버튼(`#pickmap-close`)은 그대로 유지, 설정 모드에서만 표시.
+- `#pickmap-google`: 작은 밑줄 링크(14px) → `display:flex; width:100%; min-height:44px; border-radius:14px; background:var(--field); border:1px solid var(--line); color:var(--text); font-size:15px; font-weight:800; text-decoration:none` 풀폭 버튼 + 앞에 `🌍` (다크 `#1F2631`/`#3A4558`/`#F3F4F6`). **위치: `⚙ 내비·설정` 모달의 `자동차 · 대중교통 · 도보·자전거` 지도 앱 선택 구역(`#pickmap-opts`) 맨 아래 줄**으로 포함(같은 묶음 · `border-radius:16px; min-height:48px`) — `pickMapRender`이 설정 모드일 때 `#pickmap-opts` 끝에 붙이고, 첫 방문 자동 선택 시트에서는 숨기고 시트 자리로 되돌립니다.
+- 스크린샷: `work/qn-test/v62_settings_close_390.png`.
+
 ## v60 변경 (출발지 바 오른쪽 끝 2줄 `경유지 / 추가` 버튼 — `검색` 버튼과 같은 도안·크기 · 출발지/도착지 입력칸 통일)
 
 - 서비스워커 캐시 이름은 `quick-navi-v60`(`sw.js`) — 변경 파일은 `index.html`·`sw.js`·`README.md` 3개. v59 기능(경유지 최대 5곳 펼침 `↑`/`↓`/`×` · 지도 앱 경유지 딥링크 · 티맵/카카오맵 대중교통 안내 시트 · 미지원 지하철역 `카카오맵 실시간` 알약 · 대중교통 `도착지 정류장 검색` 바 · 폴더 탭 `예매·호출 | 교통카드 (티머니·이즐·K-패스)` · 주유소 정유사 필터 칩/컬러 뱃지 · 클룩 고정 띠 · `⚙ 내비·설정` 모달)는 그대로.

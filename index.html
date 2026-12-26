@@ -877,14 +877,31 @@ html[data-theme="dark"] .ac-tag-hit{ background:#172033; color:#93C5FD; }
 }
 .pickmap-reset-btn.is-danger{ background:#DC2626; color:#fff; }
 .pickmap-reset-btn:active{ filter:brightness(.96); }
-/* v48: ⚙ 설정 모달 맨 아래 작은 ‘해외 길찾기 · 구글맵 열기 ↗’ 링크 1줄 (설정 모드에서만 표시) */
+/* v62: ⚙ 설정 모달 ‘🌍 해외 길찾기 · 구글맵 열기 ↗’ — 작은 밑줄 링크 → 한눈에 잘 보이는 풀폭 알약 버튼 (설정 모드에서만 표시) */
 .pickmap-google{
-  display:inline-flex; align-items:center; align-self:center; justify-content:center; min-height:36px; padding:0 12px;
-  border-radius:999px; color:var(--accent-text); font-size:14px; font-weight:800; letter-spacing:-.02em;
-  text-decoration:underline; text-underline-offset:2px; white-space:nowrap;
+  display:flex; align-items:center; justify-content:center; gap:4px; width:100%; min-height:44px; padding:0 12px;
+  border-radius:14px; border:1px solid var(--line); background:var(--field); color:var(--text);
+  font-size:15px; font-weight:800; letter-spacing:-.02em; text-decoration:none; white-space:nowrap;
+  transition:background-color .12s ease, transform .06s ease;
 }
-.pickmap-google:active{ background:var(--field); }
+.pickmap-google:active{ background:var(--line); transform:scale(.99); }
 .pickmap-google[hidden]{ display:none !important; }
+/* v62: ⚙ 설정 모드에서는 지도 앱 선택 구역(#pickmap-opts) 맨 아래 줄 — 지도 앱 선택지와 같은 모서리·크기로 한 묶음 */
+.pickmap-opts .pickmap-google{ border-radius:16px; min-height:48px; margin-top:2px; }
+html[data-theme="dark"] .pickmap-google{ background:#1F2631; border-color:#3A4558; color:#F3F4F6; }
+html[data-theme="dark"] .pickmap-google:active{ background:#283040; }
+/* v62: ⚙ 내비·설정 모달 맨 아래 동그라미 ✕ 닫기 버튼 (버전 표시 바로 위 · 44×44 · 설정 모드에서만 표시) */
+.pickmap-close-bottom{
+  flex:none; align-self:center; width:44px; height:44px; min-height:44px; padding:0; margin:2px auto 0;
+  display:inline-flex; align-items:center; justify-content:center; border-radius:50%;
+  border:2px solid #1E293B; background:#F1F5F9; color:#1E293B;
+  font-family:inherit; font-size:20px; font-weight:900; line-height:1; cursor:pointer; box-sizing:border-box;
+  transition:background-color .12s ease, transform .06s ease;
+}
+.pickmap-close-bottom:active{ background:#E2E8F0; transform:scale(.96); }
+.pickmap-close-bottom[hidden]{ display:none !important; }
+html[data-theme="dark"] .pickmap-close-bottom{ background:#E2E8F0; border-color:#FFFFFF; color:#0F172A; }
+html[data-theme="dark"] .pickmap-close-bottom:active{ background:#CBD5E1; }
 /* ---------- v48: 내 근처 가볼 만한 곳(자동차) · 내 근처 공원·산책로(도보·자전거) 카드 리스트 ----------
    토스/미니멀 — 연회색 #F5F7FA 라운드 카드 · 그림자 0 · 장소명 + 짧은 분류·지역 + 거리 배지 */
 .near-box{ display:flex; flex-direction:column; gap:8px; min-width:0; }
@@ -1728,6 +1745,55 @@ html[data-theme="dark"] .ac-drop{ box-shadow:0 8px 24px rgba(0,0,0,.45); }
 html[data-theme="dark"] .mic-btn:active{ background-color:#1E3A8A; }
 html[data-theme="dark"] .app:active, html[data-theme="dark"] .nearby:active{ background-color:var(--field); }
 html[data-theme="dark"] .pm-opt{ background:var(--field); }
+
+/* ---------- v62: 첫 방문 소개 팝업 — 가운데 흰 카드 · 반투명 어두운 스크림 · 딱 1번(qn_intro_seen_v1) ----------
+   · #intro-modal(스크림) > .intro-card(흰 카드 max 340px · radius 22 · 가운데 정렬) · 아이콘 96px(icon-192.png) · 제목 24/800
+   · 본문 3문단 14px/20px · 하단 버튼 2개 나란히(연회색 #E6EBF1 ‘다시 보지 않기’ | 파랑 #2563EB ‘시작하기’) · 360/320·1.25배 zoom 넘침 0
+   · Esc · 스크림 탭은 저장 없이 닫기만(다음 방문에 다시) · 두 버튼은 qn_intro_seen_v1='1' 저장 후 닫기 ---------- */
+.intro-modal{
+  position:fixed; inset:0; z-index:140; display:flex; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding:16px; background:rgba(0,0,0,.4); box-sizing:border-box;
+}
+.intro-modal[hidden]{ display:none !important; }
+.intro-card{
+  margin:auto; width:100%; max-width:340px; flex:none; box-sizing:border-box;
+  background:var(--sheet); color:var(--text); border-radius:22px; padding:30px 24px 24px;
+  box-shadow:0 16px 40px rgba(17,24,39,.22);
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+}
+.intro-card:focus{ outline:none; }
+.intro-icon{ display:block; width:96px; height:96px; border-radius:22px; flex:none; box-shadow:0 6px 16px rgba(30,64,175,.22); }
+.intro-title{ margin:16px 0 0; font-size:24px; font-weight:800; letter-spacing:-.03em; line-height:1.25; color:var(--text); }
+.intro-p{ margin:20px 0 0; font-size:14px; font-weight:500; letter-spacing:-.02em; line-height:20px; color:#242C37; word-break:keep-all; }
+.intro-title + .intro-p{ margin-top:10px; }
+.intro-btns{ width:100%; margin-top:20px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+.intro-btn{
+  min-height:44px; padding:0 6px; border:0; border-radius:999px; font-family:inherit; font-size:16px; font-weight:800;
+  letter-spacing:-.03em; line-height:1.1; white-space:nowrap; cursor:pointer; box-sizing:border-box;
+  transition:filter .12s ease, transform .06s ease;
+}
+.intro-btn:active{ transform:scale(.98); filter:brightness(.94); }
+.intro-never{ background:#E6EBF1; color:#5F6F82; }
+.intro-start{ background:#2563EB; color:#FFFFFF; }
+@media (max-width:359px){
+  .intro-card{ padding:24px 16px 18px; }
+  .intro-icon{ width:80px; height:80px; border-radius:18px; }
+  .intro-title{ margin-top:14px; font-size:22px; }
+  .intro-p{ margin-top:16px; font-size:13.5px; line-height:19px; }
+  .intro-title + .intro-p{ margin-top:9px; }
+  .intro-btns{ margin-top:16px; gap:8px; }
+  .intro-btn{ min-height:42px; font-size:15px; padding:0 4px; }
+}
+@media (max-width:299px){
+  .intro-card{ padding:22px 14px 16px; }
+  .intro-btns{ gap:6px; }
+  .intro-btn{ font-size:12.5px; padding:0 2px; }
+}
+html[data-theme="dark"] .intro-modal{ background:rgba(0,0,0,.62); }
+html[data-theme="dark"] .intro-card{ box-shadow:0 16px 40px rgba(0,0,0,.5); }
+html[data-theme="dark"] .intro-p{ color:#CBD5E1; }
+html[data-theme="dark"] .intro-never{ background:#2A2F3A; color:#CBD5E1; }
+html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
 </style>
 </head>
 <body>
@@ -2148,6 +2214,20 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     </div>
   </div>
 </div>
+<!-- v62: 첫 방문 소개 팝업 — qn_intro_seen_v1 없을 때만 딱 1번 (가운데 흰 카드 · 반투명 어두운 스크림) -->
+<div id="intro-modal" class="intro-modal" role="dialog" aria-modal="true" aria-labelledby="intro-title" hidden>
+  <div class="intro-card" tabindex="-1">
+    <img class="intro-icon" src="icon-192.png" alt="모두의 이동 앱 아이콘" width="96" height="96">
+    <h2 id="intro-title" class="intro-title">모두의 이동</h2>
+    <p class="intro-p">길찾기 · 실시간 대중교통 · 예매 · 공유이동을 한곳에 모은 무료 웹앱입니다.</p>
+    <p class="intro-p">네이버지도·티맵·카카오내비 길찾기와 경유지, 내 주변 실시간 버스·지하철, 정유사별 최저가 주유소, KTX·SRT·항공·여객선 예매, 교통카드, 공유이동까지 흩어진 이동 서비스를 앱 하나로 빠르게 열 수 있어요.</p>
+    <p class="intro-p">회원가입·결제 없이 무료로 이용하실 수 있으며, 위치·자주 가는 장소·설정은 본인 휴대폰에만 저장됩니다.</p>
+    <div class="intro-btns">
+      <button id="intro-never" class="intro-btn intro-never" type="button">다시 보지 않기</button>
+      <button id="intro-start" class="intro-btn intro-start" type="button">시작하기</button>
+    </div>
+  </div>
+</div>
 <div id="install-modal" class="install-modal" role="dialog" aria-modal="true" aria-labelledby="install-title" hidden>
   <div class="install-sheet">
     <p id="install-title" class="install-title">홈 화면에 추가</p>
@@ -2211,9 +2291,11 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
         </span>
       </div>
     </div>
-    <!-- v48: 탭 안 구글맵 버튼 제거 대신 ⚙ 설정 모달 맨 아래 작은 ‘해외 길찾기 · 구글맵 열기 ↗’ 링크 1줄 (설정 모드에서만 표시) -->
-    <a id="pickmap-google" class="pickmap-google" href="https://www.google.com/maps/" target="_blank" rel="noopener" hidden>해외 길찾기 · 구글맵 열기 ↗</a>
-    <p id="pickmap-version" class="pickmap-version" hidden>모두의 이동 v61</p>
+    <!-- v48/v62: ‘🌍 해외 길찾기 · 구글맵 열기 ↗’ — ⚙ 설정 모드에서 지도 앱 선택 구역(#pickmap-opts) 맨 아래 줄로 이동(JS) · 기본 자리(초기화 아래)에서 숨김 -->
+    <a id="pickmap-google" class="pickmap-google" href="https://www.google.com/maps/" target="_blank" rel="noopener" hidden><span aria-hidden="true">🌍</span> 해외 길찾기 · 구글맵 열기 ↗</a>
+    <!-- v62: ⚙ 설정 모달 맨 아래 동그라미 ✕ 닫기 버튼 (버전 표시 바로 위 · 44×44 · 설정 모드에서만 표시) -->
+    <button id="pickmap-close-bottom" class="pickmap-close-bottom" type="button" aria-label="설정 닫기" hidden>✕</button>
+    <p id="pickmap-version" class="pickmap-version" hidden>모두의 이동 v62</p>
   </div>
 </div>
 <!-- v59: 경유지가 있을 때 티맵 · 카카오맵 대중교통을 고르면 — 경유지 연동을 지원하지 않아 다른 앱으로 열지 묻는 짧은 시트 -->
@@ -4323,8 +4405,9 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
   });
 
   /* v57: 📤 친구에게 공유하기 — navigator.share 지원 시 공유 시트, 아니면 링크 복사 + ‘링크가 복사됐어요’ 토스트 */
-  var shareBtn = $('#pickmap-share'), versionEl = $('#pickmap-version');
-  var APP_SHARE_URL = 'https://hiddenniro.github.io/quick-navi/';
+  var shareBtn = $('#pickmap-share'), versionEl = $('#pickmap-version'), pickMapCloseBottom = $('#pickmap-close-bottom');
+  /* v62: 카톡 공유 시 새 30번 og-image.png?v=61 이 바로 뜨도록 공유 URL에 ?v=62 를 붙입니다 (기존 카톡 캐시 무시) */
+  var APP_SHARE_URL = 'https://hiddenniro.github.io/quick-navi/?v=62';
   function shareApp(){
     if (navigator.share){
       try {
@@ -4381,6 +4464,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
   function pickMapRender(tab){
     if (!pickMapModal || !pickMapOptsEl || !PICKMAP_OPTS[tab]) return;
     pickMapState.tab = tab;
+    if (pickMapGoogleEl && pickMapGoogleEl.parentNode === pickMapOptsEl) pickMapOptsEl.removeChild(pickMapGoogleEl);
     pickMapOptsEl.innerHTML = '';
     /* v57: 자동차 탭 선택 시트 제목은 ‘내비’ — 첫 방문·‘끔’ 상태에서 검색하면 바로 뜨는 시트 */
     var carAuto = (tab === 'car' && pickMapState.mode !== 'settings');
@@ -4428,10 +4512,18 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
       if (pickMapResetBtn) pickMapResetBtn.hidden = false;
       if (pickMapResetAsk) pickMapResetAsk.hidden = true;
     }
-    /* v48: ‘해외 길찾기 · 구글맵 열기 ↗’ 링크는 설정 모드 맨 아래에만 */
+    /* v62: ‘🌍 해외 길찾기 · 구글맵 열기 ↗’ — ⚙ 설정 모드에서는 지도 앱 선택 구역(#pickmap-opts) 맨 아래 줄로 포함(같은 묶음),
+       첫 방문 자동 선택 시트에서는 숨기고 시트 원래 자리(초기화·닫기 버튼 사이)로 되돌립니다 */
     if (pickMapGoogleEl){
-      pickMapGoogleEl.hidden = (pickMapState.mode !== 'settings');
-      if (pickMapState.mode === 'settings') updatePickMapGoogleLink();
+      if (pickMapState.mode === 'settings'){
+        pickMapOptsEl.appendChild(pickMapGoogleEl);
+        pickMapGoogleEl.hidden = false;
+        updatePickMapGoogleLink();
+      } else {
+        if (pickMapGoogleEl.parentNode === pickMapOptsEl) pickMapOptsEl.removeChild(pickMapGoogleEl);
+        if (pickMapCloseBottom && pickMapCloseBottom.parentNode) pickMapCloseBottom.parentNode.insertBefore(pickMapGoogleEl, pickMapCloseBottom);
+        pickMapGoogleEl.hidden = true;
+      }
     }
     /* v57: ‘❓ 사용법 보기’ · ‘💬 의견·오류 보내기’도 ⚙ 설정 모드에서만 (첫 방문 자동 선택 시트에는 없음) */
     if (pickMapGuideBtn) pickMapGuideBtn.hidden = (pickMapState.mode !== 'settings');
@@ -4442,6 +4534,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     if (carGasWrap) carGasWrap.hidden = (pickMapState.mode !== 'settings');
     if (shareBtn) shareBtn.hidden = (pickMapState.mode !== 'settings');
     if (versionEl) versionEl.hidden = (pickMapState.mode !== 'settings');
+    if (pickMapCloseBottom) pickMapCloseBottom.hidden = (pickMapState.mode !== 'settings');
     if (pickMapState.mode === 'settings'){ try { syncPickmapSettings(); } catch(e){} }
     pickMapModal.hidden = false;
   }
@@ -4490,6 +4583,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     paintAutoOpen();
   }
   if (pickMapCloseBtn) pickMapCloseBtn.addEventListener('click', closePickMap);
+  if (pickMapCloseBottom) pickMapCloseBottom.addEventListener('click', closePickMap);
   if (pickMapModal) pickMapModal.addEventListener('click', function(e){ if (e.target === pickMapModal) closePickMap(); });
   if (pickMapResetBtn) pickMapResetBtn.addEventListener('click', function(){
     pickMapResetBtn.hidden = true;
@@ -10080,6 +10174,32 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
   });
   window.qnNear = { state: nearState, enter: nearEnter, onMove: nearOnMove, pick: nearPickItem, items: nearCarItems };
 
+  /* ---------- v62: 첫 방문 소개 팝업 — qn_intro_seen_v1 없을 때 딱 1번만 (가운데 흰 카드)
+     · ‘다시 보지 않기’ · ‘시작하기’ → qn_intro_seen_v1='1' 저장 후 닫기(다음 방문부터 자동 노출 안 함)
+     · Esc · 배경 스크림 탭 → 저장 없이 이번만 닫기(다음 방문에 다시)
+     · 기존 첫 방문 ‘어느 내비 앱으로 바로 열까요?’ 바텀시트(#pickmap-modal)는 검색할 때만 뜨므로 겹치지 않음 ---------- */
+  var INTRO_KEY = 'qn_intro_seen_v1';
+  var introModal = $('#intro-modal'), introCard = $('#intro-modal .intro-card'), introStartBtn = $('#intro-start'), introNeverBtn = $('#intro-never');
+  function introSeen(){ try { return localStorage.getItem(INTRO_KEY) === '1'; } catch(e){ return false; } }
+  function closeIntro(save){
+    if (introModal){
+      try { if (introModal.contains(document.activeElement) && document.activeElement.blur) document.activeElement.blur(); } catch(e){}
+      introModal.hidden = true;
+    }
+    if (save){ try { localStorage.setItem(INTRO_KEY, '1'); } catch(e){} }
+  }
+  function openIntro(){
+    if (!introModal) return;
+    introModal.hidden = false;
+    if (introCard){ try { introCard.focus({ preventScroll: true }); } catch(e){} }
+  }
+  function showIntroIfFirst(){ if (!introSeen()) openIntro(); }
+  if (introStartBtn) introStartBtn.addEventListener('click', function(){ closeIntro(true); });
+  if (introNeverBtn) introNeverBtn.addEventListener('click', function(){ closeIntro(true); });
+  if (introModal) introModal.addEventListener('click', function(e){ if (e.target === introModal) closeIntro(false); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && introModal && !introModal.hidden) closeIntro(false); });
+  window.qnIntro = { open: openIntro, close: closeIntro, seen: introSeen, key: INTRO_KEY };
+
   /* ---------- init ---------- */
   renderQfav();
   renderFavs();
@@ -10093,6 +10213,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
   if (state.tab === 'car') nearEnter('car');   /* v48: 첫 화면 ‘내 근처 가볼 만한 곳’ */
   else if (state.tab === 'walk') nearEnter('walk');
   autoLocateIfGranted();
+  showIntroIfFirst();   /* v62: 첫 방문 소개 팝업(qn_intro_seen_v1 없을 때 딱 1번) */
 
   if ('serviceWorker' in navigator){
     window.addEventListener('load', function(){
