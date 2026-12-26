@@ -181,16 +181,34 @@ input:focus, input:focus-visible{ outline:none; }
 #panel-bus > #bus-status{ order:8; }
 #panel-bus > .bus-live{ order:9; }
 #panel-bus > .sub-live{ order:10; }   /* v36: 주변 정류장(버스) 바로 아래 · 지도 앱 3버튼 위 */
-#panel-bus > .seg{ order:11; }
+#panel-bus > .book-card{ order:11; }   /* v58: 폴더 탭 카드 — [🎫 바로 예매·호출 | 🔍 도착지 정류장 검색] 탭 + 카드 본체 */
 #panel-bus > .route-grid{ order:11; }
-#panel-bus > .sec-label{ order:12; }
-#panel-bus > .copy-hint{ order:13; }
-#panel-bus > .app-grid.book5{ order:14; }
-/* v12: 대중교통 탭 높이 컴팩트 — 첫 화면에 주변 정류장과 길찾기 버튼이 함께 들어오도록 */
-#panel-bus > .seg{ padding:2px; }
-#panel-bus > .seg .seg-btn{ min-height:42px; }
-/* v24: ‘정류장·도착지 정류장 검색’ 라벨이 360~390px에서도 한 줄에 들어오도록 크기·자간 조정 */
-#panel-bus > .seg .seg-btn{ font-size:clamp(12.5px, 3.5vw, 15.5px); letter-spacing:-.03em; padding:0 2px; }
+/* ---------- v58: 대중교통 탭 — 폴더/브라우저 탭 모양 카드 (#bus-book)
+   · 상단 줄 50:50 두 탭(높이 44px) · 활성 탭 = 흰 배경 + 위/좌/우 1px 테두리 + 아래 테두리 없음(본체와 끊김 없이 한 덩어리) · 비활성 탭 = #F1F5F9 + 아래 구분선
+   · 왼쪽 탭(기본) = 5×2 차량·예매 10종 아이콘 · 오른쪽 탭 = 같은 카드 본체가 정류장 검색 UI로 전환 ---------- */
+.book-card{ display:flex; flex-direction:column; min-width:0; box-sizing:border-box; }
+.book-tabs{ display:grid; grid-template-columns:1fr 1fr; align-items:stretch; min-width:0; }
+.book-tab{ display:flex; align-items:center; justify-content:center; gap:5px; min-width:0; min-height:44px; padding:0 8px; border:1px solid #E2E8F0; border-bottom:1px solid #E2E8F0; border-radius:16px 16px 0 0; background:#F1F5F9; color:#64748B; font-family:inherit; font-size:clamp(13px, 4.05vw, 16px); font-weight:700; letter-spacing:-.03em; line-height:1.1; white-space:nowrap; cursor:pointer; box-sizing:border-box; transition:background .12s ease, color .12s ease; }
+.book-tab .ic{ width:17px; height:17px; flex:none; }
+.book-tab + .book-tab{ border-left:0; }
+.book-tab.is-on{ background:#FFFFFF; color:var(--text); font-weight:800; border-bottom-color:transparent; }
+.book-pane{ background:#FFFFFF; border:1px solid #E2E8F0; border-top:0; border-radius:0 0 18px 18px; padding:8px; min-width:0; box-sizing:border-box; box-shadow:0 1px 2px rgba(15,23,42,.04); }
+.book-pane[hidden]{ display:none !important; }
+.book-card .app-grid.book5{ width:100%; }
+.book-search{ height:52px; }
+.book-search .field{ font-size:16.5px; }
+.book-stop-hint{ margin:8px 4px 2px; font-size:12.5px; font-weight:600; line-height:1.4; color:var(--sub); letter-spacing:-.01em; word-break:keep-all; }
+.book-stop-hint b{ color:var(--text); font-weight:800; }
+@media (max-width:359px){
+  .book-tab{ padding:0 3px; gap:4px; letter-spacing:-.04em; }
+  .book-tab .ic{ width:14px; height:14px; }
+}
+html[data-theme="dark"] .book-tab{ background:#1F2631; border-color:#2A2F3A; color:#9CA3AF; }
+html[data-theme="dark"] .book-tab.is-on{ background:#161B23; color:#F3F4F6; border-bottom-color:transparent; }
+html[data-theme="dark"] .book-pane{ background:#161B23; border-color:#2A2F3A; box-shadow:none; }
+html[data-theme="dark"] .book-card .app{ background:#1F2631; box-shadow:inset 0 0 0 1px #2E3644; }
+html[data-theme="dark"] .book-card .app:active{ background:#283040; }
+html[data-theme="dark"] .book-search{ background:#1F2631; }
 #panel-bus > .nearby{ min-height:44px; }
 #panel-bus > .bus-live{ gap:5px; }
 #panel-bus > .route-grid .app{ min-height:72px; padding:6px 4px 5px; gap:4px; }
@@ -708,9 +726,7 @@ input:focus, input:focus-visible{ outline:none; }
    자동차(기본 끔) · 대중교통(기본 네이버) · 도보(기본 네이버) · 공유이동은 자동 넘김 없음(바 자체가 없음) */
 .panel > .autoopen{ order:10; }
 #panel-bus > .autoopen{ order:12; }
-#panel-bus > .sec-label{ order:13; }
-#panel-bus > .copy-hint{ order:14; }
-#panel-bus > .app-grid.book5{ order:15; }
+/* v58: #panel-bus의 중복 섹션 제목(바로 예매 · 호출) 제거 · 5×2 그리드는 #bus-book.book-card(order:11) 안으로 들어감 */
 .autoopen{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:-4px 2px 0; min-height:34px; }
 .autoopen[hidden]{ display:none !important; }
 .autoopen-cap{ font-size:14px; font-weight:700; color:var(--muted); letter-spacing:-.01em; white-space:nowrap; }
@@ -815,6 +831,18 @@ input:focus, input:focus-visible{ outline:none; }
 .gas-prods[hidden]{ display:none !important; }
 .gas-prods .near-chip{ min-height:30px; padding:0 13px; font-size:13px; font-weight:700; border-color:transparent; background:var(--field); color:var(--sub); }
 .gas-prods .near-chip.is-on, .gas-prods .near-chip[aria-pressed="true"]{ background:#DBEAFE; border-color:transparent; color:#1D4ED8; font-weight:800; }
+/* ---------- v58: 주유소 정렬 토글(가격순 | 거리순) — 유종 칩 줄 맨 오른쪽 끝 · 활성은 선명한 주황(#EA580C, 흰 글씨) ---------- */
+.gas-bar{ display:flex; align-items:center; flex-wrap:wrap; gap:5px 6px; min-width:0; }
+.gas-bar[hidden]{ display:none !important; }
+.gas-sort{ flex:none; margin-left:auto; display:inline-flex; align-items:center; gap:2px; padding:2px; border:1px solid #FED7AA; border-radius:999px; background:#FFF7ED; }
+.gas-sort[hidden]{ display:none !important; }
+.gas-sort-btn{ flex:none; display:inline-flex; align-items:center; justify-content:center; min-height:24px; padding:0 9px; border:0; border-radius:999px; background:transparent; color:#9A3412; font-family:inherit; font-size:12px; font-weight:700; letter-spacing:-.02em; line-height:1; white-space:nowrap; cursor:pointer; transition:background .12s ease, transform .06s ease; }
+.gas-sort-btn:active{ transform:scale(.97); }
+.gas-sort-btn.is-on, .gas-sort-btn[aria-pressed="true"]{ background:#EA580C; color:#FFFFFF; font-weight:800; box-shadow:0 1px 4px rgba(234,88,12,.32); }
+@media (max-width:359px){
+  .gas-prods .near-chip{ padding:0 9px; font-size:12.5px; }
+  .gas-sort-btn{ padding:0 7px; font-size:11.5px; }
+}
 .near-place.gas-card{ gap:10px; min-height:70px; padding:11px 14px 11px 11px; }
 .gas-rank{ flex:none; width:30px; height:30px; border-radius:999px; display:grid; place-items:center; background:var(--field); color:var(--sub); font-size:13px; font-weight:800; letter-spacing:-.02em; line-height:1; }
 .gas-rank.is-top{ width:auto; padding:0 9px; background:#EA580C; color:#FFFFFF; font-size:12.5px; }
@@ -1553,6 +1581,9 @@ html[data-theme="dark"] .guide-top-desc b{ color:#93C5FD; }
 html[data-theme="dark"] .pm-opt-now{ background:#172033; color:#93C5FD; }
 html[data-theme="dark"] .pm-badge.off{ background:#2A2F3A; color:#9CA3AF; }
 html[data-theme="dark"] .gas-prods .near-chip.is-on, html[data-theme="dark"] .gas-prods .near-chip[aria-pressed="true"]{ background:#172033; color:#93C5FD; }
+html[data-theme="dark"] .gas-sort{ background:#2A1B10; border-color:#9A4A12; }
+html[data-theme="dark"] .gas-sort-btn{ color:#FDBA74; }
+html[data-theme="dark"] .gas-sort-btn.is-on, html[data-theme="dark"] .gas-sort-btn[aria-pressed="true"]{ background:#EA580C; color:#FFFFFF; box-shadow:0 1px 4px rgba(0,0,0,.55); }
 html[data-theme="dark"] .gas-card.is-first .gas-price{ color:#FB923C; }
 html[data-theme="dark"] .tour-badge.is-ongoing{ background:#3A2A16; color:#FDBA74; }
 html[data-theme="dark"] .tour-badge.is-soon{ background:#172033; color:#93C5FD; }
@@ -1574,6 +1605,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2.4c-3.95 0-7.1 3.12-7.1 6.98 0 5.2 7.1 12.2 7.1 12.2s7.1-7 7.1-12.2c0-3.86-3.15-6.98-7.1-6.98zm0 9.5a2.62 2.62 0 1 1 0-5.24 2.62 2.62 0 0 1 0 5.24z"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><path d="M21 11h-2.06A7 7 0 0 0 13 5.06V3h-2v2.06A7 7 0 0 0 5.06 11H3v2h2.06A7 7 0 0 0 11 18.94V21h2v-2.06A7 7 0 0 0 18.94 13H21v-2zm-9 5.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-6.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
   <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M20 5H4a2 2 0 0 0-2 2v3.2a1.8 1.8 0 0 1 0 3.6V17a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3.2a1.8 1.8 0 0 1 0-3.6V7a2 2 0 0 0-2-2zm-9.5 11h-2v-2h2v2zm0-3.5h-2v-2h2v2zm0-3.5h-2V7h2v2zM17 16h-4v-2h4v2zm0-3.5h-4v-2h4v2zM17 9h-4V7h4v2z"/></symbol>
   <symbol id="i-nav" viewBox="0 0 24 24"><path d="M12 2.1 3.2 21.5c-.2.45.25.92.7.7L12 18.6l8.1 3.6c.45.22.9-.25.7-.7L12 2.1z"/></symbol>
   <symbol id="i-n" viewBox="0 0 24 24"><path d="M6.2 4.8h3.3l5.4 8.3V4.8h3V19.2h-3.3l-5.4-8.3v8.3h-3V4.8z"/></symbol>
@@ -1739,11 +1771,18 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
           <button type="button" class="near-chip" data-near-cat="festival" aria-pressed="false">축제·행사<span class="near-chip-cnt" hidden></span></button>
           <button type="button" class="near-chip" data-near-cat="culture" aria-pressed="false">문화시설<span class="near-chip-cnt" hidden></span></button>
         </div>
-        <!-- v56: 주유소 유종 선택 칩(주유소 칩일 때만 표시) — 휘발유(기본) | 경유 | LPG -->
-        <div id="near-gas-prods" class="near-chips gas-prods" role="group" aria-label="유종 선택" hidden>
-          <button type="button" class="near-chip gas-prod is-on" data-gas-prod="B027" aria-pressed="true">휘발유</button>
-          <button type="button" class="near-chip gas-prod" data-gas-prod="D047" aria-pressed="false">경유</button>
-          <button type="button" class="near-chip gas-prod" data-gas-prod="K015" aria-pressed="false">LPG</button>
+        <!-- v56: 주유소 유종 선택 칩(주유소 칩일 때만 표시) — 휘발유(기본) | 경유 | LPG
+             v58: 같은 줄 맨 오른쪽 끝에 가격순(기본) | 거리순 정렬 토글 — localStorage qn_gas_sort_v1 · 추가 /gas 호출 없이 클라이언트 즉시 재정렬 -->
+        <div id="near-gas-bar" class="gas-bar" hidden>
+          <div id="near-gas-prods" class="near-chips gas-prods" role="group" aria-label="유종 선택">
+            <button type="button" class="near-chip gas-prod is-on" data-gas-prod="B027" aria-pressed="true">휘발유</button>
+            <button type="button" class="near-chip gas-prod" data-gas-prod="D047" aria-pressed="false">경유</button>
+            <button type="button" class="near-chip gas-prod" data-gas-prod="K015" aria-pressed="false">LPG</button>
+          </div>
+          <div id="near-gas-sort" class="gas-sort" role="group" aria-label="주유소 정렬">
+            <button type="button" class="gas-sort-btn is-on" data-gas-sort="price" aria-pressed="true">가격순</button>
+            <button type="button" class="gas-sort-btn" data-gas-sort="dist" aria-pressed="false">거리순</button>
+          </div>
         </div>
         <div id="near-car-list" class="near-list"></div>
         <p id="near-gas-foot" class="gas-foot" hidden>출처: 한국석유공사 오피넷</p>
@@ -1784,10 +1823,6 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
         <button class="go" type="submit">검색</button>
       </form>
       <div id="bus-cands" class="cands" hidden></div>
-      <div class="seg" role="group" aria-label="대중교통 탭 방식">
-        <button id="bus-mode-route" class="seg-btn is-on" type="button" aria-pressed="true">택시호출·표예매</button>
-        <button id="bus-mode-stop" class="seg-btn" type="button" aria-pressed="false">도착지 정류장 검색</button>
-      </div>
       <!-- v57: 교통카드 3종(티머니·기후 · 이즐 · K-패스) 균등 3칸 한 줄 — 기후동행을 티머니로 합침(card-climate.webp 미사용)
            · 상단 ‘주변 정류장’ 중복 버튼(#btn-nearby)은 숨김 — 아래 주변 정류장 섹션이 GPS 자동 조회 + ↻ 새로고침으로 동일 동작 -->
       <div class="card-row" role="group" aria-label="교통카드 앱 바로 열기">
@@ -1800,9 +1835,15 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
       <p id="bus-status" class="status is-empty" aria-live="polite"></p>
       <div id="bus-live" class="bus-live" hidden aria-live="polite"></div>
       <div id="sub-live" class="sub-live" hidden aria-live="off"></div>
-      <!-- v48: 대중교통 탭 중복 지도 버튼 3개(네이버지도·카카오맵·구글맵) 제거 — 토글·주변 정류장·지하철역·바로 예매·호출 4×2는 그대로 -->
-      <p class="sec-label"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg><span>바로 예매 · 호출</span></p>
-      <!-- v57: 예매·호출 안내 한 줄 제거 (클릭 시 검색어 복사 기능은 그대로 유지) -->
+      <!-- v48: 대중교통 탭 중복 지도 버튼 3개(네이버지도·카카오맵·구글맵) 제거
+           v58: 폴더/브라우저 탭 모양 카드(#bus-book) — 상단 50:50 두 탭 [🎫 바로 예매·호출 | 🔍 도착지 정류장 검색]
+                · 활성 탭은 위/좌/우 테두리만 + 아래 테두리 없음 → 아래 카드 본체와 한 덩어리 · 왼쪽 탭(기본) = 5×2 차량·예매 10종 아이콘 · 오른쪽 탭 = 같은 본체가 정류장 검색 UI로 전환 -->
+      <div id="bus-book" class="book-card">
+      <div class="book-tabs" role="tablist" aria-label="대중교통 바로 예매·호출 · 도착지 정류장 검색">
+        <button id="bus-mode-route" class="book-tab is-on" type="button" role="tab" aria-selected="true" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg><span>바로 예매·호출</span></button>
+        <button id="bus-mode-stop" class="book-tab" type="button" role="tab" aria-selected="false" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span>도착지 정류장 검색</span></button>
+      </div>
+      <div id="bus-book-route" class="book-pane" role="tabpanel" aria-label="바로 예매 · 호출">
       <div class="app-grid book5" aria-label="바로 예매 · 호출">
         <a class="app kakao" data-transit-app="kakaotaxi" href="#"><span class="badge" aria-hidden="true" data-i3="taxi"><svg class="ic"><use href="#i-taxi"/></svg></span><span class="app-txt"><span class="app-name">택시</span><span class="app-sub">카카오 T</span></span></a>
         <!-- v18: '티맵 택시'는 2021년 종료→우티→2024년 '우버 택시'로 통합됐고 TMAP 앱(com.skt.tmap.ku)은 내비 전용이라 버튼을 뺐습니다(우버 택시가 그 역할). -->
@@ -1815,6 +1856,16 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
         <a class="app koreanair" data-transit-app="koreanair" href="https://www.koreanair.com/" target="_blank" rel="noopener"><span class="badge" aria-hidden="true" data-i3="koreanair"><svg class="ic"><use href="#i-plane"/></svg></span><span class="app-txt"><span class="app-name">대한항공</span><span class="app-sub">항공권 예매</span></span></a>
         <a class="app ksaferry" data-transit-app="ksaferry" href="https://island.theksa.co.kr/" target="_blank" rel="noopener"><span class="badge" aria-hidden="true" data-i3="ferry-ksa"><svg class="ic"><use href="#i-ship"/></svg></span><span class="app-txt"><span class="app-name">국내 여객선</span><span class="app-sub">KSA 예매</span></span></a>
         <a class="app directferry" data-transit-app="directferry" href="https://www.directferries.co.kr/" target="_blank" rel="noopener"><span class="badge" aria-hidden="true" data-i3="ferry-intl"><svg class="ic"><use href="#i-ship"/></svg></span><span class="app-txt"><span class="app-name">해외 배편</span><span class="app-sub">다이렉트페리</span></span></a>
+      </div>
+      </div>
+      <div id="bus-book-stop" class="book-pane book-stop-pane" role="tabpanel" aria-label="도착지 정류장 검색" hidden>
+        <form id="stop-form" class="search-form book-search" autocomplete="off" novalidate>
+          <span class="search-ic" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></span>
+          <input id="stop-q" class="field" type="search" inputmode="search" enterkeyhint="search" placeholder="정류장·역 이름" aria-label="도착지 정류장 검색">
+          <button class="go" type="submit">검색</button>
+        </form>
+        <p class="book-stop-hint">정류장 이름이나 동네·역 이름을 입력하고 <b>검색</b>을 누르면, 위 <b>실시간 버스</b> 목록에 정류장과 도착 정보를 보여 드려요.</p>
+      </div>
       </div>
     </section>
 
@@ -1983,7 +2034,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     </div>
     <!-- v48: 탭 안 구글맵 버튼 제거 대신 ⚙ 설정 모달 맨 아래 작은 ‘해외 길찾기 · 구글맵 열기 ↗’ 링크 1줄 (설정 모드에서만 표시) -->
     <a id="pickmap-google" class="pickmap-google" href="https://www.google.com/maps/" target="_blank" rel="noopener" hidden>해외 길찾기 · 구글맵 열기 ↗</a>
-    <p id="pickmap-version" class="pickmap-version" hidden>모두의 이동 v57</p>
+    <p id="pickmap-version" class="pickmap-version" hidden>모두의 이동 v58</p>
   </div>
 </div>
 <!-- v57: ⚙ 설정 모달 → ‘❓ 사용법 보기’ — 모두의 이동 사용법 (큰 글씨 5항목 · ⭐ 맨 위 ‘다른 내비·지도 앱으로 바꾸기’ 강조) -->
@@ -4385,10 +4436,22 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     setSaveState(saveBtn, q);
     setSaveState(walkSaveBtn, q);
 
-    busModeRoute.classList.toggle('is-on', state.busMode === 'route');
-    busModeStop.classList.toggle('is-on', state.busMode === 'stop');
-    busModeRoute.setAttribute('aria-pressed', String(state.busMode === 'route'));
-    busModeStop.setAttribute('aria-pressed', String(state.busMode === 'stop'));
+    /* v58: 상단 탭 [🎫 바로 예매·호출 | 🔍 도착지 정류장 검색] — 왼쪽 탭은 5×2 그리드, 오른쪽 탭은 같은 카드 안 정류장 검색 UI */
+    var busRouteOn = state.busMode !== 'stop';
+    if (busModeRoute){
+      busModeRoute.classList.toggle('is-on', busRouteOn);
+      busModeRoute.setAttribute('aria-selected', String(busRouteOn));
+      busModeRoute.setAttribute('aria-pressed', String(busRouteOn));
+    }
+    if (busModeStop){
+      busModeStop.classList.toggle('is-on', !busRouteOn);
+      busModeStop.setAttribute('aria-selected', String(!busRouteOn));
+      busModeStop.setAttribute('aria-pressed', String(!busRouteOn));
+    }
+    var bookRoutePane = $('#bus-book-route'), bookStopPane = $('#bus-book-stop');
+    if (bookRoutePane) bookRoutePane.hidden = !busRouteOn;
+    if (bookStopPane) bookStopPane.hidden = busRouteOn;
+    if (busQ) busQ.placeholder = busRouteOn ? '도착지' : '정류장·역 이름';
 
     paintAutoOpen();   // v41: ‘바로 열기’ 칩 선택 상태 · 정류장 검색 모드에서 대중교통 바 숨김
     refreshStatuses();
@@ -7087,8 +7150,35 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
       }
     }
   }
-  busModeRoute.addEventListener('click', function(){ setBusMode('route'); });
-  busModeStop.addEventListener('click', function(){ setBusMode('stop'); });
+  busModeRoute.addEventListener('click', function(){ if (state.busMode !== 'route') setBusMode('route'); });
+  busModeStop.addEventListener('click', function(){
+    if (state.busMode !== 'stop'){
+      var sq0 = $('#stop-q');
+      if (sq0 && !sq0.value.trim() && busQ && busQ.value.trim()) sq0.value = busQ.value.trim();
+      setBusMode('stop');
+    }
+    var sq = $('#stop-q');
+    try { (sq || busQ).focus(); } catch(e){}   /* v58: 카드 안 정류장 검색창 바로 열기 */
+  });
+  /* v58: 카드 안 ‘도착지 정류장 검색’ 폼 — 기존 정류장 검색 흐름(loadStopsByKeyword → 실시간 버스 목록)을 그대로 타게 */
+  var stopFormEl = $('#stop-form'), stopQEl = $('#stop-q');
+  if (stopFormEl) stopFormEl.addEventListener('submit', function(e){
+    e.preventDefault();
+    acClose();
+    var sq = normalizeQuery(stopQEl ? stopQEl.value : '');
+    if (!sq){
+      notices.bus = '정류장 이름이나 동네·역 이름을 입력하세요.';
+      refreshStatuses();
+      try { if (stopQEl) stopQEl.focus(); } catch(e){}
+      return;
+    }
+    setQuery(sq);
+    startLookup(sq);
+    loadStopsByKeyword(sq);
+    try { if (stopQEl) stopQEl.blur(); busQ.blur(); } catch(e){}
+    var live = $('#bus-live');
+    if (live){ try { live.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch(e){} }
+  });
 
   nearbyBtn.addEventListener('click', function(){
     if (busy.nearby) return;
@@ -8402,7 +8492,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     /* v56: cat 기본 = gas(주유소) · gas(오피넷 최저가) · bank(BK9) · mart(MT1) 상태 추가 */
     car: { key: '', loc: null, cat: 'gas', data: null, status: 'idle', seq: 0, district: '', region: '', shown: NEAR_TOUR_FIRST, errMsg: '', gov: null, govStatus: 'idle', govSeq: 0,
            bank: null, bankStatus: 'idle', bankSeq: 0, mart: null, martStatus: 'idle', martSeq: 0,
-           gas: null, gasStatus: 'idle', gasSeq: 0, gasProd: 'B027', gasReason: '' },
+           gas: null, gasStatus: 'idle', gasSeq: 0, gasProd: 'B027', gasSort: 'price', gasReason: '' },
     walk: { key: '', loc: null, data: null, status: 'idle', seq: 0 }
   };
   var nearWaitTimer = 0;
@@ -8905,6 +8995,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
      · 카드: 순위 뱃지(1위 ‘최저가’) · 주유소명 · 상표명 · 가격(크게) · 거리 · 탭하면 기존 자동차 길안내
      · 빈 결과·오류·한도 초과(Worker ok:false) → ‘오피넷에서 최저가 보기 ↗’ 링크 폴백 */
   var GAS_PROD_KEY = 'qn_gas_prod_v1';
+  var GAS_SORT_KEY = 'qn_gas_sort_v1';   /* v58: 주유소 정렬 — 'price'(가격순, 기본) | 'dist'(거리순) */
   var GAS_BRANDS = { SKE: 'SK에너지', GSC: 'GS칼텍스', HDO: 'HD현대오일뱅크', SOL: 'S-OIL', RTE: '자영알뜰', RTO: '알뜰주유소', RTX: '고속도로알뜰', NHO: 'NH알뜰', SKG: 'SK가스', E1G: 'E1', ETC: '자가상표' };
   var GAS_OPINET_URL = 'https://www.opinet.co.kr/searRgSelect.do';   /* 폴백: 오피넷 ‘싼 주유소 찾기’ */
   var GAS_TTL = 10 * 60 * 1000;   /* 같은 위치·유종 10분 재사용(Worker 60분 캐시는 따로) */
@@ -8913,7 +9004,20 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     try { var p = localStorage.getItem(GAS_PROD_KEY); return (p === 'B027' || p === 'D047' || p === 'K015') ? p : 'B027'; } catch(e){ return 'B027'; }
   }
   function saveGasProd(p){ try { localStorage.setItem(GAS_PROD_KEY, p); } catch(e){} }
+  function loadGasSort(){
+    try { var s = localStorage.getItem(GAS_SORT_KEY); return s === 'dist' ? 'dist' : 'price'; } catch(e){ return 'price'; }
+  }
+  function saveGasSort(s){ try { localStorage.setItem(GAS_SORT_KEY, s); } catch(e){} }
   nearState.car.gasProd = loadGasProd();   /* v56: 저장된 유종(qn_gas_prod_v1)을 불러온다 — GAS_PROD_KEY 가 정의된 뒤에 실행 */
+  nearState.car.gasSort = loadGasSort();   /* v58: 저장된 정렬(qn_gas_sort_v1 · 기본 가격순) */
+  function gasDistOf(it){ var d = it && it.dist; return (d === null || d === undefined || !isFinite(d)) ? 1e9 : Number(d); }
+  /* v58: 같은 /gas 응답(price·dist 모두 포함)을 클라이언트에서 즉시 재정렬 — 추가 API 호출 없음(오피넷 300콜/일 보호) */
+  function gasSorted(items, mode){
+    var arr = (items || []).slice();
+    if (mode === 'dist') arr.sort(function(a, b){ return (gasDistOf(a) - gasDistOf(b)) || (a.price - b.price); });
+    else arr.sort(function(a, b){ return (a.price - b.price) || (gasDistOf(a) - gasDistOf(b)); });
+    return arr;
+  }
   function gasWon(n){ return Number(n || 0).toLocaleString('ko-KR'); }
   function nearGasPrep(j, loc){
     var arr = (j && Array.isArray(j.oils)) ? j.oils : [];
@@ -8964,20 +9068,25 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     });
   }
   function nearPaintGasProds(){
-    var box = $('#near-gas-prods');
+    var bar = $('#near-gas-bar'), box = $('#near-gas-prods');
     if (!box) return;
-    box.hidden = nearState.car.cat !== 'gas';
+    var show = nearState.car.cat === 'gas';
+    if (bar){ bar.hidden = !show; box.hidden = false; } else { box.hidden = !show; }
     $$('#near-gas-prods .gas-prod').forEach(function(b){
       var sel = b.getAttribute('data-gas-prod') === nearState.car.gasProd;
       b.classList.toggle('is-on', sel); b.setAttribute('aria-pressed', String(sel));
     });
+    $$('#near-gas-sort .gas-sort-btn').forEach(function(b){
+      var sel = b.getAttribute('data-gas-sort') === nearState.car.gasSort;
+      b.classList.toggle('is-on', sel); b.setAttribute('aria-pressed', String(sel));
+    });
   }
-  function nearBuildGasCard(it, rank, onClick){
-    var b = mkEl('button', 'near-place gas-card' + (rank === 1 ? ' is-first' : ''));
+  function nearBuildGasCard(it, rank, isLowest, onClick){
+    var b = mkEl('button', 'near-place gas-card' + (isLowest ? ' is-first' : ''));
     b.type = 'button'; b.dataset.gasId = it.id;
     var dt = fmtDist(it.dist), priceTxt = gasWon(it.price) + '원';
-    b.setAttribute('aria-label', (rank === 1 ? '최저가 ' : rank + '위 ') + it.name + ' · ' + it.brand + (dt ? ' · ' + dt : '') + ' · ' + priceTxt + ' · 길안내');
-    b.appendChild(mkEl('span', 'gas-rank' + (rank === 1 ? ' is-top' : ''), rank === 1 ? '최저가' : String(rank)));
+    b.setAttribute('aria-label', (isLowest ? '최저가 ' : rank + '위 ') + it.name + ' · ' + it.brand + (dt ? ' · ' + dt : '') + ' · ' + priceTxt + ' · 길안내');
+    b.appendChild(mkEl('span', 'gas-rank' + (isLowest ? ' is-top' : ''), isLowest ? '최저가' : String(rank)));
     var main = mkEl('span', 'np-main');
     main.appendChild(mkEl('span', 'np-name', it.name));
     main.appendChild(mkEl('span', 'np-meta', it.brand + (dt ? ' · ' + dt : '')));
@@ -9007,18 +9116,28 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     if (!items || !items.length){
       nearGasFallback(el); if (foot) foot.hidden = true; return;
     }
-    var shown = Math.min(items.length, st.shown || NEAR_TOUR_FIRST);
+    /* v58: 정렬 선택(가격순 기본 | 거리순) — 이미 받은 목록을 그대로 재정렬만 한다(추가 /gas 요청 0건) */
+    var mode = (st.gasSort === 'dist') ? 'dist' : 'price';
+    var priceOrder = gasSorted(items, 'price');
+    var lowest = priceOrder[0];   /* 실제 전체 중 최저가(같은 가격이면 더 가까운 곳) */
+    var list = (mode === 'dist') ? gasSorted(items, 'dist') : priceOrder;
+    var shown = Math.min(list.length, st.shown || NEAR_TOUR_FIRST);
     el.innerHTML = '';
-    items.slice(0, shown).forEach(function(it, i){
-      el.appendChild(nearBuildGasCard(it, i + 1, function(){ nearPickItem('car', it); }));
+    list.slice(0, shown).forEach(function(it, i){
+      var isLow = (it === lowest) || (lowest.id && it.id === lowest.id && it.price === lowest.price && it.name === lowest.name);
+      el.appendChild(nearBuildGasCard(it, i + 1, isLow, function(){ nearPickItem('car', it); }));
     });
-    if (items.length > shown){
-      var more = mkEl('button', 'near-more', '더 보기 · ' + (items.length - shown) + '곳');
+    if (list.length > shown){
+      var more = mkEl('button', 'near-more', '더 보기 · ' + (list.length - shown) + '곳');
       more.type = 'button'; more.id = 'near-car-more';
       more.addEventListener('click', function(){ st.shown = shown + NEAR_TOUR_STEP; nearPaintCar(); });
       el.appendChild(more);
     }
-    if (foot) foot.hidden = false;
+    if (foot){
+      foot.hidden = false;
+      /* v58: 거리순에서는 주황 ‘최저가’ 뱃지가 가장 싼 곳이라는 점을 한 줄로 알려 준다 */
+      foot.textContent = (mode === 'dist') ? '가까운 순 · 주황 최저가 = 가장 싼 곳 · 출처: 한국석유공사 오피넷' : '출처: 한국석유공사 오피넷';
+    }
   }
 
   /* ---------- v56: 자동차 탭 ‘은행’(카카오 BK9) · ‘대형마트’(카카오 MT1) — 반경 5km 거리순 ---------- */
@@ -9232,6 +9351,18 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
   }
   $$('#near-gas-prods .gas-prod').forEach(function(b){
     b.addEventListener('click', function(){ setGasProd(b.getAttribute('data-gas-prod')); });
+  });
+  /* v58: 주유소 정렬 토글 — 가격순(기본) | 거리순 · 선택값 qn_gas_sort_v1 저장 · /gas 재호출 없이 즉시 재정렬 */
+  function setGasSort(s){
+    if (s !== 'price' && s !== 'dist') return;
+    if (nearState.car.gasSort === s) return;
+    nearState.car.gasSort = s;
+    saveGasSort(s);
+    nearPaintGasProds();
+    if (nearState.car.cat === 'gas') nearPaintCar();
+  }
+  $$('#near-gas-sort .gas-sort-btn').forEach(function(b){
+    b.addEventListener('click', function(){ setGasSort(b.getAttribute('data-gas-sort')); });
   });
   $$('#near-walk-chips .near-chip').forEach(function(b){
     b.addEventListener('click', function(){
