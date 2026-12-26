@@ -770,20 +770,35 @@ input:focus, input:focus-visible{ outline:none; }
 .near-chip-cnt{ margin-left:5px; font-size:12.5px; font-weight:700; letter-spacing:-.01em; opacity:.6; }
 .near-chip.is-on .near-chip-cnt{ opacity:.9; }
 .near-chip-cnt[hidden]{ display:none !important; }
-/* v54: 자동차 추천 칩 5개(관공서 | 전체 | 명소 | 축제·행사 | 문화시설)가 390/360/320px에서 한 줄에 모두 보이도록 칩 크기 조정(넘치면 가로 스크롤 · 스크롤바 숨김) */
-#near-car-chips{ gap:5px; }
-#near-car-chips .near-chip{ padding:0 7px; font-size:12.5px; }
-#near-car-chips .near-chip-cnt{ margin-left:3px; font-size:11px; }
+/* v56: 자동차 추천 칩 6개(주유소 | 관공서 | 은행 | 대형마트 | 축제·행사 | 문화시설) — 390/360/320px 모두 한 줄에 들어오게 조정(넘치면 가로 스크롤 · 스크롤바 숨김).
+   v56: 칩 6개가 한 줄에 들어가도록 칩 옆 개수 숫자는 숨김(글자를 키우기 위해) */
+#near-car-chips{ gap:4px; }
+#near-car-chips .near-chip{ padding:0 6px; font-size:12.5px; }
+#near-car-chips .near-chip-cnt{ display:none !important; }
 @media (max-width:389px){
   #near-car-chips{ gap:4px; }
   #near-car-chips .near-chip{ padding:0 5px; font-size:12px; }
-  #near-car-chips .near-chip-cnt{ margin-left:2px; font-size:10.5px; }
 }
 @media (max-width:339px){
   #near-car-chips{ gap:3px; }
-  #near-car-chips .near-chip{ padding:0 4px; font-size:11.5px; }
-  #near-car-chips .near-chip-cnt{ margin-left:2px; font-size:10px; }
+  #near-car-chips .near-chip{ padding:0 4px; font-size:11px; }
 }
+/* ---------- v56: 주유소(오피넷 실시간 최저가) — 유종 칩 · 순위 뱃지 · 가격 큰 글씨 · 출처 ---------- */
+.gas-prods{ gap:5px; }
+.gas-prods[hidden]{ display:none !important; }
+.gas-prods .near-chip{ min-height:30px; padding:0 13px; font-size:13px; font-weight:700; border-color:transparent; background:var(--field); color:var(--sub); }
+.gas-prods .near-chip.is-on, .gas-prods .near-chip[aria-pressed="true"]{ background:#DBEAFE; border-color:transparent; color:#1D4ED8; font-weight:800; }
+.near-place.gas-card{ gap:10px; min-height:70px; padding:11px 14px 11px 11px; }
+.gas-rank{ flex:none; width:30px; height:30px; border-radius:999px; display:grid; place-items:center; background:var(--field); color:var(--sub); font-size:13px; font-weight:800; letter-spacing:-.02em; line-height:1; }
+.gas-rank.is-top{ width:auto; padding:0 9px; background:#EA580C; color:#FFFFFF; font-size:12.5px; }
+.gas-card .np-name{ font-size:16px; }
+.gas-card .np-meta{ font-size:13px; }
+.gas-price{ flex:none; display:inline-flex; align-items:baseline; font-size:21px; font-weight:900; letter-spacing:-.03em; line-height:1; color:var(--text); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.gas-price .gas-won{ margin-left:1px; font-size:13.5px; font-weight:800; }
+.gas-card.is-first .gas-price{ color:#C2410C; }
+.gas-foot{ margin:2px 4px 0; font-size:11.5px; font-weight:600; letter-spacing:-.01em; color:var(--muted); }
+.gas-foot[hidden]{ display:none !important; }
+.gas-fallback{ display:flex; align-items:center; justify-content:center; text-decoration:none; }
 .near-list{ display:flex; flex-direction:column; gap:8px; min-width:0; }
 .near-place{
   display:flex; align-items:center; gap:10px; width:100%; min-width:0; min-height:76px; padding:13px 14px 13px 16px;
@@ -1546,19 +1561,30 @@ body.share-fs-lock{ overflow:hidden !important; }
         <button id="fav-save" class="mini" type="button" hidden>☆ 현재 검색어 저장</button>
       </div>
       <p id="nav-status" class="status is-empty" aria-live="polite"></p>
-      <!-- v50: ‘내 근처 가볼 만한 곳’ — TourAPI 4.0(Worker /tour) 한국관광공사 실제 사진 + 현재 시·군·구 안의 명소(12)·축제·행사(15)·문화시설(14)
-           · 필터 칩 전체 | 명소 | 축제·행사 | 문화시설 · 카드 탭 → 자동차 길안내 직행(선호 앱 없으면 첫 방문 시트)
-           v54: 맨 앞 기본 칩 = 관공서(무료 카카오 로컬 PO3 반경 5km 거리순) — 관공서 | 전체 | 명소 | 축제·행사 | 문화시설 -->
+      <!-- v50: ‘내 근처’ — TourAPI 4.0(Worker /tour) 한국관광공사 실제 사진 + 현재 시·군·구 안의 명소·축제·문화시설
+           · 카드 탭 → 자동차 길안내 직행(선호 앱 없으면 첫 방문 시트)
+           v56: 자동차 탭 메뉴 주유소(기본) | 관공서 | 은행 | 대형마트 | 축제·행사 | 문화시설
+                · 주유소 = 오피넷 실시간 최저가(Worker /gas · 유종 휘발유|경유|LPG · localStorage qn_gas_prod_v1)
+                · 관공서(PO3) · 은행(BK9) · 대형마트(MT1) = 무료 카카오 로컬 반경 5km 거리순
+                · 축제·행사(종료 숨김 유지)·문화시설 = TourAPI -->
       <section id="near-car" class="near-box" aria-labelledby="near-car-title">
-        <p id="near-car-title" class="sec-label near-label"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>내 근처 가볼 만한 곳</span><span id="near-car-src" class="near-src" hidden>수원시청 기준</span></p>
-        <div id="near-car-chips" class="near-chips" role="group" aria-label="가볼 만한 곳 분류">
-          <button type="button" class="near-chip is-on" data-near-cat="gov" aria-pressed="true">관공서<span class="near-chip-cnt" hidden></span></button>
-          <button type="button" class="near-chip" data-near-cat="all" aria-pressed="false">전체<span class="near-chip-cnt" hidden></span></button>
-          <button type="button" class="near-chip" data-near-cat="sight" aria-pressed="false">명소<span class="near-chip-cnt" hidden></span></button>
+        <p id="near-car-title" class="sec-label near-label"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>내 근처</span><span id="near-car-src" class="near-src" hidden>수원시청 기준</span></p>
+        <div id="near-car-chips" class="near-chips" role="group" aria-label="내 주변 분류">
+          <button type="button" class="near-chip is-on" data-near-cat="gas" aria-pressed="true">주유소<span class="near-chip-cnt" hidden></span></button>
+          <button type="button" class="near-chip" data-near-cat="gov" aria-pressed="false">관공서<span class="near-chip-cnt" hidden></span></button>
+          <button type="button" class="near-chip" data-near-cat="bank" aria-pressed="false">은행<span class="near-chip-cnt" hidden></span></button>
+          <button type="button" class="near-chip" data-near-cat="mart" aria-pressed="false">대형마트<span class="near-chip-cnt" hidden></span></button>
           <button type="button" class="near-chip" data-near-cat="festival" aria-pressed="false">축제·행사<span class="near-chip-cnt" hidden></span></button>
           <button type="button" class="near-chip" data-near-cat="culture" aria-pressed="false">문화시설<span class="near-chip-cnt" hidden></span></button>
         </div>
+        <!-- v56: 주유소 유종 선택 칩(주유소 칩일 때만 표시) — 휘발유(기본) | 경유 | LPG -->
+        <div id="near-gas-prods" class="near-chips gas-prods" role="group" aria-label="유종 선택" hidden>
+          <button type="button" class="near-chip gas-prod is-on" data-gas-prod="B027" aria-pressed="true">휘발유</button>
+          <button type="button" class="near-chip gas-prod" data-gas-prod="D047" aria-pressed="false">경유</button>
+          <button type="button" class="near-chip gas-prod" data-gas-prod="K015" aria-pressed="false">LPG</button>
+        </div>
         <div id="near-car-list" class="near-list"></div>
+        <p id="near-gas-foot" class="gas-foot" hidden>출처: 한국석유공사 오피넷</p>
       </section>
     </section>
 
@@ -7959,7 +7985,10 @@ body.share-fs-lock{ overflow:hidden !important; }
   var NEAR_PARK_MAX = 8;
   var NEAR_PARK_RADII = [3000, 6000];
   var nearState = {
-    car: { key: '', loc: null, cat: 'gov', data: null, status: 'idle', seq: 0, district: '', region: '', shown: NEAR_TOUR_FIRST, errMsg: '', gov: null, govStatus: 'idle', govSeq: 0 },
+    /* v56: cat 기본 = gas(주유소) · gas(오피넷 최저가) · bank(BK9) · mart(MT1) 상태 추가 */
+    car: { key: '', loc: null, cat: 'gas', data: null, status: 'idle', seq: 0, district: '', region: '', shown: NEAR_TOUR_FIRST, errMsg: '', gov: null, govStatus: 'idle', govSeq: 0,
+           bank: null, bankStatus: 'idle', bankSeq: 0, mart: null, martStatus: 'idle', martSeq: 0,
+           gas: null, gasStatus: 'idle', gasSeq: 0, gasProd: 'B027', gasReason: '' },
     walk: { key: '', loc: null, data: null, status: 'idle', seq: 0 }
   };
   var nearWaitTimer = 0;
@@ -8039,13 +8068,13 @@ body.share-fs-lock{ overflow:hidden !important; }
   function nearSortDist(list){ return list.slice().sort(function(a, b){ return (a.dist === null || a.dist === undefined ? 1e9 : a.dist) - (b.dist === null || b.dist === undefined ? 1e9 : b.dist); }); }
 
   /* 카카오 로컬 카테고리 검색(무료 · Places().categorySearch) */
-  function nearCat(code, loc, radius){
+  function nearCat(code, loc, radius, page){
     return new Promise(function(resolve, reject){
       var done = false;
       var timer = setTimeout(function(){ if (!done){ done = true; reject(new Error('kakao timeout')); } }, 7000);
       try {
         var svc = window.kakao.maps.services;
-        var opts = { location: new window.kakao.maps.LatLng(loc.lat, loc.lng), radius: radius, size: 15, page: 1 };
+        var opts = { location: new window.kakao.maps.LatLng(loc.lat, loc.lng), radius: radius, size: 15, page: page || 1 };
         if (svc.SortBy && svc.SortBy.DISTANCE) opts.sort = svc.SortBy.DISTANCE;
         new svc.Places().categorySearch(code, function(data, status){
           if (done) return; done = true; clearTimeout(timer);
@@ -8111,7 +8140,11 @@ body.share-fs-lock{ overflow:hidden !important; }
   /* v50: 고른 칩의 타입만 거리순 목록에서 추림 — 전체는 명소·축제·문화시설을 거리순으로 섞어서 */
   function nearCarItems(cat){
     var d = nearState.car.data;
+    /* v56: 주유소(오피넷) · 관공서(PO3) · 은행(BK9) · 대형마트(MT1) */
+    if (cat === 'gas') return (nearState.car.gasStatus === 'ok' && Array.isArray(nearState.car.gas)) ? nearState.car.gas : [];
     if (cat === 'gov') return (nearState.car.govStatus === 'ok' && Array.isArray(nearState.car.gov)) ? nearState.car.gov : [];   /* v54: 관공서(카카오 PO3) */
+    if (cat === 'bank') return (nearState.car.bankStatus === 'ok' && Array.isArray(nearState.car.bank)) ? nearState.car.bank : [];
+    if (cat === 'mart') return (nearState.car.martStatus === 'ok' && Array.isArray(nearState.car.mart)) ? nearState.car.mart : [];
     if (!d) return [];
     var arr = d.items || [];
     if (cat === 'sight') return arr.filter(function(x){ return x.type === '12'; });
@@ -8260,6 +8293,9 @@ body.share-fs-lock{ overflow:hidden !important; }
       if (cntEl){
         var c = b.getAttribute('data-near-cat'), n = null;
         if (c === 'gov'){ if (stc.govStatus === 'ok' && Array.isArray(stc.gov)) n = stc.gov.length; }   /* v54: 관공서 개수는 PO3 결과 */
+        else if (c === 'gas'){ if (stc.gasStatus === 'ok' && Array.isArray(stc.gas)) n = stc.gas.length; }   /* v56: 주유소(오피넷) */
+        else if (c === 'bank'){ if (stc.bankStatus === 'ok' && Array.isArray(stc.bank)) n = stc.bank.length; }
+        else if (c === 'mart'){ if (stc.martStatus === 'ok' && Array.isArray(stc.mart)) n = stc.mart.length; }
         else if (cnts){ n = c === 'all' ? tot : (Number(cnts[c]) || 0); }
         if (n !== null){
           cntEl.textContent = String(n); cntEl.hidden = false;
@@ -8296,12 +8332,37 @@ body.share-fs-lock{ overflow:hidden !important; }
   function nearPaintCar(){
     var st = nearState.car, el = $('#near-car-list'), src = $('#near-car-src');
     nearPaintChips();
+    nearPaintGasProds();   /* v56: 유종 칩은 주유소 칩일 때만 */
+    var foot = $('#near-gas-foot');
+    if (foot && st.cat !== 'gas') foot.hidden = true;
     if (src){
       if (st.district && st.status !== 'error'){ src.hidden = false; src.textContent = st.district + (st.loc && st.loc.fb ? ' · 수원시청 기준' : ''); }
       else { src.hidden = true; src.textContent = ''; }
     }
     if (!el) return;
-    /* v54: ‘관공서’ 칩(기본) — 카카오 로컬 PO3 결과(관공서명 + 분류 + 거리 배지 · 탭하면 자동차 길안내 직행) */
+    /* v56: ‘주유소’ 칩(기본) — 오피넷 실시간 최저가(Worker /gas) */
+    if (st.cat === 'gas'){ nearPaintGas(el, st); return; }
+    /* v56: ‘은행’(BK9) · ‘대형마트’(MT1) — 카카오 로컬 5km 거리순 */
+    if (st.cat === 'bank' || st.cat === 'mart'){
+      var kd = st.cat === 'bank' ? '은행' : '대형마트';
+      var kst = st[st.cat + 'Status'], klist = st[st.cat];
+      if (kst === 'loading' || kst === 'idle'){ nearNote(el, '주변 ' + kd + '를 찾는 중…'); return; }
+      if (kst !== 'ok' || !klist){ nearNote(el, '주변 ' + kd + ' 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.'); return; }
+      if (!klist.length){ nearNote(el, '근처 ' + kd + '를 찾지 못했어요.'); return; }
+      var shownK = Math.min(klist.length, st.shown || NEAR_TOUR_FIRST);
+      el.innerHTML = '';
+      klist.slice(0, shownK).forEach(function(it){
+        el.appendChild(nearBuildCard(it, function(){ nearPickItem('car', it); }));
+      });
+      if (klist.length > shownK){
+        var moreK = mkEl('button', 'near-more', '더 보기 · ' + (klist.length - shownK) + '곳');
+        moreK.type = 'button'; moreK.id = 'near-car-more';
+        moreK.addEventListener('click', function(){ st.shown = shownK + NEAR_TOUR_STEP; nearPaintCar(); });
+        el.appendChild(moreK);
+      }
+      return;
+    }
+    /* v54: ‘관공서’ — 카카오 로컬 PO3 결과(관공서명 + 분류 + 거리 배지 · 탭하면 자동차 길안내 직행) */
     if (st.cat === 'gov'){
       if (st.govStatus === 'loading' || st.govStatus === 'idle'){ nearNote(el, '주변 관공서를 찾는 중…'); return; }
       if (st.govStatus !== 'ok' || !st.gov){ nearNote(el, '주변 관공서 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.'); return; }
@@ -8424,13 +8485,186 @@ body.share-fs-lock{ overflow:hidden !important; }
     });
   }
 
+  /* ---------- v56: 자동차 탭 ‘주유소’ — 오피넷 실시간 최저가(Worker /gas) ----------
+     · 유종 칩: 휘발유(B027, 기본) | 경유(D047) | LPG(K015) — 선택값 localStorage qn_gas_prod_v1
+     · Worker 가 WGS84→KATEC 변환·0.005°(~500m) 격자 60분 캐시 → 오피넷 하루 300콜 보호
+     · 카드: 순위 뱃지(1위 ‘최저가’) · 주유소명 · 상표명 · 가격(크게) · 거리 · 탭하면 기존 자동차 길안내
+     · 빈 결과·오류·한도 초과(Worker ok:false) → ‘오피넷에서 최저가 보기 ↗’ 링크 폴백 */
+  var GAS_PROD_KEY = 'qn_gas_prod_v1';
+  var GAS_BRANDS = { SKE: 'SK에너지', GSC: 'GS칼텍스', HDO: 'HD현대오일뱅크', SOL: 'S-OIL', RTE: '자영알뜰', RTO: '알뜰주유소', RTX: '고속도로알뜰', NHO: 'NH알뜰', SKG: 'SK가스', E1G: 'E1', ETC: '자가상표' };
+  var GAS_OPINET_URL = 'https://www.opinet.co.kr/searRgSelect.do';   /* 폴백: 오피넷 ‘싼 주유소 찾기’ */
+  var GAS_TTL = 10 * 60 * 1000;   /* 같은 위치·유종 10분 재사용(Worker 60분 캐시는 따로) */
+  var gasCache = {};              /* '위치키|유종' → { at, data } */
+  function loadGasProd(){
+    try { var p = localStorage.getItem(GAS_PROD_KEY); return (p === 'B027' || p === 'D047' || p === 'K015') ? p : 'B027'; } catch(e){ return 'B027'; }
+  }
+  function saveGasProd(p){ try { localStorage.setItem(GAS_PROD_KEY, p); } catch(e){} }
+  nearState.car.gasProd = loadGasProd();   /* v56: 저장된 유종(qn_gas_prod_v1)을 불러온다 — GAS_PROD_KEY 가 정의된 뒤에 실행 */
+  function gasWon(n){ return Number(n || 0).toLocaleString('ko-KR'); }
+  function nearGasPrep(j, loc){
+    var arr = (j && Array.isArray(j.oils)) ? j.oils : [];
+    var out = [];
+    arr.forEach(function(x){
+      if (!x) return;
+      var price = Number(x.price), lat = Number(x.lat), lng = Number(x.lng);
+      var hasLL = isFinite(lat) && isFinite(lng) && lat !== 0 && lng !== 0;
+      var d = hasLL ? haversine(loc.lat, loc.lng, lat, lng) : Number(x.distance);
+      if (!isFinite(price) || price <= 0) return;
+      var code = String(x.brand || '').toUpperCase();
+      out.push({
+        id: String(x.id || ''), name: String(x.name || ''), brand: GAS_BRANDS[code] || String(x.brandName || code),
+        price: Math.round(price), lat: hasLL ? lat : null, lng: hasLL ? lng : null,
+        dist: isFinite(d) ? Math.round(d) : null, addr: String(x.addr || ''), kind: '주유소', cat: ''
+      });
+    });
+    /* 가격 낮은 순(Worker sort=1) 유지 · 같은 가격이면 가까운 순 */
+    out.sort(function(a, b){ return (a.price - b.price) || ((a.dist === null ? 1e9 : a.dist) - (b.dist === null ? 1e9 : b.dist)); });
+    return out;
+  }
+  function nearLoadGas(loc, key){
+    var st = nearState.car, prod = st.gasProd, seq = ++st.gasSeq;
+    st.gasStatus = 'loading'; st.gas = null; st.gasReason = '';
+    if (st.cat === 'gas') nearPaintCar();
+    var ck = key + '|' + prod, c = gasCache[ck];
+    if (c && (Date.now() - c.at) < GAS_TTL){
+      st.gas = c.data; st.gasStatus = 'ok';
+      if (st.cat === 'gas') nearPaintCar();
+      return Promise.resolve();
+    }
+    return busFetchJson('/gas?lat=' + Number(loc.lat).toFixed(5) + '&lng=' + Number(loc.lng).toFixed(5) + '&prodcd=' + prod + '&radius=5000&sort=1').then(function(j){
+      if (st.gasSeq !== seq) return;
+      if (!j || j.ok !== true || !Array.isArray(j.oils) || !j.oils.length){
+        st.gas = null; st.gasStatus = 'fallback'; st.gasReason = (j && j.reason) || 'empty';
+        if (st.cat === 'gas') nearPaintCar();
+        return;
+      }
+      var data = nearGasPrep(j, loc);
+      if (!data.length){ st.gas = null; st.gasStatus = 'fallback'; st.gasReason = 'empty'; if (st.cat === 'gas') nearPaintCar(); return; }
+      gasCache[ck] = { at: Date.now(), data: data };
+      st.gas = data; st.gasStatus = 'ok';
+      if (st.cat === 'gas') nearPaintCar();
+    }).catch(function(){
+      if (st.gasSeq !== seq) return;
+      st.gas = null; st.gasStatus = 'fallback'; st.gasReason = 'network';
+      if (st.cat === 'gas') nearPaintCar();
+    });
+  }
+  function nearPaintGasProds(){
+    var box = $('#near-gas-prods');
+    if (!box) return;
+    box.hidden = nearState.car.cat !== 'gas';
+    $$('#near-gas-prods .gas-prod').forEach(function(b){
+      var sel = b.getAttribute('data-gas-prod') === nearState.car.gasProd;
+      b.classList.toggle('is-on', sel); b.setAttribute('aria-pressed', String(sel));
+    });
+  }
+  function nearBuildGasCard(it, rank, onClick){
+    var b = mkEl('button', 'near-place gas-card' + (rank === 1 ? ' is-first' : ''));
+    b.type = 'button'; b.dataset.gasId = it.id;
+    var dt = fmtDist(it.dist), priceTxt = gasWon(it.price) + '원';
+    b.setAttribute('aria-label', (rank === 1 ? '최저가 ' : rank + '위 ') + it.name + ' · ' + it.brand + (dt ? ' · ' + dt : '') + ' · ' + priceTxt + ' · 길안내');
+    b.appendChild(mkEl('span', 'gas-rank' + (rank === 1 ? ' is-top' : ''), rank === 1 ? '최저가' : String(rank)));
+    var main = mkEl('span', 'np-main');
+    main.appendChild(mkEl('span', 'np-name', it.name));
+    main.appendChild(mkEl('span', 'np-meta', it.brand + (dt ? ' · ' + dt : '')));
+    b.appendChild(main);
+    var pr = mkEl('span', 'gas-price');
+    pr.appendChild(document.createTextNode(gasWon(it.price)));
+    pr.appendChild(mkEl('span', 'gas-won', '원'));
+    b.appendChild(pr);
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  function nearGasFallback(el){
+    el.innerHTML = '';
+    el.appendChild(mkEl('p', 'near-note', '지금은 오피넷 최저가를 불러오지 못했어요.'));
+    var a = document.createElement('a');
+    a.className = 'near-more gas-fallback'; a.id = 'near-gas-fallback';
+    a.href = GAS_OPINET_URL; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.textContent = '오피넷에서 최저가 보기 ↗';
+    el.appendChild(a);
+  }
+  function nearPaintGas(el, st){
+    var foot = $('#near-gas-foot');
+    if (st.gasStatus === 'loading' || st.gasStatus === 'idle'){
+      nearNote(el, '주변 주유소 최저가를 찾는 중…'); if (foot) foot.hidden = true; return;
+    }
+    var items = (st.gasStatus === 'ok' && Array.isArray(st.gas)) ? st.gas : null;
+    if (!items || !items.length){
+      nearGasFallback(el); if (foot) foot.hidden = true; return;
+    }
+    var shown = Math.min(items.length, st.shown || NEAR_TOUR_FIRST);
+    el.innerHTML = '';
+    items.slice(0, shown).forEach(function(it, i){
+      el.appendChild(nearBuildGasCard(it, i + 1, function(){ nearPickItem('car', it); }));
+    });
+    if (items.length > shown){
+      var more = mkEl('button', 'near-more', '더 보기 · ' + (items.length - shown) + '곳');
+      more.type = 'button'; more.id = 'near-car-more';
+      more.addEventListener('click', function(){ st.shown = shown + NEAR_TOUR_STEP; nearPaintCar(); });
+      el.appendChild(more);
+    }
+    if (foot) foot.hidden = false;
+  }
+
+  /* ---------- v56: 자동차 탭 ‘은행’(카카오 BK9) · ‘대형마트’(카카오 MT1) — 반경 5km 거리순 ---------- */
+  var NEAR_KAKAO_CATS = { bank: { code: 'BK9', label: '은행' }, mart: { code: 'MT1', label: '대형마트' } };
+  function nearPrepKakao(list, loc, kind){
+    var arr = (list || []).slice().sort(function(a, b){ return (a.dist === null ? 1e9 : a.dist) - (b.dist === null ? 1e9 : b.dist); });
+    var out = [];
+    arr.forEach(function(it){
+      if (it.dist === null || it.dist === undefined) it.dist = Math.round(haversine(loc.lat, loc.lng, it.lat, it.lng));
+      if (kind === 'bank' && /현금지급기|자동화기기|ATM/i.test((it.cat || '') + ' ' + (it.name || ''))) return;   /* ATM·자동화기기 제외 */
+      for (var i = 0; i < out.length; i++){
+        if (it.id && out[i].id === it.id) return;
+        if (haversine(it.lat, it.lng, out[i].lat, out[i].lng) < 20) return;
+      }
+      it.kind = kind === 'bank' ? '은행' : '대형마트';
+      it.gu = nearDistrict(it.addr);
+      out.push(it);
+    });
+    return out;
+  }
+  function nearLoadKakao(kind, loc){
+    var st = nearState.car, def = NEAR_KAKAO_CATS[kind];
+    if (!def) return;
+    var seq = ++st[kind + 'Seq'];
+    st[kind + 'Status'] = 'loading'; st[kind] = null;
+    if (st.cat === kind) nearPaintCar();
+    kakaoSdkReady().then(function(ok){
+      if (!ok) throw new Error('kakao sdk unavailable');
+      /* 은행(BK9)은 ATM이 앞을 채워 페이지 1(15곳)이 전부 ATM인 경우가 많아 페이지 2·3까지 모아 본점을 찾는다 */
+      var pages = (kind === 'bank') ? 3 : 1;
+      var acc = [];
+      function next(pg){
+        return nearCat(def.code, loc, 5000, pg).then(function(list){
+          acc = acc.concat(list || []);
+          if (pg < pages && list && list.length >= 15) return next(pg + 1);
+          return acc;
+        });
+      }
+      return next(1).then(function(all){ return nearPrepKakao(all, loc, kind); });
+    }).then(function(arr){
+      if (st[kind + 'Seq'] !== seq || arr === null) return;
+      st[kind] = arr; st[kind + 'Status'] = 'ok';
+      if (st.cat === kind) nearPaintCar();
+    }).catch(function(){
+      if (st[kind + 'Seq'] !== seq) return;
+      st[kind] = null; st[kind + 'Status'] = 'error';
+      if (st.cat === kind) nearPaintCar();
+    });
+  }
+
   /* v50: 자동차 탭 ‘내 근처 가볼 만한 곳’ — 현재 위치(또는 출발지)의 시·군·구를 확인 → Worker /tour(TourAPI 4.0) */
   function nearLoadCar(loc, key){
     var st = nearState.car;
     var seq = ++st.seq;
     st.key = key; st.loc = loc; st.status = 'loading'; st.data = null;
     st.district = ''; st.region = ''; st.shown = NEAR_TOUR_FIRST; st.errMsg = '';
-    nearLoadGov(loc, key);   /* v54: 관공서 칩(기본)도 함께 조회 — 카카오 로컬 PO3 */
+    nearLoadGov(loc, key);   /* v54: 관공서 — 카카오 로컬 PO3 */
+    nearLoadGas(loc, key);   /* v56: 주유소(기본) — 오피넷 실시간 최저가 Worker /gas */
+    nearLoadKakao('bank', loc);   /* v56: 은행 — 카카오 로컬 BK9 */
+    nearLoadKakao('mart', loc);   /* v56: 대형마트 — 카카오 로컬 MT1 */
     nearPaintCar();
     var dpP;
     if (loc.fb){
@@ -8538,7 +8772,7 @@ body.share-fs-lock{ overflow:hidden !important; }
     clearTimeout(nearWaitTimer);
     ['car', 'walk'].forEach(function(k){
       var st = nearState[k];
-      if (st.key && st.key !== key){ st.seq++; st.key = ''; st.data = null; st.status = 'idle'; if (k === 'car'){ st.govSeq++; st.gov = null; st.govStatus = 'idle'; } }
+      if (st.key && st.key !== key){ st.seq++; st.key = ''; st.data = null; st.status = 'idle'; if (k === 'car'){ st.govSeq++; st.gov = null; st.govStatus = 'idle'; st.bankSeq++; st.bank = null; st.bankStatus = 'idle'; st.martSeq++; st.mart = null; st.martStatus = 'idle'; st.gasSeq++; st.gas = null; st.gasStatus = 'idle'; } }
     });
     if (state.tab === 'car' || state.tab === 'walk') nearEnter(state.tab);
   }
@@ -8568,6 +8802,19 @@ body.share-fs-lock{ overflow:hidden !important; }
       nearState.car.shown = NEAR_TOUR_FIRST;
       nearPaintChips();
       nearPaintCar();
+    });
+  });
+  /* v56: 주유소 유종 칩 — 휘발유(B027) | 경유(D047) | LPG(K015) · 선택값 qn_gas_prod_v1 저장 */
+  $$('#near-gas-prods .gas-prod').forEach(function(b){
+    b.addEventListener('click', function(){
+      var p = b.getAttribute('data-gas-prod');
+      if (!p || nearState.car.gasProd === p) return;
+      nearState.car.gasProd = p;
+      saveGasProd(p);
+      nearState.car.shown = NEAR_TOUR_FIRST;
+      nearPaintChips();
+      var loc = nearBaseLoc(), key = nearLocKey(loc);
+      nearLoadGas(loc, key);
     });
   });
   $$('#near-walk-chips .near-chip').forEach(function(b){
