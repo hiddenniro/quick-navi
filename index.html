@@ -32,6 +32,7 @@
 <meta name="apple-mobile-web-app-title" content="모두의 이동">
 <link rel="preconnect" href="https://dapi.kakao.com" crossorigin>
 <link rel="preconnect" href="https://quick-navi-bus.quick-navi.workers.dev" crossorigin>
+<script>/* v57: 글자 크기(qn_font_scale_v1) · 화면 모드(qn_theme_v1 · 기본 라이트 고정) 첫 렌더 전에 바로 적용 */try{var __fs=localStorage.getItem('qn_font_scale_v1');if(__fs==='1.12'||__fs==='1.25')document.documentElement.style.zoom=__fs;if(localStorage.getItem('qn_theme_v1')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -1431,36 +1432,46 @@ body.share-fs-lock{ overflow:hidden !important; }
   .sub-more-inline{ height:24px; padding:0 7px; margin-left:1px; font-size:10.5px; }
   .sub-head .live-cap{ gap:4px; }
 }
-/* ---------- v57: 클룩(Klook) 제휴 배너 — 2안 본문 맨 아래 카드형 (모든 탭 공통 · 스크롤 따라오는 인라인 카드 1장) ----------
-   둥근 카드 · 은은한 복숭아→화이트 그라데이션 · 왼쪽 여행(비행기·캐리어) 아이콘 · 오른쪽 주황 ‘보러가기’ 알약 · 작은 회색 ‘제휴 링크 포함’ */
-.klook-card{ order:21; }
-.klook-banner{
-  display:flex; align-items:center; gap:8px; padding:10px 12px 10px 10px; border-radius:20px;
-  background:linear-gradient(135deg, #fff6ee 0%, #fff9f5 48%, #ffffff 100%);
-  border:1px solid #ffe3cf; color:var(--text); text-decoration:none;
-  box-shadow:0 2px 10px rgba(255,122,46,.08); transition:transform .06s ease;
+/* ---------- v57: 클룩(Klook) 제휴 배너 — 1안 화면 맨 아래 고정 슬림 띠 (약 52px · position:fixed bottom 0 · z-index 40) ----------
+   흰 배경 + 상단 연한 테두리 + 은은한 그림자 + env(safe-area-inset-bottom) 대응 · 왼쪽 여행 아이콘 + ‘해외 투어·호텔·티켓 특가 · 클룩’ + 작은 회색 ‘제휴’ + 주황 ‘보기’ 알약 + 맨 오른쪽 ✕(세션 동안만 숨김)
+   본문이 가리지 않도록 body.has-klook에 padding-bottom 64px 확보 */
+.klook-bar{
+  position:fixed; left:0; right:0; bottom:0; z-index:40; display:flex; align-items:center; gap:2px;
+  padding:4px 6px 4px 8px; padding-bottom:calc(4px + env(safe-area-inset-bottom));
+  background:#FFFFFF; border-top:1px solid #E9EDF2; box-shadow:0 -2px 10px rgba(17,24,39,.08);
 }
-.klook-banner:active{ transform:scale(.99); }
-.klook-ic{ flex:none; display:block; width:56px; height:47px; object-fit:contain; }
-.klook-txt{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
-.klook-title{ font-size:16.5px; font-weight:800; letter-spacing:-.03em; line-height:1.25; color:#111827; word-break:keep-all; }
-.klook-sub{ font-size:12.5px; font-weight:600; letter-spacing:-.02em; line-height:1.3; color:#6B7280; word-break:keep-all; }
-.klook-legal{ margin-top:1px; font-size:10.5px; font-weight:600; letter-spacing:-.01em; line-height:1.2; color:#9CA3AF; }
-.klook-go{
-  flex:none; display:inline-flex; align-items:center; justify-content:center; min-height:36px; padding:0 13px;
+.klook-bar[hidden]{ display:none !important; }
+.klook-bar-link{
+  flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:6px; min-height:44px;
+  color:var(--text); text-decoration:none; -webkit-tap-highlight-color:transparent;
+}
+.klook-bar .klook-ic{ flex:none; display:block; width:42px; height:35px; object-fit:contain; }
+.klook-bar .klook-txt{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:5px; }
+.klook-bar .klook-title{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13.5px; font-weight:800; letter-spacing:-.04em; line-height:1.2; color:#111827; }
+.klook-bar .klook-legal{ flex:none; display:inline-flex; align-items:center; height:17px; padding:0 4px; border:1px solid #E5E7EB; border-radius:4px; background:#FFFFFF; color:#9CA3AF; font-size:10px; font-weight:700; letter-spacing:-.01em; line-height:1; }
+.klook-bar .klook-go{
+  flex:none; display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:0 13px;
   border-radius:999px; background:linear-gradient(180deg, #FF8A3D 0%, #FF6A1A 100%); color:#FFFFFF;
-  font-size:13.5px; font-weight:800; letter-spacing:-.02em; line-height:1; white-space:nowrap;
-  box-shadow:0 3px 8px rgba(255,106,26,.26);
+  font-size:13px; font-weight:800; letter-spacing:-.02em; line-height:1; white-space:nowrap;
+  box-shadow:0 2px 6px rgba(255,106,26,.24);
 }
+.klook-close{
+  flex:none; width:30px; height:30px; margin-left:2px; padding:0; border:0; border-radius:50%;
+  background:transparent; color:#9CA3AF; font-family:inherit; font-size:14px; font-weight:800; line-height:1; cursor:pointer;
+}
+.klook-close:active{ background:var(--field); }
+/* 본문 하단 여백 — 고정 띠(약 52px)에 마지막 요소·출처 표기가 가리지 않게 */
+body.has-klook{ padding-bottom:calc(58px + env(safe-area-inset-bottom)); }
 @media (max-width:359px){
-  .klook-banner{ gap:6px; padding:9px 10px 9px 8px; }
-  .klook-ic{ width:46px; height:39px; }
-  .klook-title{ font-size:15px; }
-  .klook-sub{ font-size:11.5px; }
-  .klook-go{ min-height:34px; padding:0 10px; font-size:12.5px; }
+  .klook-bar{ padding-left:6px; padding-right:4px; }
+  .klook-bar-link{ gap:4px; }
+  .klook-bar .klook-ic{ width:36px; height:30px; }
+  .klook-bar .klook-title{ font-size:12px; letter-spacing:-.05em; }
+  .klook-bar .klook-go{ min-height:32px; padding:0 10px; font-size:12px; }
+  .klook-close{ width:26px; }
 }
 /* ---------- v57: ⚙ 설정 모달 안 ‘❓ 사용법 보기’ · ‘💬 의견·오류 보내기’ (설정 모드에서만 표시) ---------- */
-.pickmap-sheet{ max-height:calc(100dvh - 24px); overflow-y:auto; }
+.pickmap-sheet{ max-height:calc(100dvh - 24px); max-height:100%; overflow-y:auto; }
 .pickmap-extra{
   width:100%; display:flex; align-items:center; justify-content:center; gap:6px; min-height:48px; padding:0 14px;
   border-radius:14px; border:0; font-family:inherit; font-size:16px; font-weight:800; letter-spacing:-.02em; cursor:pointer;
@@ -1469,9 +1480,21 @@ body.share-fs-lock{ overflow:hidden !important; }
 .pickmap-feedback{ background:var(--field); color:var(--text); text-decoration:none; }
 .pickmap-extra:active{ filter:brightness(.96); }
 .pickmap-extra[hidden]{ display:none !important; }
+/* v57: ⚙ 설정 모달 안 ‘🔍 글자 크기’ — 보통 100% · 크게 112% · 아주 크게 125% (root zoom · localStorage qn_font_scale_v1) */
+.fontscale{ width:100%; display:flex; flex-direction:column; gap:6px; }
+.fontscale[hidden]{ display:none !important; }
+.fontscale-cap{ margin:0 2px; display:flex; align-items:center; gap:5px; font-size:14px; font-weight:800; letter-spacing:-.02em; color:var(--sub); }
+.fontscale-opts{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; }
+.fs-btn{
+  min-height:44px; padding:0 4px; border-radius:12px; border:1px solid var(--line); background:var(--chip); color:var(--text);
+  font-family:inherit; font-size:14.5px; font-weight:800; letter-spacing:-.03em; white-space:nowrap; cursor:pointer;
+  transition:background-color .12s ease, color .12s ease;
+}
+.fs-btn.is-on{ background:#2563EB; border-color:#2563EB; color:#FFFFFF; }
+.fs-btn:active{ filter:brightness(.96); }
 /* ---------- v57: ‘❓ 사용법 보기’ 바텀시트 — 큰 글씨 5항목 · 맨 위 ‘다른 내비·지도 앱으로 바꾸기’ 강조 ---------- */
 #guide-modal{ z-index:130; }
-.guide-sheet{ gap:10px; max-height:calc(100dvh - 24px); overflow-y:auto; }
+.guide-sheet{ gap:10px; max-height:calc(100dvh - 24px); max-height:100%; overflow-y:auto; }
 .guide-list{ display:flex; flex-direction:column; gap:8px; }
 .guide-item{ padding:11px 13px; border-radius:16px; background:var(--field); }
 .guide-name{ margin:0; font-size:17px; font-weight:800; letter-spacing:-.02em; line-height:1.3; color:var(--text); }
@@ -1487,6 +1510,62 @@ body.share-fs-lock{ overflow:hidden !important; }
   .guide-top-title{ font-size:17.5px; }
   .guide-top-desc{ font-size:15px; }
 }
+
+/* ---------- v57: ⚙ 설정 모달 추가 항목 — 화면 모드(밝게|어둡게) · 시작 화면 · 내 차 유종 · 공유하기 · 버전 ---------- */
+.starttab-opts{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+.pickmap-share{ background:var(--field); color:var(--text); text-decoration:none; }
+.pickmap-version{ margin:2px 0 -4px; text-align:center; font-size:11.5px; font-weight:600; letter-spacing:-.01em; color:var(--muted); opacity:.9; }
+.pickmap-version[hidden]{ display:none !important; }
+
+/* ---------- v57: 다크 모드 — 사용자가 ⚙ → 화면 모드에서 ‘어둡게’를 고를 때만(html[data-theme="dark"]). 기본은 라이트 고정(prefers-color-scheme 자동 적용 없음) ---------- */
+.hero-logo-dark{ display:none; }
+html[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0F1115; --sheet:#191D24; --card:#1B2029; --line:#2A2F3A; --field:#1A1E26; --chip:#191D24;
+  --text:#F3F4F6; --muted:#9CA3AF; --sub:#8B93A1;
+  --teal:#3B82F6; --teal-2:#3B82F6; --teal-deep:#60A5FA; --teal-soft:#172033; --teal-soft-2:#1A1E26;
+  --accent-text:#93C5FD; --tab-icon:#9CA3AF;
+  --hero-a:#0F1115; --hero-b:#0F1115; --hero-c:#0F1115;
+  --warn:#FBBF24; --warn-bg:#2A2412; --toast-bg:#F3F4F6; --toast-fg:#111827; --scroll:#374151;
+  --ok-bg:#123222; --ok-fg:#86EFAC; --mid-bg:#3A2E12; --mid-fg:#FCD34D; --poor-bg:#3B1A1A; --poor-fg:#FCA5A5;
+  --arr-soon:#F87171; --arr-soon-bg:#2A1616; --arr-soon-line:#5B2A2A; --arr-run:#F87171;
+}
+html[data-theme="dark"] .hero-title picture{ display:none; }
+html[data-theme="dark"] .hero-logo-dark{ display:block; }
+html[data-theme="dark"] .hero-illust{ display:none; }
+html[data-theme="dark"] .tab-bub{ background:#1E2430; }
+html[data-theme="dark"] .tab.is-active .tab-bub{ background:radial-gradient(circle at 50% 32%, #1F355E 0%, #17305C 58%, #142A52 100%); box-shadow:0 4px 12px rgba(37,99,235,.38), inset 0 0 0 2px rgba(96,165,250,.5); }
+html[data-theme="dark"] .card-pill{ background:var(--card); box-shadow:none; }
+html[data-theme="dark"] .card-pill:active{ background:var(--field); }
+html[data-theme="dark"] .klook-bar{ background:#141922; border-top-color:#2A2F3A; box-shadow:0 -2px 10px rgba(0,0,0,.45); }
+html[data-theme="dark"] .klook-bar .klook-title{ color:#F3F4F6; }
+html[data-theme="dark"] .klook-bar .klook-legal{ background:#1B2029; border-color:#2A2F3A; color:#9CA3AF; }
+html[data-theme="dark"] .klook-bar .klook-ic{ filter:brightness(.8) saturate(1.05); }
+html[data-theme="dark"] .klook-close{ color:#9CA3AF; }
+html[data-theme="dark"] .myloc-swap{ background:#191D24; color:#D1D5DB; border-color:#2A2F3A; box-shadow:none; }
+html[data-theme="dark"] .pickmap-guide{ background:#172033; color:#93C5FD; }
+html[data-theme="dark"] .guide-desc{ color:#CBD5E1; }
+html[data-theme="dark"] .guide-desc b{ color:#F3F4F6; }
+html[data-theme="dark"] .guide-item.guide-top{ background:#16233D; box-shadow:inset 0 0 0 2px #3B82F6; }
+html[data-theme="dark"] .guide-top-title{ color:#93C5FD; }
+html[data-theme="dark"] .guide-top-desc{ color:#BFDBFE; }
+html[data-theme="dark"] .guide-top-desc b{ color:#93C5FD; }
+html[data-theme="dark"] .pm-opt-now{ background:#172033; color:#93C5FD; }
+html[data-theme="dark"] .pm-badge.off{ background:#2A2F3A; color:#9CA3AF; }
+html[data-theme="dark"] .gas-prods .near-chip.is-on, html[data-theme="dark"] .gas-prods .near-chip[aria-pressed="true"]{ background:#172033; color:#93C5FD; }
+html[data-theme="dark"] .gas-card.is-first .gas-price{ color:#FB923C; }
+html[data-theme="dark"] .tour-badge.is-ongoing{ background:#3A2A16; color:#FDBA74; }
+html[data-theme="dark"] .tour-badge.is-soon{ background:#172033; color:#93C5FD; }
+html[data-theme="dark"] .sub-row.is-soon{ background:#3B1A1A; }
+html[data-theme="dark"] .share-map-close{ background:#F3F4F6; color:#111827; }
+html[data-theme="dark"] .share-map-zoom, html[data-theme="dark"] .share-map-fs{ background:rgba(25,29,36,.92); color:#F3F4F6; border-color:rgba(255,255,255,.16); }
+html[data-theme="dark"] .share-map-wrap.is-fullscreen{ background:var(--bg); }
+html[data-theme="dark"] .install-modal{ background:rgba(0,0,0,.62); }
+html[data-theme="dark"] .install-sheet{ box-shadow:0 12px 36px rgba(0,0,0,.5); }
+html[data-theme="dark"] .ac-drop{ box-shadow:0 8px 24px rgba(0,0,0,.45); }
+html[data-theme="dark"] .mic-btn:active{ background-color:#1E3A8A; }
+html[data-theme="dark"] .app:active, html[data-theme="dark"] .nearby:active{ background-color:var(--field); }
+html[data-theme="dark"] .pm-opt{ background:var(--field); }
 </style>
 </head>
 <body>
@@ -1566,7 +1645,7 @@ body.share-fs-lock{ overflow:hidden !important; }
   <header class="hero">
     <div class="hero-in">
       <div class="hero-txt">
-        <h1 class="hero-title"><picture><source type="image/webp" srcset="logo-title-light-540.webp 540w, logo-title-light.webp 1081w" sizes="130px"><img class="hero-logo" src="logo-title-light.png" alt="모두의 이동" width="1081" height="360" decoding="async" fetchpriority="high"></picture></h1>
+        <h1 class="hero-title"><picture><source type="image/webp" srcset="logo-title-light-540.webp 540w, logo-title-light.webp 1081w" sizes="130px"><img class="hero-logo hero-logo-light" src="logo-title-light.png" alt="모두의 이동" width="1081" height="360" decoding="async" fetchpriority="high"></picture><img class="hero-logo hero-logo-dark" src="logo-title-dark.png" alt="모두의 이동" width="1081" height="360" decoding="async"></h1>
         <p class="hero-sub">한 번에 여는 길찾기 · 예매</p>
       </div>
       <button id="btn-install" class="install-btn" type="button" hidden>
@@ -1807,20 +1886,20 @@ body.share-fs-lock{ overflow:hidden !important; }
       <div id="qf-grid" class="app-grid cols3 qf-grid" hidden></div>
       <button id="qf-empty" class="qf-empty" type="button" aria-haspopup="dialog" aria-controls="qf-modal"><span aria-hidden="true">+</span> 자주 쓰는 메뉴 추가하기</button>
     </section>
-    <!-- v57: 클룩(Klook) 제휴 배너 — 2안 본문 맨 아래 카드형 (모든 탭 공통 · 스크롤 따라오는 인라인 카드 1장 · 제휴 링크 포함) -->
-    <section id="klook-banner" class="klook-card" aria-label="클룩 제휴 배너">
-      <a class="klook-banner" href="https://klook.tpx.gr/7vBCYOiT" target="_blank" rel="noopener noreferrer sponsored" aria-label="여행·투어·숙소 특가 확인 — 클룩(Klook) 호텔·액티비티 예약, 제휴 링크 포함 (새 창으로 열림)">
-        <img class="klook-ic" src="klook-travel.webp" width="136" height="114" alt="" aria-hidden="true" decoding="async">
-        <span class="klook-txt">
-          <span class="klook-title">여행·투어·숙소 특가 확인</span>
-          <span class="klook-sub">클룩(Klook) 호텔·액티비티 예약</span>
-          <span class="klook-legal">제휴 링크 포함</span>
-        </span>
-        <span class="klook-go">보러가기</span>
-      </a>
-    </section>
     <noscript><p class="note">이 페이지는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>
   </main>
+</div>
+<!-- v57: 클룩(Klook) 제휴 배너 — 1안 화면 맨 아래 고정 슬림 띠 (약 52px · ✕ 닫으면 그 세션 동안만 숨김 · 제휴 링크 포함) -->
+<div id="klook-banner" class="klook-bar" role="complementary" aria-label="클룩 제휴 배너">
+  <a class="klook-bar-link" href="https://klook.tpx.gr/7vBCYOiT" target="_blank" rel="noopener noreferrer sponsored" aria-label="해외 투어·호텔·티켓 특가 · 클룩 — 제휴 링크 포함, 새 창으로 열림">
+    <img class="klook-ic" src="klook-travel.webp" width="136" height="114" alt="" aria-hidden="true" decoding="async">
+    <span class="klook-txt">
+      <span class="klook-title">해외 투어·호텔·티켓 특가 · 클룩</span>
+      <span class="klook-legal">제휴</span>
+    </span>
+    <span class="klook-go">보기</span>
+  </a>
+  <button id="klook-close" class="klook-close" type="button" aria-label="클룩 배너 닫기" title="닫기(이 세션 동안만)">✕</button>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <!-- v42: 공유이동 핀 상세 — 하단 미니 시트 -->
@@ -1856,6 +1935,42 @@ body.share-fs-lock{ overflow:hidden !important; }
     <!-- v57: ⚙ 설정 모드에서만 보이는 ‘❓ 사용법 보기’ · ‘💬 의견·오류 보내기’ (카카오 오픈채팅) -->
     <button id="pickmap-guide" class="pickmap-extra pickmap-guide" type="button" hidden>❓ 사용법 보기</button>
     <a id="pickmap-feedback" class="pickmap-extra pickmap-feedback" href="https://open.kakao.com/o/slctq52i" target="_blank" rel="noopener noreferrer" hidden>💬 의견·오류 보내기</a>
+    <!-- v57: ⚙ 설정 모달 안 ‘🔍 글자 크기’ — 보통 100% · 크게 112% · 아주 크게 125% (localStorage qn_font_scale_v1) -->
+    <div id="fontscale-wrap" class="fontscale" role="group" aria-label="글자 크기" hidden>
+      <p class="fontscale-cap"><span aria-hidden="true">🔍</span> 글자 크기</p>
+      <div class="fontscale-opts">
+        <button id="fs-1" class="fs-btn is-on" type="button" data-fs="1" aria-pressed="true">보통</button>
+        <button id="fs-112" class="fs-btn" type="button" data-fs="1.12" aria-pressed="false">크게</button>
+        <button id="fs-125" class="fs-btn" type="button" data-fs="1.25" aria-pressed="false">아주 크게</button>
+      </div>
+    </div>
+    <!-- v57: ⚙ 설정 모달 안 ‘🌙 화면 모드’(밝게|어둡게) · ‘🚀 앱 열 때 시작 화면’ · ‘⛽ 내 차 유종’ · ‘📤 친구에게 공유하기’ · 버전 -->
+    <div id="theme-wrap" class="fontscale" role="group" aria-label="화면 모드" hidden>
+      <p class="fontscale-cap"><span aria-hidden="true">🌙</span> 화면 모드</p>
+      <div class="fontscale-opts">
+        <button id="theme-light" class="fs-btn is-on" type="button" data-theme-val="light" aria-pressed="true">밝게</button>
+        <button id="theme-dark" class="fs-btn" type="button" data-theme-val="dark" aria-pressed="false">어둡게</button>
+      </div>
+    </div>
+    <div id="starttab-wrap" class="fontscale" role="group" aria-label="앱 열 때 시작 화면" hidden>
+      <p class="fontscale-cap"><span aria-hidden="true">🚀</span> 앱 열 때 시작 화면</p>
+      <div class="fontscale-opts starttab-opts">
+        <button class="fs-btn is-on" type="button" data-start-tab="last" aria-pressed="true">마지막 쓴 탭</button>
+        <button class="fs-btn" type="button" data-start-tab="car" aria-pressed="false">자동차</button>
+        <button class="fs-btn" type="button" data-start-tab="bus" aria-pressed="false">대중교통</button>
+        <button class="fs-btn" type="button" data-start-tab="walk" aria-pressed="false">도보·자전거</button>
+        <button class="fs-btn" type="button" data-start-tab="bike" aria-pressed="false">공유이동</button>
+      </div>
+    </div>
+    <div id="cargas-wrap" class="fontscale" role="group" aria-label="내 차 유종" hidden>
+      <p class="fontscale-cap"><span aria-hidden="true">⛽</span> 내 차 유종</p>
+      <div class="fontscale-opts">
+        <button class="fs-btn is-on" type="button" data-cargas="B027" aria-pressed="true">휘발유</button>
+        <button class="fs-btn" type="button" data-cargas="D047" aria-pressed="false">경유</button>
+        <button class="fs-btn" type="button" data-cargas="K015" aria-pressed="false">LPG</button>
+      </div>
+    </div>
+    <button id="pickmap-share" class="pickmap-extra pickmap-share" type="button" hidden>📤 친구에게 공유하기</button>
     <div id="pickmap-reset-wrap" class="pickmap-reset-wrap" hidden>
       <button id="pickmap-reset" class="pickmap-reset" type="button">지도 선택 초기화</button>
       <div id="pickmap-reset-confirm" class="pickmap-reset-confirm" hidden>
@@ -1868,6 +1983,7 @@ body.share-fs-lock{ overflow:hidden !important; }
     </div>
     <!-- v48: 탭 안 구글맵 버튼 제거 대신 ⚙ 설정 모달 맨 아래 작은 ‘해외 길찾기 · 구글맵 열기 ↗’ 링크 1줄 (설정 모드에서만 표시) -->
     <a id="pickmap-google" class="pickmap-google" href="https://www.google.com/maps/" target="_blank" rel="noopener" hidden>해외 길찾기 · 구글맵 열기 ↗</a>
+    <p id="pickmap-version" class="pickmap-version" hidden>모두의 이동 v57</p>
   </div>
 </div>
 <!-- v57: ⚙ 설정 모달 → ‘❓ 사용법 보기’ — 모두의 이동 사용법 (큰 글씨 5항목 · ⭐ 맨 위 ‘다른 내비·지도 앱으로 바꾸기’ 강조) -->
@@ -3775,6 +3891,143 @@ body.share-fs-lock{ overflow:hidden !important; }
   if (guideCloseBtn) guideCloseBtn.addEventListener('click', closeGuide);
   if (guideModal) guideModal.addEventListener('click', function(e){ if (e.target === guideModal) closeGuide(); });
   window.qnGuide = { open: openGuide, close: closeGuide };
+  /* v57: 🔍 글자 크기 — 보통(1) · 크게(1.12) · 아주 크게(1.25) · root zoom · localStorage qn_font_scale_v1 */
+  var FONT_SCALE_KEY = 'qn_font_scale_v1';
+  var FONT_SCALES = ['1', '1.12', '1.25'];
+  var fontScaleWrap = $('#fontscale-wrap'), fontScale = '1';
+  function loadFontScale(){
+    try { var v = localStorage.getItem(FONT_SCALE_KEY); if (v && FONT_SCALES.indexOf(v) !== -1) return v; } catch(e){}
+    return '1';
+  }
+  function paintFontScale(){
+    var btns = document.querySelectorAll('#fontscale-wrap .fs-btn');
+    for (var i = 0; i < btns.length; i++){
+      var on = btns[i].getAttribute('data-fs') === fontScale;
+      btns[i].classList.toggle('is-on', on);
+      btns[i].setAttribute('aria-pressed', String(on));
+    }
+  }
+  function applyFontScale(v, save){
+    if (FONT_SCALES.indexOf(v) === -1) v = '1';
+    fontScale = v;
+    try { if (v === '1') document.documentElement.style.removeProperty('zoom'); else document.documentElement.style.zoom = v; } catch(e){}
+    paintFontScale();
+    if (save){ try { localStorage.setItem(FONT_SCALE_KEY, v); } catch(e){} }
+  }
+  fontScale = loadFontScale();
+  applyFontScale(fontScale, false);
+  $$('#fontscale-wrap .fs-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){ applyFontScale(btn.getAttribute('data-fs'), true); });
+  });
+  window.qnFontScale = { get: function(){ return fontScale; }, set: applyFontScale, key: FONT_SCALE_KEY };
+
+  /* v57: 🌙 화면 모드(밝게|어둡게 · 기본 라이트 고정 · prefers-color-scheme 자동 적용 없음) · localStorage qn_theme_v1 */
+  var THEME_KEY = 'qn_theme_v1';
+  var theme = 'light';
+  var themeWrap = $('#theme-wrap'), themeMeta = document.querySelector('meta[name="theme-color"]');
+  function paintTheme(){
+    var btns = document.querySelectorAll('#theme-wrap .fs-btn');
+    for (var i = 0; i < btns.length; i++){
+      var on = btns[i].getAttribute('data-theme-val') === theme;
+      btns[i].classList.toggle('is-on', on);
+      btns[i].setAttribute('aria-pressed', String(on));
+    }
+  }
+  function applyTheme(v, save){
+    theme = (v === 'dark') ? 'dark' : 'light';
+    if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    else document.documentElement.removeAttribute('data-theme');
+    if (themeMeta) themeMeta.setAttribute('content', theme === 'dark' ? '#0F1115' : '#FFFFFF');
+    paintTheme();
+    if (save){ try { localStorage.setItem(THEME_KEY, theme); } catch(e){} }
+  }
+  try { theme = (localStorage.getItem(THEME_KEY) === 'dark') ? 'dark' : 'light'; } catch(e){ theme = 'light'; }
+  applyTheme(theme, false);
+  $$('#theme-wrap .fs-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){ applyTheme(btn.getAttribute('data-theme-val'), true); });
+  });
+  window.qnTheme = { get: function(){ return theme; }, set: applyTheme, key: THEME_KEY };
+
+  /* v57: 🚀 앱 열 때 시작 화면 — 마지막 쓴 탭(기본) | 자동차 | 대중교통 | 도보·자전거 | 공유이동 · localStorage qn_start_tab_v1 */
+  var START_TAB_KEY = 'qn_start_tab_v1';
+  var START_TABS = ['last', 'car', 'bus', 'walk', 'bike'];
+  var startTabWrap = $('#starttab-wrap');
+  function loadStartTab(){
+    try { var v = localStorage.getItem(START_TAB_KEY); return START_TABS.indexOf(v) !== -1 ? v : 'last'; } catch(e){ return 'last'; }
+  }
+  function paintStartTab(){
+    var v = loadStartTab();
+    $$('#starttab-wrap .fs-btn').forEach(function(b){
+      var on = b.getAttribute('data-start-tab') === v;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  $$('#starttab-wrap .fs-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var v = btn.getAttribute('data-start-tab');
+      if (START_TABS.indexOf(v) === -1) return;
+      try { localStorage.setItem(START_TAB_KEY, v); } catch(e){}
+      paintStartTab();
+      showToast('시작 화면: ' + btn.innerText.trim() + ' — 다음에 열 때부터 적용돼요');
+    });
+  });
+  paintStartTab();
+
+  /* v57: ⛽ 내 차 유종 — 주유소 유종(qn_gas_prod_v1)과 같은 저장값을 그대로 사용 */
+  var carGasWrap = $('#cargas-wrap');
+  function paintCarGas(){
+    var cur = loadGasProd();
+    $$('#cargas-wrap .fs-btn').forEach(function(b){
+      var on = b.getAttribute('data-cargas') === cur;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  $$('#cargas-wrap .fs-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var p = btn.getAttribute('data-cargas');
+      if (p !== 'B027' && p !== 'D047' && p !== 'K015') return;
+      setGasProd(p);
+      paintCarGas();
+      showToast('내 차 유종: ' + btn.innerText.trim() + ' — 주유소 최저가에 적용돼요');
+    });
+  });
+
+  /* v57: 📤 친구에게 공유하기 — navigator.share 지원 시 공유 시트, 아니면 링크 복사 + ‘링크가 복사됐어요’ 토스트 */
+  var shareBtn = $('#pickmap-share'), versionEl = $('#pickmap-version');
+  var APP_SHARE_URL = 'https://hiddenniro.github.io/quick-navi/';
+  function shareApp(){
+    if (navigator.share){
+      try {
+        navigator.share({ title: '모두의 이동', text: '한 번에 여는 길찾기 · 예매 — 모두의 이동', url: APP_SHARE_URL }).catch(function(){});
+        return;
+      } catch(e){}
+    }
+    copyQuery(APP_SHARE_URL);
+    showToast('링크가 복사됐어요');
+  }
+  if (shareBtn) shareBtn.addEventListener('click', shareApp);
+  /* v57: 클룩 하단 고정 띠 — ✕ 눌러 닫으면 이 세션 동안만 숨김(sessionStorage qn_klook_hidden_v1) · 본문엔 padding-bottom 64px(body.has-klook) */
+  var klookBar = $('#klook-banner'), klookCloseBtn = $('#klook-close');
+  function setKlookBar(show){
+    if (!klookBar) return;
+    klookBar.hidden = !show;
+    document.body.classList.toggle('has-klook', !!show);
+  }
+  var klookHidden = false;
+  try { klookHidden = (sessionStorage.getItem('qn_klook_hidden_v1') === '1'); } catch(e){}
+  setKlookBar(!klookHidden);
+  if (klookCloseBtn) klookCloseBtn.addEventListener('click', function(){
+    setKlookBar(false);
+    try { sessionStorage.setItem('qn_klook_hidden_v1', '1'); } catch(e){}
+  });
+  function syncPickmapSettings(){
+    paintFontScale();
+    paintTheme();
+    paintStartTab();
+    paintCarGas();
+  }
   /* v48: ⚙ 설정 모달 맨 아래 ‘해외 길찾기 · 구글맵 열기 ↗’ — 도착지가 확정돼 있으면 그 목적지로 구글맵 길찾기, 아니면 구글맵 첫 화면 */
   function updatePickMapGoogleLink(){
     if (!pickMapGoogleEl) return;
@@ -3855,6 +4108,13 @@ body.share-fs-lock{ overflow:hidden !important; }
     /* v57: ‘❓ 사용법 보기’ · ‘💬 의견·오류 보내기’도 ⚙ 설정 모드에서만 (첫 방문 자동 선택 시트에는 없음) */
     if (pickMapGuideBtn) pickMapGuideBtn.hidden = (pickMapState.mode !== 'settings');
     if (pickMapFeedbackEl) pickMapFeedbackEl.hidden = (pickMapState.mode !== 'settings');
+    if (fontScaleWrap) fontScaleWrap.hidden = (pickMapState.mode !== 'settings');
+    if (themeWrap) themeWrap.hidden = (pickMapState.mode !== 'settings');
+    if (startTabWrap) startTabWrap.hidden = (pickMapState.mode !== 'settings');
+    if (carGasWrap) carGasWrap.hidden = (pickMapState.mode !== 'settings');
+    if (shareBtn) shareBtn.hidden = (pickMapState.mode !== 'settings');
+    if (versionEl) versionEl.hidden = (pickMapState.mode !== 'settings');
+    if (pickMapState.mode === 'settings'){ try { syncPickmapSettings(); } catch(e){} }
     pickMapModal.hidden = false;
   }
   function openPickMap(tab, q, place, source){
@@ -8958,18 +9218,20 @@ body.share-fs-lock{ overflow:hidden !important; }
       nearPaintCar();
     });
   });
-  /* v56: 주유소 유종 칩 — 휘발유(B027) | 경유(D047) | LPG(K015) · 선택값 qn_gas_prod_v1 저장 */
+  /* v56: 주유소 유종 칩 — 휘발유(B027) | 경유(D047) | LPG(K015) · 선택값 qn_gas_prod_v1 저장
+     v57: ⚙ 설정 모달의 ‘⛽ 내 차 유종’과 같은 동작을 쓰도록 setGasProd()로 묶음 */
+  function setGasProd(p){
+    if (p !== 'B027' && p !== 'D047' && p !== 'K015') return;
+    if (nearState.car.gasProd === p) return;
+    nearState.car.gasProd = p;
+    saveGasProd(p);
+    nearState.car.shown = NEAR_TOUR_FIRST;
+    nearPaintChips();
+    var loc = nearBaseLoc(), key = nearLocKey(loc);
+    nearLoadGas(loc, key);
+  }
   $$('#near-gas-prods .gas-prod').forEach(function(b){
-    b.addEventListener('click', function(){
-      var p = b.getAttribute('data-gas-prod');
-      if (!p || nearState.car.gasProd === p) return;
-      nearState.car.gasProd = p;
-      saveGasProd(p);
-      nearState.car.shown = NEAR_TOUR_FIRST;
-      nearPaintChips();
-      var loc = nearBaseLoc(), key = nearLocKey(loc);
-      nearLoadGas(loc, key);
-    });
+    b.addEventListener('click', function(){ setGasProd(b.getAttribute('data-gas-prod')); });
   });
   $$('#near-walk-chips .near-chip').forEach(function(b){
     b.addEventListener('click', function(){
@@ -8984,9 +9246,12 @@ body.share-fs-lock{ overflow:hidden !important; }
   /* ---------- init ---------- */
   renderQfav();
   renderFavs();
-  /* v20: 지난번에 보던 탭(qn_last_tab_v1)으로 시작 — 저장값이 없거나 자동차면 기본 화면 그대로 */
+  /* v20: 지난번에 보던 탭(qn_last_tab_v1)으로 시작 — 저장값이 없거나 자동차면 기본 화면 그대로
+     v57: ⚙ → ‘앱 열 때 시작 화면’(qn_start_tab_v1)이 ‘마지막 쓴 탭’이 아니면 그 탭으로 시작 */
+  var startTabPref = loadStartTab();
   var lastTab = loadLastTab();
-  if (lastTab && lastTab !== 'car') showTab(lastTab);
+  var initTab = (startTabPref && startTabPref !== 'last') ? startTabPref : lastTab;
+  if (initTab && initTab !== 'car') showTab(initTab);
   refresh();
   if (state.tab === 'car') nearEnter('car');   /* v48: 첫 화면 ‘내 근처 가볼 만한 곳’ */
   else if (state.tab === 'walk') nearEnter('walk');
