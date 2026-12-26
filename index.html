@@ -967,11 +967,15 @@ html[data-theme="dark"] .pickmap-close-bottom:active{ background:#CBD5E1; }
 html[data-theme="dark"] .gas-badge.gb-etc{ background:#334155; color:#E2E8F0; }
 .near-place.gas-card{ gap:10px; min-height:70px; padding:11px 14px 11px 11px; }
 .gas-rank{ flex:none; width:30px; height:30px; border-radius:999px; display:grid; place-items:center; background:var(--field); color:var(--sub); font-size:13px; font-weight:800; letter-spacing:-.02em; line-height:1; }
-.gas-rank.is-top{ width:auto; padding:0 9px; background:#EA580C; color:#FFFFFF; font-size:12.5px; }
+/* v63: 1위도 다른 순위와 같은 동그란 숫자(왼쪽 줄 맞춤) · 최저가만 은은한 주황 테두리·색 강조 */
+.gas-rank.is-lowest{ background:#FFF1E6; color:#C2410C; box-shadow:inset 0 0 0 1.5px #FDBA74; }
 .gas-card .np-name{ font-size:16px; }
 .gas-card .np-meta{ font-size:13px; }
+.gas-right{ flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
 .gas-price{ flex:none; display:inline-flex; align-items:baseline; font-size:21px; font-weight:900; letter-spacing:-.03em; line-height:1; color:var(--text); white-space:nowrap; font-variant-numeric:tabular-nums; }
 .gas-price .gas-won{ margin-left:1px; font-size:13.5px; font-weight:800; }
+/* v63: 슬림 주황 ‘최저가’ 알약 — 가격 바로 아래 오른쪽 정렬 */
+.gas-lowest{ display:inline-flex; align-items:center; justify-content:center; height:18px; padding:0 8px; border-radius:999px; background:#EA580C; color:#FFFFFF; font-size:11px; font-weight:800; letter-spacing:-.02em; line-height:1; white-space:nowrap; }
 .gas-card.is-first .gas-price{ color:#C2410C; }
 .gas-foot{ margin:2px 4px 0; font-size:11.5px; font-weight:600; letter-spacing:-.01em; color:var(--muted); }
 .gas-foot[hidden]{ display:none !important; }
@@ -1249,7 +1253,7 @@ html[data-theme="dark"] .gas-badge.gb-etc{ background:#334155; color:#E2E8F0; }
 .stop-note{ margin:0; padding:2px 2px 1px; font-size:14.5px; font-weight:600; color:var(--sub); line-height:1.45; word-break:keep-all; }
 .stop-note.is-err{ color:var(--warn); }
 
-/* ---------- v36: 주변 지하철역 · 서울 실시간 열차 도착 (1초 카운트다운 · v38: 60초 자동 싱크) ---------- */
+/* ---------- v36: 주변 지하철역 · 서울 실시간 열차 도착 (1초 카운트다운 · v63: 30초 자동 싱크) ---------- */
 .sub-live{ display:flex; flex-direction:column; gap:8px; }
 .sub-live[hidden]{ display:none !important; }
 .sub-head .live-cap{ display:flex; align-items:center; gap:5px; }
@@ -1714,6 +1718,7 @@ html[data-theme="dark"] .gas-sort{ background:#2A1B10; border-color:#9A4A12; }
 html[data-theme="dark"] .gas-sort-btn{ color:#FDBA74; }
 html[data-theme="dark"] .gas-sort-btn.is-on, html[data-theme="dark"] .gas-sort-btn[aria-pressed="true"]{ background:#EA580C; color:#FFFFFF; box-shadow:0 1px 4px rgba(0,0,0,.55); }
 html[data-theme="dark"] .gas-card.is-first .gas-price{ color:#FB923C; }
+html[data-theme="dark"] .gas-rank.is-lowest{ background:#3A2415; color:#FDBA74; box-shadow:inset 0 0 0 1.5px #9A4A12; }
 html[data-theme="dark"] .tour-badge.is-ongoing{ background:#3A2A16; color:#FDBA74; }
 html[data-theme="dark"] .tour-badge.is-soon{ background:#172033; color:#93C5FD; }
 html[data-theme="dark"] .sub-row.is-soon{ background:#3B1A1A; }
@@ -2215,6 +2220,8 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     <p class="pickmap-desc">다음부터 자동으로 열려요 · + 자주 가는 장소 줄 오른쪽 끝 ⚙ 내비·설정 버튼에서 언제든 변경할 수 있어요</p>
     <div id="pickmap-opts" class="pickmap-opts"></div>
     <button id="pickmap-close" class="install-close pickmap-close" type="button">닫기</button>
+    <!-- v63: ‘📤 친구에게 공유하기’ — 설정 모달 맨 아래에서 ‘닫기’ 바로 아래로 이동 (공유 · 사용법 · 의견 3버튼이 한 묶음) -->
+    <button id="pickmap-share" class="pickmap-extra pickmap-share" type="button" hidden>📤 친구에게 공유하기</button>
     <!-- v57: ⚙ 설정 모드에서만 보이는 ‘❓ 사용법 보기’ · ‘💬 의견·오류 보내기’ (카카오 오픈채팅) -->
     <button id="pickmap-guide" class="pickmap-extra pickmap-guide" type="button" hidden>❓ 사용법 보기</button>
     <a id="pickmap-feedback" class="pickmap-extra pickmap-feedback" href="https://open.kakao.com/o/slctq52i" target="_blank" rel="noopener noreferrer" hidden>💬 의견·오류 보내기</a>
@@ -2253,7 +2260,6 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
         <button class="fs-btn" type="button" data-cargas="K015" aria-pressed="false">LPG</button>
       </div>
     </div>
-    <button id="pickmap-share" class="pickmap-extra pickmap-share" type="button" hidden>📤 친구에게 공유하기</button>
     <div id="pickmap-reset-wrap" class="pickmap-reset-wrap" hidden>
       <button id="pickmap-reset" class="pickmap-reset" type="button">지도 선택 초기화</button>
       <div id="pickmap-reset-confirm" class="pickmap-reset-confirm" hidden>
@@ -2268,7 +2274,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     <a id="pickmap-google" class="pickmap-google" href="https://www.google.com/maps/" target="_blank" rel="noopener" hidden><span aria-hidden="true">🌍</span> 해외 길찾기 · 구글맵 열기 ↗</a>
     <!-- v62: ⚙ 설정 모달 맨 아래 동그라미 ✕ 닫기 버튼 (버전 표시 바로 위 · 44×44 · 설정 모드에서만 표시) -->
     <button id="pickmap-close-bottom" class="pickmap-close-bottom" type="button" aria-label="설정 닫기" hidden>✕</button>
-    <p id="pickmap-version" class="pickmap-version" hidden>모두의 이동 v62</p>
+    <p id="pickmap-version" class="pickmap-version" hidden>모두의 이동 v63</p>
   </div>
 </div>
 <!-- v59: 경유지가 있을 때 티맵 · 카카오맵 대중교통을 고르면 — 경유지 연동을 지원하지 않아 다른 앱으로 열지 묻는 짧은 시트 -->
@@ -6150,9 +6156,9 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     renderBusLive();
   }
   /* v30: 실시간 버스 — 1초 카운트다운(프론트 계산 · 추가 API 호출 0회) + 서버 싱크
-     v38: 서버 자동 재동기화 30초 → 60초(무료 일일 한도 보호 · 화면의 1초 카운트다운은 그대로) */
-  var BUS_SYNC_MS = 60000;
-  var BUS_FRESH_MS = 55000;   // v38: 60초 싱크에 맞춘 ‘방금 받은 값’ 유효 시간(불필요한 재조회 방지)
+     v38: 자동 재동기화 30초 → 60초(무료 일일 한도 보호) · v63: 다시 30초(Worker 캐시 25초 · 화면의 1초 카운트다운은 그대로) */
+  var BUS_SYNC_MS = 30000;   /* v63: 60초 → 30초 실시간 버스 자동 갱신 */
+  var BUS_FRESH_MS = 25000;   // v63: 30초 싱크에 맞춘 ‘방금 받은 값’ 유효 시간(Worker 25초 캐시 · 불필요한 재조회 방지)
   var BUS_SOON_SEC = 300;   // 5분 이하 강조(빨강)
   var busSync = { on: true, lastAt: 0 };
   /* v38: 경기도 버스도착(/gg-arrivals · 일 1,000건)이 한도 초과(429)·오류로 실패하면 TAGO /arrivals(일 10,000건)로 자동 폴백
@@ -6596,7 +6602,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     if (prev && !force && prev.status === 'loading') return Promise.resolve(prev);
     var seqNow = busLive.seq;
     var prevOff = busStopOff(stop);   /* v47: ‘운행 중만’ — 응답 전 운행 종료 상태(목록 표시 변화 판단용) */
-    /* v30: silent = 자동 싱크(v38: 60초). 받아 둔 도착 정보를 그대로 보여 주며 조용히 새 값으로 바꿔 끼웁니다(‘불러오는 중’ 깜빡임 없음). 실패하면 기존 값 유지 */
+    /* v30: silent = 자동 싱크(v63: 30초). 받아 둔 도착 정보를 그대로 보여 주며 조용히 새 값으로 바꿔 끼웁니다(‘불러오는 중’ 깜빡임 없음). 실패하면 기존 값 유지 */
     var keep = !!(silent && prev && prev.status === 'ok');
     var a = keep ? prev : { status: 'loading', rows: [], at: 0, retried: !!isRetry };
     if (keep){ a.syncing = true; }
@@ -6738,7 +6744,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     else if (oldArr) txt.removeChild(oldArr);
     cacheBusCountdown();
   }
-  /* ---------- v30: 1초 카운트다운 + 서버 싱크(v38: 60초) ----------
+  /* ---------- v30: 1초 카운트다운 + 서버 싱크(v63: 30초) ----------
      · 서버 도착 예정(분/초)을 받아온 시각(a.at)을 기준으로 남은 초를 매초 다시 계산해 화면 글자만 바꿉니다(추가 API 호출 0회).
      · 60초 이상 ‘3분 21초’ · 1~59초 ‘45초’ · 0초 이하 ‘곧 도착’ — 도착 패널과 정류장 카드 요약 줄 모두 */
   function arrRemainSec(row, at){
@@ -6841,7 +6847,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     if (busLive.mode === 'nearby' && !busLive.expanded) return stops.slice(0, nearbyShownCount(stops));
     return stops;
   }
-  /* v38: 60초마다 보이는 카드의 도착 정보를 조용히 새로 받아 실제 남은 시간으로 재보정
+  /* v38: 보이는 카드의 도착 정보를 조용히 새로 받아 실제 남은 시간으로 재보정(v63: 30초마다)
      v39: 12곳 동시 호출 대신 3곳씩 140ms 간격으로 나눠 보냅니다 */
   function syncBusArrivals(){
     busSync.lastAt = Date.now();
@@ -6891,7 +6897,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     countdownSchedule();
   }
   document.addEventListener('visibilitychange', function(){
-    /* 화면·앱으로 돌아오면 동기화 주기(60초)가 지난 경우 즉시 한 번 맞추고 다시 매초 카운트 */
+    /* 화면·앱으로 돌아오면 동기화 주기(30초)가 지난 경우 즉시 한 번 맞추고 다시 매초 카운트 */
     if (document.visibilityState === 'visible'){ busSyncTick(); subSyncTick(); countdownSchedule(); resumeBusPrefetch(); }
     else countdownPause();
   });
@@ -7139,12 +7145,12 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
       activeBtn.addEventListener('click', function(e){ e.stopPropagation(); toggleBusActiveOnly(); });
       tools.appendChild(activeBtn);
     }
-    /* v30: 작고 은은한 자동 갱신 배지 — 평소 ● 실시간(v38: 60초마다 서버 싱크), 탭하면 일시정지 ↔ 재개 */
+    /* v30: 작고 은은한 자동 갱신 배지 — 평소 ● 실시간(v63: 30초마다 서버 싱크), 탭하면 일시정지 ↔ 재개 */
     var syncBtn = mkEl('button', 'live-sync' + (busSync.on ? '' : ' is-off'));
     syncBtn.type = 'button';
     syncBtn.setAttribute('aria-pressed', String(busSync.on));
     syncBtn.setAttribute('aria-label', busSync.on ? '실시간 자동 갱신 켜짐 · 누르면 일시정지' : '자동 갱신 일시정지 · 누르면 다시 시작');
-    syncBtn.title = busSync.on ? '60초마다 자동 갱신 · 누르면 일시정지' : '일시정지 · 누르면 다시 시작';
+    syncBtn.title = busSync.on ? '30초마다 자동 갱신 · 누르면 일시정지' : '일시정지 · 누르면 다시 시작';
     syncBtn.appendChild(mkEl('span', 'live-sync-dot'));
     syncBtn.appendChild(mkEl('span', 'live-sync-txt', busSync.on ? '실시간' : '일시정지'));
     syncBtn.addEventListener('click', function(e){ e.stopPropagation(); toggleBusSync(); });
@@ -7239,12 +7245,12 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
      · 카카오 로컬 SW8(지하철역) 카테고리 검색: 반경 3km → 없으면 5km · 거리순 → 가까운 최대 3곳
      · 같은 역명이 호선별로 따로 오면(수원역 1호선 / 수원역 수인분당선) 역명 기준 1개 카드로 병합 + 호선 배지 여러 개
      · 역 카드 탭 → Worker /subway?station={역명} (끝의 ‘역’ 자동 정규화 · 25초 캐시) → 상행·내선 / 하행·외선 묶음 최대 6편
-     · v30과 동일: 1초 프론트 카운트다운(추가 API 0회) + 열려 있을 때만 v38: 60초마다 조용히 재동기화 · aria-live=off
+     · v30과 동일: 1초 프론트 카운트다운(추가 API 0회) + 열려 있을 때만 조용히 재동기화(v63: 30초마다) · aria-live=off
      · v43: 실시간 도착 정보가 없는 역(에버라인 등 /subway 미지원 노선만 있는 역)은 기본 화면에 가장 가까운 1곳만
        보이고, 아래 [실시간 미지원 역 N곳 더 보기 ▾] 버튼으로 펼침 ↔ [접기 ▴]. 실시간 지원 역은 기존 그대로 모두 표시 */
   var subLiveEl = $('#sub-live');
-  var SUB_SYNC_MS = 60000;   /* v38: 30초 → 60초 (무료 한도 보호 · 1초 카운트다운은 그대로) */
-  var SUB_FRESH_MS = 55000;
+  var SUB_SYNC_MS = 30000;   /* v63: 60초 → 30초 (Worker /subway 25초 캐시 · 1초 카운트다운은 그대로) */
+  var SUB_FRESH_MS = 25000;
   var SUB_SOON_SEC = 60;
   var SUB_LINE_BY_CODE = {
     '1001': { label:'1호선', bg:'#0052A4', fg:'#fff' },
@@ -7603,7 +7609,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     if (prev && !force && prev.status === 'ok' && (Date.now() - prev.at) < SUB_FRESH_MS) return Promise.resolve(prev);
     if (prev && !force && prev.status === 'loading') return Promise.resolve(prev);
     var seqNow = subLive.seq;
-    /* silent = 자동 재동기화(v38: 60초). 받아 둔 도착 정보를 그대로 보여 주며 조용히 새 값으로 바꿔 끼웁니다(실패하면 기존 값 유지) */
+    /* silent = 자동 재동기화(v63: 30초). 받아 둔 도착 정보를 그대로 보여 주며 조용히 새 값으로 바꿔 끼웁니다(실패하면 기존 값 유지) */
     var keep = !!(silent && prev && prev.status === 'ok');
     var a = keep ? prev : { status:'loading', rows:[], at:0, syncing:false };
     if (keep) a.syncing = true;
@@ -7757,7 +7763,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     syncBtn.type = 'button';
     syncBtn.setAttribute('aria-pressed', String(subSync.on));
     syncBtn.setAttribute('aria-label', subSync.on ? '지하철 실시간 자동 갱신 켜짐 · 누르면 일시정지' : '지하철 자동 갱신 일시정지 · 누르면 다시 시작');
-    syncBtn.title = subSync.on ? '60초마다 자동 갱신 · 누르면 일시정지' : '일시정지 · 누르면 다시 시작';
+    syncBtn.title = subSync.on ? '30초마다 자동 갱신 · 누르면 일시정지' : '일시정지 · 누르면 다시 시작';
     syncBtn.appendChild(mkEl('span', 'live-sync-dot'));
     syncBtn.appendChild(mkEl('span', 'live-sync-txt', subSync.on ? '실시간' : '일시정지'));
     syncBtn.addEventListener('click', function(e){ e.stopPropagation(); toggleSubSync(); });
@@ -9694,7 +9700,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
   /* ---------- v56: 자동차 탭 ‘주유소’ — 오피넷 실시간 최저가(Worker /gas) ----------
      · 유종 칩: 휘발유(B027, 기본) | 경유(D047) | LPG(K015) — 선택값 localStorage qn_gas_prod_v1
      · Worker 가 WGS84→KATEC 변환·0.005°(~500m) 격자 60분 캐시 → 오피넷 하루 300콜 보호
-     · 카드: 순위 뱃지(1위 ‘최저가’) · 주유소명 · 상표명 · 가격(크게) · 거리 · 탭하면 기존 자동차 길안내
+     · 카드: 순위 숫자 원(최저가만 은은한 주황 테두리) · 주유소명 · 상표명 · 가격(크게) + 그 아래 슬림 주황 ‘최저가’ 알약(v63) · 거리 · 탭하면 기존 자동차 길안내
      · 빈 결과·오류·한도 초과(Worker ok:false) → ‘오피넷에서 최저가 보기 ↗’ 링크 폴백 */
   var GAS_PROD_KEY = 'qn_gas_prod_v1';
   var GAS_SORT_KEY = 'qn_gas_sort_v1';   /* v58: 주유소 정렬 — 'price'(가격순, 기본) | 'dist'(거리순) */
@@ -9821,7 +9827,7 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     b.type = 'button'; b.dataset.gasId = it.id;
     var dt = fmtDist(it.dist), priceTxt = gasWon(it.price) + '원';
     b.setAttribute('aria-label', (isLowest ? '최저가 ' : rank + '위 ') + it.name + ' · ' + it.brand + (dt ? ' · ' + dt : '') + ' · ' + priceTxt + ' · 길안내');
-    b.appendChild(mkEl('span', 'gas-rank' + (isLowest ? ' is-top' : ''), isLowest ? '최저가' : String(rank)));
+    b.appendChild(mkEl('span', 'gas-rank' + (isLowest ? ' is-lowest' : ''), String(rank)));
     var main = mkEl('span', 'np-main');
     main.appendChild(mkEl('span', 'np-name', it.name));
     /* v59: 상표명 앞 컬러 뱃지 알약(알뜰 주황 · SK 빨강 · GS 초록 · S-OIL 노랑 · 현대 파랑 · 자가 회색) */
@@ -9831,10 +9837,14 @@ html[data-theme="dark"] .intro-start{ background:var(--teal); color:#FFFFFF; }
     metaEl.appendChild(mkEl('span', 'gas-meta-txt', it.brand + (dt ? ' · ' + dt : '')));
     main.appendChild(metaEl);
     b.appendChild(main);
+    /* v63: 오른쪽 칸 — 가격 + 그 바로 아래 슬림 주황 ‘최저가’ 알약(최저가 주유소만) */
+    var right = mkEl('span', 'gas-right');
     var pr = mkEl('span', 'gas-price');
     pr.appendChild(document.createTextNode(gasWon(it.price)));
     pr.appendChild(mkEl('span', 'gas-won', '원'));
-    b.appendChild(pr);
+    right.appendChild(pr);
+    if (isLowest) right.appendChild(mkEl('span', 'gas-lowest', '최저가'));
+    b.appendChild(right);
     b.addEventListener('click', onClick);
     return b;
   }
