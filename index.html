@@ -168,7 +168,7 @@ input:focus, input:focus-visible{ outline:none; }
 .panel > .status{ order:5; }
 .panel > .cands{ order:6; }
 .panel > .chips, .panel > .seg{ order:7; }
-.panel > .tools, .panel > .nearby, .panel > .nearby-row{ order:8; }
+.panel > .tools, .panel > .nearby{ order:8; }
 .panel > .route-grid, .panel > .app-grid{ order:9; }
 .panel > .sec-label{ order:11; }
 .panel > .copy-hint{ order:12; }
@@ -176,11 +176,12 @@ input:focus, input:focus-visible{ outline:none; }
 .panel > .cand-bar{ order:6; }
 #panel-bus > .cand-bar{ order:4; }
 #panel-bus > .cands{ order:5; }
-#panel-bus > .nearby-row{ order:6; }
-#panel-bus > #bus-status{ order:7; }
-#panel-bus > .bus-live{ order:8; }
-#panel-bus > .sub-live{ order:9; }   /* v36: 주변 정류장(버스) 바로 아래 · 지도 앱 3버튼 위 */
-#panel-bus > .seg{ order:10; }
+#panel-bus > .card-row{ order:6; }   /* v55: 교통카드 4종 알약 한 줄 — ‘내 주변 정류장’ 풀폭 버튼 바로 위 */
+#panel-bus > .nearby{ order:7; }      /* v55: ‘내 주변 정류장’은 다시 풀폭(100%) 단독 버튼 */
+#panel-bus > #bus-status{ order:8; }
+#panel-bus > .bus-live{ order:9; }
+#panel-bus > .sub-live{ order:10; }   /* v36: 주변 정류장(버스) 바로 아래 · 지도 앱 3버튼 위 */
+#panel-bus > .seg{ order:11; }
 #panel-bus > .route-grid{ order:11; }
 #panel-bus > .sec-label{ order:12; }
 #panel-bus > .copy-hint{ order:13; }
@@ -190,7 +191,7 @@ input:focus, input:focus-visible{ outline:none; }
 #panel-bus > .seg .seg-btn{ min-height:42px; }
 /* v24: ‘정류장·도착지 정류장 검색’ 라벨이 360~390px에서도 한 줄에 들어오도록 크기·자간 조정 */
 #panel-bus > .seg .seg-btn{ font-size:clamp(12.5px, 3.5vw, 15.5px); letter-spacing:-.03em; padding:0 2px; }
-#panel-bus > .nearby-row{ min-height:44px; }
+#panel-bus > .nearby{ min-height:44px; }
 #panel-bus > .bus-live{ gap:5px; }
 #panel-bus > .route-grid .app{ min-height:72px; padding:6px 4px 5px; gap:4px; }
 #panel-bus > .route-grid .badge{ width:28px; height:28px; border-radius:9px; }
@@ -838,45 +839,32 @@ input:focus, input:focus-visible{ outline:none; }
 .nearby .ic{ width:20px; height:20px; color:var(--teal); }
 .nearby:active{ transform:scale(.98); background-color:#ECF0F4; }
 .nearby:disabled{ opacity:.65; cursor:default; }
-/* ---------- v54: ‘내 주변 정류장’ 줄 — 왼쪽 내 주변 정류장 + 오른쪽 티머니·이즐 3D 카드 알약(서로 독립 버튼 · 행 높이 44px 유지) ---------- */
-.nearby-row{
-  display:flex; align-items:center; gap:6px; min-width:0;
-  min-height:44px; padding:0 4px 0 0; border-radius:999px; background:var(--card);
-}
-.nearby-row .nearby{
-  flex:1 1 auto; min-width:0; width:auto; min-height:44px; padding:0 4px 0 12px;
-  justify-content:flex-start; gap:7px; border-radius:999px; background:transparent;
-  white-space:nowrap; text-align:left;
-}
-.nearby-row .nearby:active{ transform:none; background-color:rgba(17,24,39,.04); }
-.nearby-label{ display:inline-flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis; }
-.nearby-label .nl-short{ display:none; }
+/* ---------- v55: 교통카드 4종 알약 한 줄 — 티머니 · 이즐 · 기후동행 · K-패스 (‘내 주변 정류장’ 풀폭 버튼 바로 위) ----------
+   흰 둥근 알약(1px var(--line) 테두리 + 옅은 그림자) · 3D 카드 웹피(card-*.webp) + 이름 한 줄. 390/360px가로 배치, 320px대는 카드 위·이름 아래 4칸 타일. */
+.card-row{ display:flex; align-items:stretch; justify-content:space-between; gap:6px; min-width:0; }
 .card-pill{
-  flex:none; display:inline-flex; align-items:center; gap:4px; height:32px; padding:0 10px 0 5px;
-  border-radius:999px; border:1px solid var(--line); background:#FFFFFF; box-shadow:0 1px 3px rgba(17,24,39,.10);
-  color:var(--text); text-decoration:none; font-size:14px; font-weight:800; letter-spacing:-.02em; line-height:1;
+  flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:4px; min-width:0;
+  height:38px; padding:0 6px 0 4px; border-radius:999px;
+  border:1px solid var(--line); background:#FFFFFF; box-shadow:0 1px 3px rgba(17,24,39,.10);
+  color:var(--text); text-decoration:none; font-size:13px; font-weight:800; letter-spacing:-.03em; line-height:1;
   white-space:nowrap; cursor:pointer; -webkit-tap-highlight-color:transparent;
   transition:transform .06s ease, background-color .12s ease;
 }
-.card-pill .card-pill-ic{ display:block; flex:none; width:27px; height:27px; object-fit:contain; }
-.card-pill span{ display:block; }
+.card-pill .card-pill-ic{ display:block; flex:none; width:25px; height:25px; object-fit:contain; }
+.card-pill span{ display:block; flex:none; }
 .card-pill:active{ transform:scale(.97); background:#F9FAFB; }
-.nearby-row .nearby:focus-visible, .card-pill:focus-visible{ outline:2px solid var(--teal); outline-offset:-2px; }
-/* v54: 360px대(≤389px) — 알약·라벨 살짝 축소해 한 줄 유지 */
+.nearby:focus-visible, .card-pill:focus-visible{ outline:2px solid var(--teal); outline-offset:-2px; }
+/* v55: 360px대(≤389px) — 카드 22px·글자 12px로 살짝 줄여 4개 한 줄 유지 */
 @media (max-width:389px){
-  .nearby-row{ gap:5px; }
-  .nearby-row .nearby{ padding-left:11px; gap:6px; }
-  .card-pill{ gap:3px; padding:0 9px 0 4px; font-size:13.5px; }
-  .card-pill .card-pill-ic{ width:26px; height:26px; }
+  .card-row{ gap:5px; }
+  .card-pill{ gap:3px; padding:0 5px 0 3px; font-size:12px; }
+  .card-pill .card-pill-ic{ width:22px; height:22px; }
 }
-/* v54: 320px대(≤359px) — 문구를 ‘주변 정류장’으로 축소 + 알약 패딩 미세 조정 */
+/* v55: 320px대(≤359px) — 균등 4칸, 카드 위·이름 아래 타일(글자 12px 유지) */
 @media (max-width:359px){
-  .nearby-row{ gap:4px; padding-right:3px; }
-  .nearby-row .nearby{ padding-left:10px; gap:5px; font-size:15.5px; }
-  .nearby-label .nl-long{ display:none; }
-  .nearby-label .nl-short{ display:inline; }
-  .card-pill{ height:30px; gap:3px; padding:0 8px 0 4px; font-size:13px; }
-  .card-pill .card-pill-ic{ width:24px; height:24px; }
+  .card-row{ gap:4px; }
+  .card-pill{ flex:1 1 0; flex-direction:column; gap:2px; height:56px; padding:0 2px; border-radius:18px; font-size:12px; letter-spacing:-.04em; }
+  .card-pill .card-pill-ic{ width:26px; height:26px; }
 }
 
 /* ---------- v11 실시간 정류장 · 도착 ---------- */
@@ -1612,12 +1600,14 @@ body.share-fs-lock{ overflow:hidden !important; }
         <button id="bus-mode-route" class="seg-btn is-on" type="button" aria-pressed="true">대중교통 길찾기</button>
         <button id="bus-mode-stop" class="seg-btn" type="button" aria-pressed="false">정류장·도착지 정류장 검색</button>
       </div>
-      <!-- v54: ‘내 주변 정류장’ 줄 — 왼쪽 내 주변 정류장 버튼 + 오른쪽 티머니·이즐 3D 카드 알약 2개(서로 완전히 독립된 버튼, 중첩 금지) -->
-      <div class="nearby-row">
-        <button id="btn-nearby" class="nearby" type="button"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span class="nearby-label"><span class="nl-long">내 주변 정류장</span><span class="nl-short">주변 정류장</span></span></button>
-        <a id="card-tmoney" class="card-pill" data-card-app="tmoney" href="#" aria-label="티머니 앱 열기"><img class="card-pill-ic" src="card-tmoney.webp" width="27" height="27" alt="" aria-hidden="true"><span>티머니</span></a>
-        <a id="card-ezl" class="card-pill" data-card-app="ezl" href="#" aria-label="이즐 앱 열기"><img class="card-pill-ic" src="card-ezl.webp" width="27" height="27" alt="" aria-hidden="true"><span>이즐</span></a>
+      <!-- v55: 교통카드 4종 알약 한 줄(티머니 · 이즐 · 기후동행 · K-패스) — ‘내 주변 정류장’ 풀폭 버튼 바로 위 -->
+      <div class="card-row" role="group" aria-label="교통카드 앱 바로 열기">
+        <a id="card-tmoney" class="card-pill" data-card-app="tmoney" href="#" aria-label="티머니 앱 열기"><img class="card-pill-ic" src="card-tmoney.webp" width="25" height="25" alt="" aria-hidden="true"><span>티머니</span></a>
+        <a id="card-ezl" class="card-pill" data-card-app="ezl" href="#" aria-label="이즐 앱 열기"><img class="card-pill-ic" src="card-ezl.webp" width="25" height="25" alt="" aria-hidden="true"><span>이즐</span></a>
+        <a id="card-climate" class="card-pill" data-card-app="climate" href="#" aria-label="기후동행카드 앱 열기"><img class="card-pill-ic" src="card-climate.webp" width="25" height="25" alt="" aria-hidden="true"><span>기후동행</span></a>
+        <a id="card-kpass" class="card-pill" data-card-app="kpass" href="#" aria-label="K-패스 앱·홈페이지 열기"><img class="card-pill-ic" src="card-kpass.webp" width="25" height="25" alt="" aria-hidden="true"><span>K-패스</span></a>
       </div>
+      <button id="btn-nearby" class="nearby" type="button"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span class="nearby-label">내 주변 정류장</span></button>
       <p id="bus-status" class="status is-empty" aria-live="polite"></p>
       <div id="bus-live" class="bus-live" hidden aria-live="polite"></div>
       <div id="sub-live" class="sub-live" hidden aria-live="off"></div>
@@ -6664,7 +6654,7 @@ body.share-fs-lock{ overflow:hidden !important; }
     busy.nearby = true;
     nearbyBtn.disabled = true;
     var nearLabelEl = nearbyBtn.querySelector('.nearby-label');
-    var old = nearLabelEl.innerHTML;   /* v54: 긴/짧은 문구 span(내 주변 정류장 ↔ 주변 정류장)을 그대로 되돌리기 위해 innerHTML 보관 */
+    var old = nearLabelEl.innerHTML;   /* v55: 라벨 span(내 주변 정류장)을 그대로 되돌리기 위해 innerHTML 보관 */
     nearLabelEl.textContent = '위치 확인 중…';
     getGeo().then(function(c){
       state.busMode = 'stop';
@@ -6826,23 +6816,41 @@ body.share-fs-lock{ overflow:hidden !important; }
     transitAppEls[k].href = info.href || info.intent || appIntent(info.pkg, info.scheme);
   });
 
-  /* ---------- v54: 티머니·이즐 3D 카드 알약 버튼 (대중교통 탭 상단 ‘내 주변 정류장’ 줄 오른쪽) ----------
+  /* ---------- v55: 교통카드 4종 알약 버튼 (대중교통 탭 상단 · ‘내 주변 정류장’ 풀폭 버튼 바로 위 한 줄) ----------
      공식 Google Play 앱의 AndroidManifest.xml VIEW+DEFAULT+BROWSABLE · exported=true 필터에서 확인한 scheme만 넣습니다(추측 0).
-       · 모바일티머니 com.lgt.tmoney (APKPure 8010G · versionCode 8010) MainActivity exported=true:
+       · 티머니  모바일티머니 com.lgt.tmoney (APKPure 8010G · versionCode 8010) MainActivity exported=true:
            scheme-only `tmoney` (함께: externaltm · tmoneyfido · tmoneytouchusim · tmoneytouchpay · apptoapptmoney://auth)
            구 티머니페이 com.tmoney.tmpay는 2024-01-03 Google Play에서 내려졌고 모바일티머니로 통합(Play 404 확인)
-       · 모바일이즐(구 캐시비) com.ebcard.cashbee3 (APKPure 4.0.5 · versionCode 879) MainActivity exported=true:
+       · 이즐    모바일이즐(구 캐시비) com.ebcard.cashbee3 (APKPure 4.0.5 · versionCode 879) MainActivity exported=true:
            scheme-only `cashbee` (함께: App Link https://intgapp.myezlapp.com · https://myintgapp.onelink.me)
            구 캐시비 com.ebcard.cashbee·com.locamobility.ezl은 Google Play에 없음(404 확인)
+       · 기후동행  서울 모바일 기후동행카드 발급·충전은 모바일티머니 앱 안에서 합니다 → 티머니와 같은 com.lgt.tmoney · scheme `tmoney`
+       · K-패스   공식 Google Play `kr.or.kotsa.watc` — 지금 이름 ‘모두의카드’(구 K-패스·알뜰교통카드, 개발자 한국교통안전공단 · 100만+ 다운로드 · 2026-12-21 업데이트).
+           APKPure 최신 APK 5.0.10(versionCode 77 · 8,679,997B · 2026-12-22) AndroidManifest.xml 디코드:
+             intent-filter 9개 중 VIEW+BROWSABLE(딥링크 scheme·host) 데이터 0개 — MAIN+LAUNCHER만 있는 MainActivity exported=true.
+             앱 본체는 https://korea-pass.kr/m/v4/… 를 WebView로 감싼 구조(classes.dex에 korea-pass.kr/m/v4/main/index.html 등).
+           Chrome은 intent:// 에 CATEGORY_BROWSABLE을 자동으로 붙이고 component를 지우므로(Chromium ExternalNavigationHandler
+           .sanitizeQueryIntentActivitiesIntent) BROWSABLE 필터가 없는 앱은 intent로 열리지 않고 폴백으로 갑니다.
+           그래서 MAIN+LAUNCHER 패키지 intent를 걸고, 미해결 시 S.browser_fallback_url = 공식 사이트 https://korea-pass.kr/ (모두의카드 홈페이지)로 폴백합니다.
      host가 없는 scheme-only 앱 → 실기기에서 확인된 카카오 T와 같은 appIntent(scheme;package) 형식.
      앱이 설치돼 있으면 바로 열리고, 미설치 시에만 S.browser_fallback_url → Google Play 스토어로 폴백합니다. */
+  var KOREA_PASS_WEB = 'https://korea-pass.kr/';
   var CARD_APPS = {
-    tmoney: { pkg: 'com.lgt.tmoney', scheme: 'tmoney' },
-    ezl: { pkg: 'com.ebcard.cashbee3', scheme: 'cashbee' }
+    tmoney:  { pkg: 'com.lgt.tmoney', scheme: 'tmoney' },
+    ezl:     { pkg: 'com.ebcard.cashbee3', scheme: 'cashbee' },
+    climate: { pkg: 'com.lgt.tmoney', scheme: 'tmoney' },                                   /* 기후동행 = 모바일티머니 앱 안에서 발급·충전 */
+    kpass:   { pkg: 'kr.or.kotsa.watc', launch: true, web: KOREA_PASS_WEB }              /* 모두의카드(K-패스 앱) — BROWSABLE 스킴 없음 → 런처 intent + 공식 웹 폴백 */
   };
   $$('[data-card-app]').forEach(function(a){
     var info = CARD_APPS[a.dataset.cardApp];
-    if (info) a.href = appIntent(info.pkg, info.scheme);
+    if (!info) return;
+    if (info.launch){
+      /* v55 K-패스: 딥링크 scheme이 없는 앱용 런처 intent(MAIN+LAUNCHER · package) — 실패하면 공식 웹(korea-pass.kr)으로 폴백 */
+      a.href = 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;' +
+               'package=' + info.pkg + ';S.browser_fallback_url=' + enc(info.web) + ';end';
+      return;
+    }
+    a.href = appIntent(info.pkg, info.scheme);
   });
 
   /* ---------- 🎫 예매·호출 앱: 누르면 목적지 검색어 자동 복사 + 토스트 ---------- */
