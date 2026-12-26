@@ -260,28 +260,30 @@ html[data-theme="dark"] .stop-search-bar.is-on{ background:#172033; color:#93C5F
 
 /* ---------- 내 위치 확인 (연회색 알약 · 오른쪽 은은한 회색 ↻) ---------- */
 .myloc{ position:relative; display:flex; flex-direction:column; gap:4px; }   /* v33: position:relative — 중앙 ⇅ 플로팅 버튼의 기준 */
+/* v60: 출발지 바를 도착지 검색 바(.search-form: 높이 56 · 패딩 4px 4px 4px 16px · 둥근 999px)와 똑같은 상자로 — 바 높이·좌우 여백·핀/입력칸 시작 위치를 1px까지 일치 */
 .myloc-bar{
-  display:flex; align-items:center; gap:6px; min-height:52px; padding:0 6px 0 0;
-  border:0; border-radius:999px; background:var(--field); box-shadow:none;
+  display:flex; align-items:center; gap:6px; height:56px; min-height:56px; padding:4px 4px 4px 16px;
+  border:0; border-radius:999px; background:var(--field); box-shadow:none; box-sizing:border-box;
 }
-.myloc-ic{ flex:none; width:24px; height:24px; margin-left:14px; color:var(--text); display:grid; place-items:center; }
+.myloc-ic{ flex:none; width:24px; height:24px; margin-left:0; color:var(--text); display:grid; place-items:center; }
 .myloc-ic .ic{ width:22px; height:22px; }
 .myloc-ic[hidden]{ display:none !important; }
 /* v32: 커스텀 출발지 배지(출발) */
 .myloc-badge{
-  flex:none; display:inline-flex; align-items:center; justify-content:center; margin-left:14px;
+  flex:none; display:inline-flex; align-items:center; justify-content:center; margin-left:0;
   height:22px; padding:0 7px; border-radius:999px;
   background:var(--teal-soft); color:var(--accent-text);
   font-size:13px; font-weight:800; letter-spacing:-.02em; line-height:1;
 }
 .myloc-badge[hidden]{ display:none !important; }
-/* v32: 출발지 입력(평소 GPS 주소 자동 채움 · 지우면 placeholder) — v31 사각 아웃라인 제거 규칙 유지 */
+/* v32: 출발지 입력(평소 GPS 주소 자동 채움 · 지우면 placeholder) — v31 사각 아웃라인 제거 규칙 유지
+   v60: 도착지 입력(.field: 높이 46 · 18px/600 · 자간 -.01em · 패딩 0 2px · placeholder 16px/500)와 글자 크기·굵기·세로 정렬을 100% 같게 통일 */
 .myloc-input{
   flex:1 1 auto; min-width:0; height:46px; border:0; background:transparent; color:var(--text);
-  padding:0 2px 0 1px; font-family:inherit; font-size:16px; font-weight:700; letter-spacing:-.025em; outline:none;
+  padding:0 2px; font-family:inherit; font-size:18px; font-weight:600; letter-spacing:-.01em; outline:none;
 }
 .myloc-input:focus, .myloc-input:focus-visible{ outline:none; box-shadow:none; }
-.myloc-input::placeholder{ color:var(--muted); font-weight:600; font-size:15px; letter-spacing:-.02em; }
+.myloc-input::placeholder{ color:var(--muted); font-weight:500; font-size:16px; letter-spacing:normal; }
 .myloc-input::-webkit-search-cancel-button{ -webkit-appearance:none; appearance:none; }
 .myloc-clear{
   flex:none; width:26px; height:26px; margin-left:-4px; border-radius:50%; border:0; padding:0;
@@ -290,8 +292,10 @@ html[data-theme="dark"] .stop-search-bar.is-on{ background:#172033; color:#93C5F
 .myloc-clear[hidden]{ display:none !important; }
 .myloc-clear .ic{ width:15px; height:15px; }
 .myloc-clear:active{ background:rgba(17,24,39,.06); }
+/* v60: ↻ 자리 — 왼쪽 여백(JS syncWpAddWidth가 음성 버튼 폭 − 40px을 margin-left로 넣음)을 벌려 ↻를 ‘경유지/추가’ 바로 왼쪽(6px)에 두고,
+   도착지 바의 ‘음성’ 버튼과 오른쪽 끝을 같게 → 출발지·도착지 입력칸 좌우 길이가 동일. 40px 원형 아이콘 그대로 */
 .myloc-go{
-  margin-left:auto; flex:none; width:40px; height:40px; border-radius:50%; border:0; padding:0;
+  flex:none; width:40px; height:40px; border-radius:50%; border:0; padding:0;
   background:transparent; color:var(--muted); display:grid; place-items:center; cursor:pointer;
   transition:transform .06s ease, background .15s ease;
 }
@@ -300,10 +304,10 @@ html[data-theme="dark"] .stop-search-bar.is-on{ background:#172033; color:#93C5F
 .myloc-go:disabled{ opacity:.6; cursor:default; }
 .myloc-go.is-busy .ic{ animation:qnspin .9s linear infinite; }
 /* v33: ⇅ 중앙 플로팅 스왑 버튼 — 출발지·도착지 두 알약 사이 가로 정중앙에 살짝 걸치는 34px 원형(플래그십 지도 앱 스타일)
-   · 기준: .myloc(position:relative) — 알약 바닥(52px) + 틈 12px의 절반(6px) = top 58px, left 50%
+   · 기준: .myloc(position:relative) — v60 알약 바닥(56px) + 틈 12px의 절반(6px) = top 62px, left 50%
    · z-index 10: 두 알약 위에 뜨되 자동완성 드롭다운(.ac-drop, z-index 30) 아래에 깔려 열리면 가려집니다 */
 .myloc-swap{
-  position:absolute; left:50%; top:58px; z-index:10; margin:0;
+  position:absolute; left:50%; top:62px; z-index:10; margin:0;
   transform:translate(-50%, -50%);
   width:34px; height:34px; padding:0; border-radius:50%; border:1px solid #E5E7EB;
   background:#FFFFFF; color:#374151; box-shadow:0 2px 6px rgba(17,24,39,.08);
@@ -404,23 +408,24 @@ html[data-theme="dark"] .stop-search-bar.is-on{ background:#172033; color:#93C5F
   .fav-gear{ padding:0 8px; font-size:12px; gap:2px; }
   .fav-gear .fav-gear-ic{ font-size:14px; }
 }
-/* v59: ‘+ 경유지’ — ‘+ 자주 가는 장소’ 알약 바로 오른쪽 옆의 연한 파란 알약(높이 32px 그대로 · ⚙ 내비·설정은 오른쪽 끝 고정) */
+/* v60: ‘경유지 / 추가’ — 출발지 바 오른쪽 끝. 아래 ‘검색’(.go) 버튼과 100% 같은 도안
+   (진한 파랑 #2563EB · 흰 글씨 800 · 테두리 0 · 둥근 999px · 높이 46px · 활성 시 같은 #1D4ED8/scale)
+   · 너비는 JS(syncWpAddWidth)가 ‘검색’ 버튼 폭과 픽셀 단위로 맞춤(기본 71px) · 텍스트만 2줄(경유지 / 추가 · 가운데 정렬 · 12px · line-height 1.08 · padding 0) */
 .wp-add{
-  flex:none; display:inline-flex; align-items:center; justify-content:center; gap:2px; height:32px; padding:0 10px;
-  border-radius:999px; border:1px solid #DBEAFE; background:#EFF6FF; color:#2563EB;
-  font-family:inherit; font-size:13px; font-weight:800; letter-spacing:-.02em; line-height:1; white-space:nowrap; cursor:pointer;
-  transition:background .12s ease, transform .06s ease;
+  flex:none; width:71px; height:46px; padding:0; border:0; border-radius:999px;
+  background:var(--teal); color:#fff;
+  display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
+  font-family:inherit; font-size:12px; font-weight:800; letter-spacing:-.01em; line-height:1.08; text-align:center;
+  white-space:nowrap; cursor:pointer; box-shadow:none; box-sizing:border-box;
+  transition:transform .06s ease, background-color .15s ease;
 }
-.wp-add .wp-add-plus{ font-size:17px; font-weight:800; line-height:1; }
-.wp-add:active{ background:#DBEAFE; transform:scale(.97); }
+.wp-add > span{ display:block; }
+.wp-add:active{ transform:scale(.97); background-color:#1D4ED8; }
 .wp-add:disabled, .wp-add.is-max{ opacity:.42; cursor:default; transform:none; }
-html[data-theme="dark"] .wp-add{ background:#172554; border-color:#1E40AF; color:#93C5FD; }
 @media (max-width:359px){
   .fav-row{ gap:5px; }
   .fav-row .fav-add{ padding:0 8px; font-size:12px; gap:1px; }
   .fav-row .fav-add .fav-add-plus{ font-size:15px; }
-  .wp-add{ padding:0 8px; font-size:12px; gap:1px; }
-  .wp-add .wp-add-plus{ font-size:15px; }
 }
 /* v59: 경유지 펼침 줄 (최대 5곳) — 출발지와 도착지 사이 · 왼쪽 초록 원형 번호 + 카카오 자동완성 입력 + 오른쪽 ↑ ↓ × 원형 버튼 3개 */
 .sheet > .wp-box{ order:1; display:flex; flex-direction:column; gap:6px; min-width:0; }
@@ -710,6 +715,14 @@ html[data-theme="dark"] .wp-btn{ background:#1F2631; border-color:#2E3644; }
 .ac-name{ font-size:17px; font-weight:700; letter-spacing:-.02em; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ac-sub{ font-size:15px; font-weight:600; color:var(--sub); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ac-dist{ flex:none; font-size:15px; font-weight:700; color:var(--teal-deep); letter-spacing:-.01em; white-space:nowrap; }
+/* v60: 자동완성 우선 배치 뱃지 — ★ 자주 가는 장소(qn_place_favs_v1) · ↺ 자주 간 곳(qn_place_hits_v1 · 선택 횟수) */
+.ac-name-row{ display:flex; align-items:center; gap:6px; min-width:0; }
+.ac-name-row .ac-name{ flex:0 1 auto; min-width:0; }
+.ac-tag{ flex:none; display:inline-flex; align-items:center; justify-content:center; height:20px; padding:0 6px; border-radius:999px; font-size:12px; font-weight:800; letter-spacing:-.01em; line-height:1; white-space:nowrap; }
+.ac-tag-fav{ background:#FEF3C7; color:#B45309; }
+.ac-tag-hit{ background:#EFF6FF; color:#2563EB; }
+html[data-theme="dark"] .ac-tag-fav{ background:#3A2E12; color:#FCD34D; }
+html[data-theme="dark"] .ac-tag-hit{ background:#172033; color:#93C5FD; }
 
 /* ---------- 앱 타일 버튼 (연회색 평면 타일 + 브랜드 컬러 배지) ---------- */
 .app-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
@@ -1813,8 +1826,6 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     <!-- v48: ‘+ 자주 가는 장소’ 버튼을 저장 칩 줄 왼쪽으로 옮김 — [+ 자주 가는 장소] [칩…] [⚙] (칩 0개일 때도 + 버튼 왼쪽 · ⚙만 오른쪽 끝) -->
     <div id="fav-row" class="fav-row">
       <button id="fav-add" class="fav-add" type="button" aria-haspopup="dialog" aria-controls="fav-modal" aria-label="자주 가는 장소 추가"><span class="fav-add-plus" aria-hidden="true">+</span><span class="fav-add-txt">자주 가는 장소</span></button>
-      <!-- v59: ‘+ 경유지’ — ‘+ 자주 가는 장소’ 바로 오른쪽 옆 연한 파란 알약(최대 5곳 · 공유이동 탭에서는 숨김) -->
-      <button id="wp-add" class="wp-add" type="button" aria-controls="wp-box" aria-expanded="false" aria-label="경유지 추가"><span class="wp-add-plus" aria-hidden="true">+</span><span class="wp-add-txt">경유지</span></button>
       <div id="fav-bar" class="fav-bar" role="group" aria-label="1탭 자주 가는 장소"></div>
       <!-- v47: 아주 작은 설정 버튼 1개 — ‘바로 열기’ 칩 바 대신 여기서 기본 지도 앱을 언제든 변경 -->
       <button id="mapset-btn" class="fav-gear" type="button" aria-haspopup="dialog" aria-controls="pickmap-modal" aria-label="내비·설정 — 기본 지도 앱 · 사용법 · 의견 보내기" title="내비·설정"><span class="fav-gear-ic" aria-hidden="true">⚙</span><span class="fav-gear-txt">내비·설정</span></button>
@@ -1846,6 +1857,8 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
         <button id="btn-myloc-refresh" class="myloc-go" type="button" aria-label="내 위치 새로고침" title="새로고침">
           <svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>
         </button>
+        <!-- v60: ‘경유지 / 추가’ — 출발지 바 오른쪽 끝 · 아래 ‘검색’(.go) 버튼과 같은 도안·크기(너비는 JS가 검색 폭에 맞춤) · 최대 5곳 · 공유이동 탭에서는 검색 영역과 함께 숨김 -->
+        <button id="wp-add" class="wp-add" type="button" aria-controls="wp-box" aria-expanded="false" aria-label="경유지 추가"><span class="wp-add-l1">경유지</span><span class="wp-add-l2">추가</span></button>
       </div>
       <!-- v33: ⇅ 스왑 버튼 — 알약 오른쪽 안쪽에서 빼내 출발지·도착지 두 알약 사이 가로 정중앙에 살짝 걸치는 플로팅 원형 버튼 -->
       <button id="btn-swap" class="myloc-swap" type="button" aria-label="출발지와 도착지 바꾸기" title="출발 ↔ 도착">
@@ -2200,7 +2213,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     </div>
     <!-- v48: 탭 안 구글맵 버튼 제거 대신 ⚙ 설정 모달 맨 아래 작은 ‘해외 길찾기 · 구글맵 열기 ↗’ 링크 1줄 (설정 모드에서만 표시) -->
     <a id="pickmap-google" class="pickmap-google" href="https://www.google.com/maps/" target="_blank" rel="noopener" hidden>해외 길찾기 · 구글맵 열기 ↗</a>
-    <p id="pickmap-version" class="pickmap-version" hidden>모두의 이동 v59</p>
+    <p id="pickmap-version" class="pickmap-version" hidden>모두의 이동 v60</p>
   </div>
 </div>
 <!-- v59: 경유지가 있을 때 티맵 · 카카오맵 대중교통을 고르면 — 경유지 연동을 지원하지 않아 다른 앱으로 열지 묻는 짧은 시트 -->
@@ -3417,6 +3430,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     autoJump.token++;   // v22: 탭을 바꾸면 대기 중인 검색 직행은 취소
     try { localStorage.setItem(LAST_TAB_KEY, which); } catch(e){}
     if (sheetEl) sheetEl.dataset.tab = which;
+    syncWpAddWidth();   /* v60: 이 탭의 ‘검색’·‘음성’ 버튼 폭에 맞춰 ‘경유지/추가’ 버튼·↻ 자리 재정렬 */
     renderCands();
     /* v12: 대중교통 탭을 열면 내 위치 좌표로 주변 정류장을 자동으로 한 번 불러옵니다 (중복 호출은 autoNearbyStops가 방지) */
     if (which === 'bus' && !(state.busMode === 'stop' && state.q)) autoNearbyStops();
@@ -4224,6 +4238,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     if (FONT_SCALES.indexOf(v) === -1) v = '1';
     fontScale = v;
     try { if (v === '1') document.documentElement.style.removeProperty('zoom'); else document.documentElement.style.zoom = v; } catch(e){}
+    syncWpAddWidth();   /* v60: zoom(1.12/1.25)로 ‘검색’ 버튼 폭이 바뀌면 ‘경유지/추가’·↻ 자리도 다시 맞춤 */
     paintFontScale();
     if (save){ try { localStorage.setItem(FONT_SCALE_KEY, v); } catch(e){} }
   }
@@ -4800,6 +4815,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     if (!pl || pl.q !== q || (pl.status !== 'ok' && pl.status !== 'far') || !pl.results) return;
     var r = pl.results[idx];
     if (!r) return;
+    recordPlaceHit(r);   /* v60: 검색 후보에서 고른 곳도 자주 간 곳(qn_place_hits_v1)에 누적 */
     var newQ = String(r.name || '').trim();
     var meta = { hasNext: pl.hasNext, page: pl.page, srcQ: pl.srcQ || q };
     var qq = newQ || q;
@@ -5051,12 +5067,109 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
       if (normalizeQuery(inp.value) !== q) return;
       acRender(tab, inp, q, res, seq);
     }, function(){
-      if (seq === ac.seq) acCloseAll();
+      if (seq !== ac.seq) return;
+      if (normalizeQuery(inp.value) !== q) return;
+      /* v60: 카카오를 못 불러와도 자주 가는 장소 ★ · 자주 간 곳 ↺ 로컬 결과는 보여 줍니다 */
+      if (acLocalMatches(q).length) acRender(tab, inp, q, { list: [], hasNext: false }, seq);
+      else acCloseAll();
     });
   }
+  /* ---------- v60: 자동완성 우선 배치 (100% 로컬 · 추가 API 0건) ----------
+     검색어와 이름/주소가 맞는 ① 자주 가는 장소(qn_place_favs_v1 · 작은 ★) ② 자주 간 곳(qn_place_hits_v1 · 선택 횟수 많은 순 → 최신순 · 작은 ↺ N회)
+     을 카카오 자동완성 결과 앞에 두고, 같은 곳(이름·좌표)은 한 번만. 카카오 결과의 기존 ‘가까운 곳 우선’ 혼합 정렬은 그대로. */
+  var HITS_KEY = 'qn_place_hits_v1';
+  var HITS_MAX = 40;
+  function loadPlaceHits(){
+    try {
+      var arr = JSON.parse(localStorage.getItem(HITS_KEY) || 'null');
+      if (!Array.isArray(arr)) return [];
+      var out = [];
+      arr.forEach(function(it){
+        if (!it || typeof it !== 'object') return;
+        var name = String(it.name || '').trim();
+        var lat = Number(it.lat), lng = Number(it.lng);
+        if (!name || !isFinite(lat) || !isFinite(lng)) return;
+        var count = Number(it.count); if (!isFinite(count) || count < 1) count = 1;
+        var at = Number(it.at); if (!isFinite(at)) at = 0;
+        out.push({ name: name, sub: String(it.sub || ''), lat: lat, lng: lng, count: Math.round(count), at: at });
+      });
+      return out.slice(0, HITS_MAX);
+    } catch(e){ return []; }
+  }
+  var placeHits = loadPlaceHits();
+  function savePlaceHits(){
+    try { localStorage.setItem(HITS_KEY, JSON.stringify(placeHits)); } catch(e){}
+  }
+  function acSamePlace(a, b){
+    var na = noSpace(a && (a.name || a.placeName)), nb = noSpace(b && (b.name || b.placeName));
+    var la = Number(a && a.lat), ga = Number(a && a.lng), lb = Number(b && b.lat), gb = Number(b && b.lng);
+    var d = (isFinite(la) && isFinite(ga) && isFinite(lb) && isFinite(gb)) ? haversine(la, ga, lb, gb) : Infinity;
+    if (na && na === nb && (d <= 300 || !isFinite(d))) return true;
+    if (d <= 80 && na.length >= 2 && nb.length >= 2 && (na.indexOf(nb) >= 0 || nb.indexOf(na) >= 0)) return true;
+    return false;
+  }
+  function recordPlaceHit(r){
+    try {
+      var name = String((r && r.name) || '').trim();
+      var lat = Number(r && r.lat), lng = Number(r && r.lng);
+      if (!name || !isFinite(lat) || !isFinite(lng)) return;
+      var sub = acShortAddr(r) || '';
+      var hit = null;
+      for (var i = 0; i < placeHits.length; i++){
+        var h = placeHits[i], d = haversine(h.lat, h.lng, lat, lng);
+        var a = noSpace(h.name), b = noSpace(name);
+        if ((d <= 300 && a === b) || (d <= 80 && a && b && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0))){ hit = h; break; }
+      }
+      if (hit){ hit.count++; hit.at = Date.now(); hit.lat = lat; hit.lng = lng; hit.name = name; if (sub) hit.sub = sub; }
+      else { hit = { name: name, sub: sub, lat: lat, lng: lng, count: 1, at: Date.now() }; placeHits.push(hit); }
+      placeHits.sort(function(x, y){ return (y.count - x.count) || (y.at - x.at); });
+      if (placeHits.length > HITS_MAX) placeHits = placeHits.slice(0, HITS_MAX);
+      savePlaceHits();
+    } catch(e){}
+  }
+  function acLocalFavResult(it){
+    var label = String(it.label || it.placeName || '').trim();
+    return { id: '', name: it.placeName, matchName: it.placeName, area: '', label: it.placeName,
+      sub: '자주 가는 장소' + (label && label !== it.placeName ? ' (' + label + ')' : ''), lat: Number(it.lat), lng: Number(it.lng), dist: null,
+      cat: '', type: 'fav', alias: false, importance: 0, source: 'fav-local', acTag: 'fav', acLabel: '자주 가는 장소' };
+  }
+  function acLocalHitResult(h){
+    return { id: '', name: h.name, matchName: h.name, area: '', label: h.name,
+      sub: (h.sub || '자주 간 곳 · 최근 ' + h.count + '회'), lat: h.lat, lng: h.lng, dist: null,
+      cat: '', type: 'hit', alias: false, importance: 0, source: 'hit-local', acTag: 'hit', acCount: h.count, acLabel: '자주 간 곳 ' + h.count + '회' };
+  }
+  function acLocalMatches(q){
+    var out = [];
+    var nq = noSpace(q);
+    if (!nq) return out;
+    var hitQ = function(name, sub){ return noSpace(String(name || '') + ' ' + String(sub || '')).indexOf(nq) >= 0; };
+    (placeFavs || []).forEach(function(it){
+      if (!it || !it.placeName || !hitQ(it.placeName, it.label)) return;
+      var r = acLocalFavResult(it);
+      if (isFinite(r.lat) && isFinite(r.lng) && !out.some(function(x){ return acSamePlace(x, r); })) out.push(r);
+    });
+    (placeHits || []).slice().sort(function(a, b){ return (b.count - a.count) || (b.at - a.at); }).forEach(function(h){
+      if (!hitQ(h.name, h.sub)) return;
+      var r = acLocalHitResult(h);
+      if (!out.some(function(x){ return acSamePlace(x, r); })) out.push(r);
+    });
+    var loc = null; try { loc = searchLoc(); } catch(e){}
+    if (loc && isFinite(loc.lat) && isFinite(loc.lng)){
+      out.forEach(function(r){ var d = haversine(loc.lat, loc.lng, r.lat, r.lng); if (isFinite(d)) r.dist = Math.round(d); });
+    }
+    return out;
+  }
+  function acMergeLocal(remote, locals){
+    var out = [];
+    (locals || []).forEach(function(r){ if (out.length < AC_MAX && !out.some(function(x){ return acSamePlace(x, r); })) out.push(r); });
+    (remote || []).forEach(function(r){ if (out.length < AC_MAX && !out.some(function(x){ return acSamePlace(x, r); })) out.push(r); });
+    return out;
+  }
+  window.qnAcLocal = { key: HITS_KEY, hits: function(){ return placeHits.slice(); }, matches: acLocalMatches, record: recordPlaceHit, same: acSamePlace, merge: acMergeLocal };
   function acRender(tab, inp, q, res, seq){
     if (seq !== ac.seq) return;
-    var list = ((res && res.list) || []).slice(0, AC_MAX);
+    var locals = acLocalMatches(q);                       /* v60: ★ 자주 가는 장소 · ↺ 자주 간 곳 — 카카오 결과 앞에 (로컬 · API 0건) */
+    var list = acMergeLocal(((res && res.list) || []), locals).slice(0, AC_MAX);
     if (!list.length || acLen(q) < AC_MIN){ acCloseAll(); return; }
     var drop = acDropOf(tab);
     if (!drop) return;
@@ -5073,8 +5186,17 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
       var ic = document.createElement('span'); ic.className = 'ac-ic'; ic.setAttribute('aria-hidden', 'true');
       ic.innerHTML = '<svg class="ic"><use href="#i-pin"/></svg>';
       var tx = document.createElement('span'); tx.className = 'ac-txt';
+      var nmRow = document.createElement('span'); nmRow.className = 'ac-name-row';
       var nm = document.createElement('span'); nm.className = 'ac-name'; nm.textContent = r.name || '';
-      tx.appendChild(nm);
+      nmRow.appendChild(nm);
+      if (r.acTag){
+        var tg = document.createElement('span');
+        tg.className = 'ac-tag ' + (r.acTag === 'fav' ? 'ac-tag-fav' : 'ac-tag-hit');
+        tg.textContent = r.acTag === 'fav' ? '★' : ('↺ ' + (r.acCount || 1) + '회');
+        tg.setAttribute('aria-label', r.acLabel || (r.acTag === 'fav' ? '자주 가는 장소' : '자주 간 곳'));
+        nmRow.appendChild(tg);
+      }
+      tx.appendChild(nmRow);
       var addr = acShortAddr(r);
       if (addr){ var sb = document.createElement('span'); sb.className = 'ac-sub'; sb.textContent = addr; tx.appendChild(sb); }
       b.appendChild(ic); b.appendChild(tx);
@@ -5084,7 +5206,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
         ds.setAttribute('aria-label', '거리 ' + dt);
         b.appendChild(ds);
       }
-      b.setAttribute('aria-label', [r.name, addr, dt].filter(Boolean).join(', '));
+      b.setAttribute('aria-label', [r.name, addr, dt, r.acLabel || ''].filter(Boolean).join(', '));
       b.addEventListener('click', function(e){ e.preventDefault(); acPick(idx); });
       drop.appendChild(b);
     });
@@ -5094,6 +5216,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
   function acPick(idx){
     var r = ac.items[idx];
     if (!r) return;
+    recordPlaceHit(r);   /* v60: 자동완성에서 고른 곳 = 자주 간 곳(qn_place_hits_v1) 횟수 누적 */
     var tab = ac.tab, inp = ac.input;
     if (tab === 'origin'){ handleOriginPick(r); return; }   // v32: 출발지 자동완성 선택
     if (tab.indexOf('wp') === 0){ handleWpPick(Number(tab.slice(2)), r); return; }   // v59: 경유지 자동완성 선택
@@ -5372,6 +5495,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
       return;
     }
     state.origin = { name: name, lat: lat, lng: lng, isCustom: true };
+    recordPlaceHit(r);   /* v60: 출발지로 고른 곳도 자주 간 곳(qn_place_hits_v1)에 누적 */
     originFocused = false;
     if (originQ){
       originQ.value = name;
@@ -5641,6 +5765,31 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     });
     return out;
   }
+  /* v60: ‘경유지/추가’ 버튼(#wp-add)과 ↻ 자리(#btn-myloc-refresh)를 도착지 바의 ‘검색’(.go)·‘음성’(.mic-btn) 버튼과 픽셀 단위로 같게 맞춥니다
+     · #wp-add.width = 현재 탭 .go 폭 (오른쪽 끝은 .myloc-bar/.search-form 모두 패딩 4px · 같은 46px 높이라 자동 일치)
+     · ↻ 왼쪽 여백 = .mic-btn 폭 − 40 → 출발지 입력칸(#origin-q)과 도착지 입력칸(#nav-q)의 왼쪽·오른쪽 끝과 길이가 똑같아지고 ↻는 ‘경유지/추가’ 버튼 바로 왼쪽(6px)
+     · root zoom(글자 크기 1.12/1.25)은 rect를 zoom배로 키우므로 zoom으로 나눠 CSS px로 되돌립니다 */
+  function syncWpAddWidth(){
+    try {
+      if (!wpAddBtn) return;
+      var p = (panels && panels[state.tab]) || (panels && panels.car);
+      if (!p) return;
+      var z = parseFloat(fontScale || '1') || 1;
+      var g = p.querySelector('.search-form .go');
+      if (g){
+        var gw = g.getBoundingClientRect().width / z;
+        if (gw > 0) wpAddBtn.style.width = gw.toFixed(2) + 'px';
+      }
+      if (mylocRefresh){
+        var m = p.querySelector('.search-form .mic-btn');
+        var mw = (m && !m.hidden) ? (m.getBoundingClientRect().width / z) : 40;
+        if (!(mw > 40)) mw = 40;
+        mylocRefresh.style.marginLeft = (mw - 40).toFixed(2) + 'px';
+      }
+    } catch(e){}
+  }
+  window.addEventListener('resize', syncWpAddWidth);
+  window.addEventListener('orientationchange', function(){ setTimeout(syncWpAddWidth, 60); });
   function wpRender(){
     var n = state.waypoints.length;
     if (wpBoxEl) wpBoxEl.hidden = (n === 0);
@@ -5704,6 +5853,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     acClose();
     if (!name || r.lat === null || r.lng === null || r.lat === undefined || r.lng === undefined || !isFinite(lat) || !isFinite(lng)){ wpRender(); return; }
     state.waypoints[i] = { place_name: name, lat: lat, lng: lng };
+    recordPlaceHit(r);   /* v60: 경유지로 고른 곳도 자주 간 곳(qn_place_hits_v1)에 누적 */
     var inp = wpInputs[i];
     if (inp){ inp.value = name; try { inp.blur(); } catch(e){} }
     wpRender();
@@ -5749,10 +5899,11 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
     })(wpj);
   }
   wpRender();
+  syncWpAddWidth();
   window.qnWay = {
     max: WP_MAX,
     state: function(){ return { open: state.waypoints.length, waypoints: state.waypoints.map(function(w){ return { place_name: w.place_name, lat: w.lat, lng: w.lng }; }), filled: wpFilled() }; },
-    add: wpAdd, remove: wpRemove, move: wpMove, pick: handleWpPick, links: waypointLinks, filled: wpFilled
+    add: wpAdd, remove: wpRemove, move: wpMove, pick: handleWpPick, links: waypointLinks, filled: wpFilled, syncWidth: syncWpAddWidth
   };
 
   /* ---------- v11: 실시간 정류장·도착 (공공데이터 중계 Worker · API 키 없음 · 무료) ---------- */
@@ -8101,6 +8252,7 @@ html[data-theme="dark"] .pm-opt{ background:var(--field); }
   var micBtns = $$('.mic-btn');
   if (SpeechRec){
     micBtns.forEach(function(b){ b.hidden = false; });
+    syncWpAddWidth();   /* v60: 음성 버튼이 표시된 뒤 ↻ 자리 너비를 음성 버튼 폭에 맞춤 */
   }
   var recog = null, recogBusy = false, recogBtn = null;
   function setMicUI(on, btn){
